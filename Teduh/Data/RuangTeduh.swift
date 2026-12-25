@@ -8,6 +8,9 @@ import TeduhCore
 final class RuangTeduh {
     private(set) var momen: [Momen] = []
     private(set) var pesan: [PesanDiri] = []
+    private(set) var orang: [OrangTepercaya] = []
+    /// Tidak pernah dipakai untuk saran, ajakan, atau dikirim ke perangkat lain.
+    private(set) var jurnal: [Jurnal] = []
     var jawaban = Jawaban() { didSet { simpan(jawaban, ke: .jawaban) } }
     private(set) var lebihSering: Set<Aktivitas> = []
     let laci: Laci?
@@ -29,7 +32,7 @@ final class RuangTeduh {
     private enum Berkas: String {
         case momen, pesan, jawaban, lebihSering, hapusSebelum, ajakan, hariTanpaAjakan, pengaturanAjakan,
             sudahDisambut
-        case tawaranDitolak
+        case tawaranDitolak, orang, jurnal
     }
 
     init(laci: Laci) {
@@ -38,6 +41,8 @@ final class RuangTeduh {
         penghubung = Penghubung()
         momen = Riwayat.pangkas(baca([Momen].self, dari: .momen) ?? [], sekarang: .now)
         pesan = baca([PesanDiri].self, dari: .pesan) ?? []
+        orang = baca([OrangTepercaya].self, dari: .orang) ?? []
+        jurnal = baca([Jurnal].self, dari: .jurnal) ?? []
         jawaban = baca(Jawaban.self, dari: .jawaban) ?? Jawaban()
         lebihSering = baca(Set<Aktivitas>.self, dari: .lebihSering) ?? []
         hapusSebelum = baca(Date.self, dari: .hapusSebelum)
@@ -56,13 +61,15 @@ final class RuangTeduh {
     /// Hanya di memori, untuk galeri dan pratinjau.
     init(
         contoh momen: [Momen], pesan: [PesanDiri] = [], jawaban: Jawaban = Jawaban(), ajakan: [Ajakan] = [],
-        hariTanpaAjakan: [HariTanpaAjakan] = []
+        hariTanpaAjakan: [HariTanpaAjakan] = [], orang: [OrangTepercaya] = [], jurnal: [Jurnal] = []
     ) {
         asal = .simulasi
         laci = nil
         penghubung = nil
         self.momen = momen.filter { $0.asal == .simulasi }
         self.pesan = pesan
+        self.orang = orang
+        self.jurnal = jurnal
         self.jawaban = jawaban
         self.ajakan = ajakan
         self.hariTanpaAjakan = hariTanpaAjakan
@@ -217,6 +224,34 @@ final class RuangTeduh {
         simpan(pesan, ke: .pesan)
     }
 
+    // MARK: Orang tepercaya
+
+    func simpan(_ satu: OrangTepercaya) {
+        if let letak = orang.firstIndex(where: { $0.id == satu.id }) {
+            orang[letak] = satu
+        } else {
+            orang.append(satu)
+        }
+        simpan(orang, ke: .orang)
+    }
+
+    func hapus(_ satu: OrangTepercaya) {
+        orang.removeAll { $0.id == satu.id }
+        simpan(orang, ke: .orang)
+    }
+
+    // MARK: Jurnal, hanya yang dipilih untuk disimpan
+
+    func simpan(_ satu: Jurnal) {
+        jurnal.insert(satu, at: 0)
+        simpan(jurnal, ke: .jurnal)
+    }
+
+    func hapus(_ satu: Jurnal) {
+        jurnal.removeAll { $0.id == satu.id }
+        simpan(jurnal, ke: .jurnal)
+    }
+
     // MARK: Berkas
 
     private func baca<Isi: Decodable>(_ jenis: Isi.Type, dari nama: Berkas) -> Isi? {
@@ -228,7 +263,7 @@ final class RuangTeduh {
             pesan: pesan,
             saran: Penyaran(jawaban: jawaban, momen: momen, lebihSering: lebihSering).urutan(
                 di: Aktivitas.diWatch),
-            hapusSebelum: hapusSebelum, ajakan: ajakan.first)
+            hapusSebelum: hapusSebelum, ajakan: ajakan.first, orang: orang)
         if let data = try? kiriman.data() { penghubung?.kirimKonteks(data) }
     }
 
@@ -239,6 +274,5 @@ final class RuangTeduh {
 }
 
 extension Aktivitas {
-    /// Latihan yang alurnya sudah selesai dibuat.
-    static let tersedia: [Aktivitas] = allCases.filter { $0 != .orangTepercaya && $0 != .jurnal }
+    static let tersedia: [Aktivitas] = allCases
 }
