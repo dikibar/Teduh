@@ -1,0 +1,90 @@
+import SwiftUI
+
+/// Rangka layar sesi: kepala tetap, isi bisa digulir pada teks besar, dan tombol selalu terjangkau.
+struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
+    let judul: LocalizedStringResource
+    var warna: Color?
+    /// Latar awan, untuk sesi napas.
+    var awan = false
+    let tutup: () -> Void
+    @ViewBuilder let kanan: Kanan
+    @ViewBuilder let isi: Isi
+    @ViewBuilder let bawah: Bawah
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                TombolBulat(judul: "Kembali", gambar: Image(.ikonArrowLeft), aksi: tutup)
+                Text(judul)
+                    .font(.title3.bold())
+                    .foregroundStyle(Color(.teksUtama))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityAddTraits(.isHeader)
+                ZStack { kanan }.frame(width: 52, height: 52)
+            }
+            .padding(.horizontal, 20)
+            GeometryReader { ruang in
+                ScrollView {
+                    VStack(spacing: 0) { isi }
+                        .frame(maxWidth: .infinity, minHeight: ruang.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollClipDisabled()
+            }
+            .zIndex(-1)
+            VStack(spacing: 10) { bawah }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+                // Isi yang panjang tergulir di balik tombol, bukan menembusnya.
+                .background { if !awan { Color(.latarTeduh).ignoresSafeArea() } }
+        }
+        .background(alignment: .top) {
+            if let warna {
+                LinearGradient(colors: [warna, warna.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 560)
+                    .ignoresSafeArea()
+            }
+        }
+        .background {
+            if awan { LatarAwan() } else { Color(.latarTeduh).ignoresSafeArea() }
+        }
+    }
+}
+
+/// Karakter di dalam riak lingkaran. Riaknya tidak ikut memakan ruang.
+struct PanggungTokoh: View {
+    @Environment(\.colorScheme) private var mode
+    @Environment(\.dynamicTypeSize) private var ukuranTeks
+    let tokoh: ImageResource
+    var lebar: CGFloat = 200
+
+    var body: some View {
+        // Pada teks sangat besar, arahan lebih penting daripada gambar.
+        if !ukuranTeks.isAccessibilitySize {
+            Image(tokoh)
+                .resizable()
+                .scaledToFit()
+                .frame(width: lebar)
+                .frame(height: 220)
+                .background {
+                    ZStack {
+                        lingkaran(220, isi: 0.27, garis: 0.57, tebal: 2)
+                        lingkaran(300, isi: 0, garis: 0.49, tebal: 1.5)
+                        lingkaran(384, isi: 0, garis: 0.23, tebal: 1.5)
+                    }
+                    .opacity(mode == .dark ? 0.25 : 1)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func lingkaran(_ garisTengah: CGFloat, isi: Double, garis: Double, tebal: CGFloat) -> some View {
+        Circle()
+            .fill(.white.opacity(isi))
+            .strokeBorder(.white.opacity(garis), lineWidth: tebal)
+            .frame(width: garisTengah, height: garisTengah)
+    }
+}

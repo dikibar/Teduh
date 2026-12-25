@@ -1,25 +1,25 @@
 import SwiftUI
 
 enum TabUtama: CaseIterable, Identifiable {
-    case hariIni, latihan, mingguan, pengaturan
+    case beranda, latihan, tinjauan, profil
 
     var id: Self { self }
 
     var judul: LocalizedStringKey {
         switch self {
-        case .hariIni: "Hari ini"
+        case .beranda: "Beranda"
         case .latihan: "Latihan"
-        case .mingguan: "Mingguan"
-        case .pengaturan: "Pengaturan"
+        case .tinjauan: "Tinjauan"
+        case .profil: "Profil"
         }
     }
 
     var ikon: ImageResource {
         switch self {
-        case .hariIni: .ikonHome
+        case .beranda: .ikonHome
         case .latihan: .ikonLeaf
-        case .mingguan: .ikonInsights
-        case .pengaturan: .ikonProfile
+        case .tinjauan: .ikonInsights
+        case .profil: .ikonProfile
         }
     }
 }

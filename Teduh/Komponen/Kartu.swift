@@ -30,7 +30,7 @@ struct LatarAwan: View {
 
 struct Lencana: View {
     enum Gaya {
-        case lavender, aprikot, lembut
+        case lavender, aprikot, mint, mawar, mentega, lembut
     }
 
     let gambar: Image
@@ -51,6 +51,9 @@ struct Lencana: View {
         switch gaya {
         case .lavender: Color(.lavender)
         case .aprikot: Color(.aprikot)
+        case .mint: Color(.mintLembut)
+        case .mawar: Color(.mawar)
+        case .mentega: Color(.mentega)
         case .lembut: Color(.lembut)
         }
     }
@@ -59,6 +62,9 @@ struct Lencana: View {
         switch gaya {
         case .lavender: Color(.diAtasLavender)
         case .aprikot: Color(.diAtasAprikot)
+        case .mint: Color(.diAtasMint)
+        case .mawar: Color(.diAtasMawar)
+        case .mentega: Color(.diAtasMentega)
         case .lembut: Color(.teksKedua)
         }
     }
@@ -66,7 +72,7 @@ struct Lencana: View {
 
 /// Judul layar utama. Bilah navigasi disembunyikan, jadi judul ditandai sebagai heading.
 struct JudulLayar: View {
-    let judul: LocalizedStringKey
+    let judul: LocalizedStringResource
     let keterangan: Text
 
     var body: some View {
