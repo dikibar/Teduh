@@ -1,0 +1,1154 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		7ED0C0AE0000000000000004 /* TeduhCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7ED0C0AE0000000000000002 /* TeduhCore */; };
+		7ED0C0AE0000000000000005 /* TeduhCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7ED0C0AE0000000000000003 /* TeduhCore */; };
+		8E7F5B4930DE5A8F00262D34 /* Teduh Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 8E7F5B4830DE5A8F00262D34 /* Teduh Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8E7F5B8330DE5A9C00262D34 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E7F5B8230DE5A9C00262D34 /* WidgetKit.framework */; };
+		8E7F5B8530DE5A9C00262D34 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E7F5B8430DE5A9C00262D34 /* SwiftUI.framework */; };
+		8E7F5B9430DE5A9D00262D34 /* Teduh Watch WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8E7F5B8030DE5A9C00262D34 /* Teduh Watch WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		8E7F5B3530DE5A8F00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5B1F30DE5A8D00262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5B2630DE5A8E00262D34;
+			remoteInfo = Teduh;
+		};
+		8E7F5B3F30DE5A8F00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5B1F30DE5A8D00262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5B2630DE5A8E00262D34;
+			remoteInfo = Teduh;
+		};
+		8E7F5B4A30DE5A8F00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5B1F30DE5A8D00262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5B4730DE5A8F00262D34;
+			remoteInfo = "Teduh Watch App";
+		};
+		8E7F5B5830DE5A8F00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5B1F30DE5A8D00262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5B4730DE5A8F00262D34;
+			remoteInfo = "Teduh Watch App";
+		};
+		8E7F5B6230DE5A8F00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5B1F30DE5A8D00262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5B4730DE5A8F00262D34;
+			remoteInfo = "Teduh Watch App";
+		};
+		8E7F5B9230DE5A9D00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5B1F30DE5A8D00262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5B7F30DE5A9C00262D34;
+			remoteInfo = "Teduh Watch WidgetExtension";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8E7F5B6C30DE5A8F00262D34 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolder = Product;
+			files = (
+				8E7F5B4930DE5A8F00262D34 /* Teduh Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+		};
+		8E7F5B9930DE5A9D00262D34 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				8E7F5B9430DE5A9D00262D34 /* Teduh Watch WidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		8E7F5B2730DE5A8E00262D34 /* Teduh.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Teduh.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5B3430DE5A8F00262D34 /* TeduhTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TeduhTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5B3E30DE5A8F00262D34 /* TeduhUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TeduhUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5B4830DE5A8F00262D34 /* Teduh Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Teduh Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5B5730DE5A8F00262D34 /* Teduh Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Teduh Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5B6130DE5A8F00262D34 /* Teduh Watch AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Teduh Watch AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5B8030DE5A9C00262D34 /* Teduh Watch WidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Teduh Watch WidgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5B8230DE5A9C00262D34 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		8E7F5B8430DE5A9C00262D34 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		8E7F5BBC30DE5B0500262D34 /* Teduh-Watch-App-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Teduh-Watch-App-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8E7F5B9530DE5A9D00262D34 /* Exceptions for "Teduh Watch Widget" folder in "Teduh Watch WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8E7F5B7F30DE5A9C00262D34 /* Teduh Watch WidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7ED0C0AE0000000000000010 /* Bersama */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Bersama;
+			sourceTree = "<group>";
+		};
+		8E7F5B2930DE5A8E00262D34 /* Teduh */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Teduh;
+			sourceTree = "<group>";
+		};
+		8E7F5B3730DE5A8F00262D34 /* TeduhTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TeduhTests;
+			sourceTree = "<group>";
+		};
+		8E7F5B4130DE5A8F00262D34 /* TeduhUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TeduhUITests;
+			sourceTree = "<group>";
+		};
+		8E7F5B4C30DE5A8F00262D34 /* Teduh Watch App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Teduh Watch App";
+			sourceTree = "<group>";
+		};
+		8E7F5B5A30DE5A8F00262D34 /* Teduh Watch AppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Teduh Watch AppTests";
+			sourceTree = "<group>";
+		};
+		8E7F5B6430DE5A8F00262D34 /* Teduh Watch AppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Teduh Watch AppUITests";
+			sourceTree = "<group>";
+		};
+		8E7F5B8630DE5A9C00262D34 /* Teduh Watch Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8E7F5B9530DE5A9D00262D34 /* Exceptions for "Teduh Watch Widget" folder in "Teduh Watch WidgetExtension" target */,
+			);
+			path = "Teduh Watch Widget";
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8E7F5B2430DE5A8E00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				7ED0C0AE0000000000000004 /* TeduhCore in Frameworks */,
+			);
+		};
+		8E7F5B3130DE5A8F00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B3B30DE5A8F00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B4530DE5A8F00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				7ED0C0AE0000000000000005 /* TeduhCore in Frameworks */,
+			);
+		};
+		8E7F5B5430DE5A8F00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B5E30DE5A8F00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B7D30DE5A9C00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				8E7F5B8530DE5A9C00262D34 /* SwiftUI.framework in Frameworks */,
+				8E7F5B8330DE5A9C00262D34 /* WidgetKit.framework in Frameworks */,
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		8E7F5B1E30DE5A8D00262D34 = {
+			isa = PBXGroup;
+			children = (
+				8E7F5BBC30DE5B0500262D34 /* Teduh-Watch-App-Info.plist */,
+				8E7F5B2930DE5A8E00262D34 /* Teduh */,
+				8E7F5B3730DE5A8F00262D34 /* TeduhTests */,
+				8E7F5B4130DE5A8F00262D34 /* TeduhUITests */,
+				8E7F5B4C30DE5A8F00262D34 /* Teduh Watch App */,
+				8E7F5B5A30DE5A8F00262D34 /* Teduh Watch AppTests */,
+				8E7F5B6430DE5A8F00262D34 /* Teduh Watch AppUITests */,
+				7ED0C0AE0000000000000010 /* Bersama */,
+				8E7F5B8630DE5A9C00262D34 /* Teduh Watch Widget */,
+				8E7F5B8130DE5A9C00262D34 /* Frameworks */,
+				8E7F5B2830DE5A8E00262D34 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8E7F5B2830DE5A8E00262D34 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8E7F5B2730DE5A8E00262D34 /* Teduh.app */,
+				8E7F5B3430DE5A8F00262D34 /* TeduhTests.xctest */,
+				8E7F5B3E30DE5A8F00262D34 /* TeduhUITests.xctest */,
+				8E7F5B4830DE5A8F00262D34 /* Teduh Watch App.app */,
+				8E7F5B5730DE5A8F00262D34 /* Teduh Watch AppTests.xctest */,
+				8E7F5B6130DE5A8F00262D34 /* Teduh Watch AppUITests.xctest */,
+				8E7F5B8030DE5A9C00262D34 /* Teduh Watch WidgetExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8E7F5B8130DE5A9C00262D34 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8E7F5B8230DE5A9C00262D34 /* WidgetKit.framework */,
+				8E7F5B8430DE5A9C00262D34 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8E7F5B2630DE5A8E00262D34 /* Teduh */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5B6D30DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh" */;
+			buildPhases = (
+				8E7F5B2330DE5A8E00262D34 /* Sources */,
+				8E7F5B2430DE5A8E00262D34 /* Frameworks */,
+				8E7F5B2530DE5A8E00262D34 /* Resources */,
+				8E7F5B6C30DE5A8F00262D34 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5B4B30DE5A8F00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7ED0C0AE0000000000000010 /* Bersama */,
+				8E7F5B2930DE5A8E00262D34 /* Teduh */,
+			);
+			name = Teduh;
+			packageProductDependencies = (
+				7ED0C0AE0000000000000002 /* TeduhCore */,
+			);
+			productName = Teduh;
+			productReference = 8E7F5B2730DE5A8E00262D34 /* Teduh.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8E7F5B3330DE5A8F00262D34 /* TeduhTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5B7030DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "TeduhTests" */;
+			buildPhases = (
+				8E7F5B3030DE5A8F00262D34 /* Sources */,
+				8E7F5B3130DE5A8F00262D34 /* Frameworks */,
+				8E7F5B3230DE5A8F00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5B3630DE5A8F00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5B3730DE5A8F00262D34 /* TeduhTests */,
+			);
+			name = TeduhTests;
+			productName = TeduhTests;
+			productReference = 8E7F5B3430DE5A8F00262D34 /* TeduhTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8E7F5B3D30DE5A8F00262D34 /* TeduhUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5B7330DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "TeduhUITests" */;
+			buildPhases = (
+				8E7F5B3A30DE5A8F00262D34 /* Sources */,
+				8E7F5B3B30DE5A8F00262D34 /* Frameworks */,
+				8E7F5B3C30DE5A8F00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5B4030DE5A8F00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5B4130DE5A8F00262D34 /* TeduhUITests */,
+			);
+			name = TeduhUITests;
+			productName = TeduhUITests;
+			productReference = 8E7F5B3E30DE5A8F00262D34 /* TeduhUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		8E7F5B4730DE5A8F00262D34 /* Teduh Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5B6930DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch App" */;
+			buildPhases = (
+				8E7F5B4430DE5A8F00262D34 /* Sources */,
+				8E7F5B4530DE5A8F00262D34 /* Frameworks */,
+				8E7F5B4630DE5A8F00262D34 /* Resources */,
+				8E7F5B9930DE5A9D00262D34 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5B9330DE5A9D00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7ED0C0AE0000000000000010 /* Bersama */,
+				8E7F5B4C30DE5A8F00262D34 /* Teduh Watch App */,
+			);
+			name = "Teduh Watch App";
+			packageProductDependencies = (
+				7ED0C0AE0000000000000003 /* TeduhCore */,
+			);
+			productName = "Teduh Watch App";
+			productReference = 8E7F5B4830DE5A8F00262D34 /* Teduh Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8E7F5B5630DE5A8F00262D34 /* Teduh Watch AppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5B7630DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch AppTests" */;
+			buildPhases = (
+				8E7F5B5330DE5A8F00262D34 /* Sources */,
+				8E7F5B5430DE5A8F00262D34 /* Frameworks */,
+				8E7F5B5530DE5A8F00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5B5930DE5A8F00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5B5A30DE5A8F00262D34 /* Teduh Watch AppTests */,
+			);
+			name = "Teduh Watch AppTests";
+			productName = "Teduh Watch AppTests";
+			productReference = 8E7F5B5730DE5A8F00262D34 /* Teduh Watch AppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8E7F5B6030DE5A8F00262D34 /* Teduh Watch AppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5B7930DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch AppUITests" */;
+			buildPhases = (
+				8E7F5B5D30DE5A8F00262D34 /* Sources */,
+				8E7F5B5E30DE5A8F00262D34 /* Frameworks */,
+				8E7F5B5F30DE5A8F00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5B6330DE5A8F00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5B6430DE5A8F00262D34 /* Teduh Watch AppUITests */,
+			);
+			name = "Teduh Watch AppUITests";
+			productName = "Teduh Watch AppUITests";
+			productReference = 8E7F5B6130DE5A8F00262D34 /* Teduh Watch AppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		8E7F5B7F30DE5A9C00262D34 /* Teduh Watch WidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5B9630DE5A9D00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch WidgetExtension" */;
+			buildPhases = (
+				8E7F5B7C30DE5A9C00262D34 /* Sources */,
+				8E7F5B7D30DE5A9C00262D34 /* Frameworks */,
+				8E7F5B7E30DE5A9C00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5B8630DE5A9C00262D34 /* Teduh Watch Widget */,
+			);
+			name = "Teduh Watch WidgetExtension";
+			productName = "Teduh Watch WidgetExtension";
+			productReference = 8E7F5B8030DE5A9C00262D34 /* Teduh Watch WidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8E7F5B1F30DE5A8D00262D34 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					8E7F5B2630DE5A8E00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					8E7F5B3330DE5A8F00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5B2630DE5A8E00262D34;
+					};
+					8E7F5B3D30DE5A8F00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5B2630DE5A8E00262D34;
+					};
+					8E7F5B4730DE5A8F00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					8E7F5B5630DE5A8F00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5B4730DE5A8F00262D34;
+					};
+					8E7F5B6030DE5A8F00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5B4730DE5A8F00262D34;
+					};
+					8E7F5B7F30DE5A9C00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 8E7F5B2230DE5A8D00262D34 /* Build configuration list for PBXProject "Teduh" */;
+			developmentRegion = id;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				id,
+				Base,
+			);
+			mainGroup = 8E7F5B1E30DE5A8D00262D34;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7ED0C0AE0000000000000001 /* XCLocalSwiftPackageReference "Packages/TeduhCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8E7F5B2830DE5A8E00262D34 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8E7F5B2630DE5A8E00262D34 /* Teduh */,
+				8E7F5B3330DE5A8F00262D34 /* TeduhTests */,
+				8E7F5B3D30DE5A8F00262D34 /* TeduhUITests */,
+				8E7F5B4730DE5A8F00262D34 /* Teduh Watch App */,
+				8E7F5B5630DE5A8F00262D34 /* Teduh Watch AppTests */,
+				8E7F5B6030DE5A8F00262D34 /* Teduh Watch AppUITests */,
+				8E7F5B7F30DE5A9C00262D34 /* Teduh Watch WidgetExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8E7F5B2530DE5A8E00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B3230DE5A8F00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B3C30DE5A8F00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B4630DE5A8F00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B5530DE5A8F00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B5F30DE5A8F00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B7E30DE5A9C00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8E7F5B2330DE5A8E00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B3030DE5A8F00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B3A30DE5A8F00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B4430DE5A8F00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B5330DE5A8F00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B5D30DE5A8F00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5B7C30DE5A9C00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8E7F5B3630DE5A8F00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5B2630DE5A8E00262D34 /* Teduh */;
+			targetProxy = 8E7F5B3530DE5A8F00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5B4030DE5A8F00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5B2630DE5A8E00262D34 /* Teduh */;
+			targetProxy = 8E7F5B3F30DE5A8F00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5B4B30DE5A8F00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5B4730DE5A8F00262D34 /* Teduh Watch App */;
+			targetProxy = 8E7F5B4A30DE5A8F00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5B5930DE5A8F00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5B4730DE5A8F00262D34 /* Teduh Watch App */;
+			targetProxy = 8E7F5B5830DE5A8F00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5B6330DE5A8F00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5B4730DE5A8F00262D34 /* Teduh Watch App */;
+			targetProxy = 8E7F5B6230DE5A8F00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5B9330DE5A9D00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5B7F30DE5A9C00262D34 /* Teduh Watch WidgetExtension */;
+			targetProxy = 8E7F5B9230DE5A9D00262D34 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		8E7F5B6730DE5A8F00262D34 /* Debug configuration for PBXProject "Teduh" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		8E7F5B6830DE5A8F00262D34 /* Release configuration for PBXProject "Teduh" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		8E7F5B6A30DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch App" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Teduh-Watch-App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.example.Teduh;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.Teduh.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		8E7F5B6B30DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch App" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Teduh-Watch-App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.example.Teduh;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.Teduh.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		8E7F5B6E30DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Teduh/Teduh.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung, laju napas, dan waktu tidur untuk menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.Teduh;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8E7F5B6F30DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Teduh/Teduh.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung, laju napas, dan waktu tidur untuk menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.Teduh;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8E7F5B7130DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "TeduhTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.TeduhTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Teduh.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Teduh";
+			};
+			name = Debug;
+		};
+		8E7F5B7230DE5A8F00262D34 /* Release configuration for PBXNativeTarget "TeduhTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.TeduhTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Teduh.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Teduh";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8E7F5B7430DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "TeduhUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.TeduhUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Teduh;
+			};
+			name = Debug;
+		};
+		8E7F5B7530DE5A8F00262D34 /* Release configuration for PBXNativeTarget "TeduhUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.TeduhUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Teduh;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8E7F5B7730DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch AppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.Teduh-Watch-AppTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Teduh Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Teduh Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		8E7F5B7830DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch AppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.Teduh-Watch-AppTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Teduh Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Teduh Watch App";
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		8E7F5B7A30DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch AppUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.Teduh-Watch-AppUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "Teduh Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		8E7F5B7B30DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch AppUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.Teduh-Watch-AppUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "Teduh Watch App";
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		8E7F5B9730DE5A9D00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch WidgetExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Teduh Watch Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.Teduh.watchkitapp.Teduh-Watch-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		8E7F5B9830DE5A9D00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch WidgetExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Teduh Watch Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.Teduh.watchkitapp.Teduh-Watch-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8E7F5B2230DE5A8D00262D34 /* Build configuration list for PBXProject "Teduh" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B6730DE5A8F00262D34 /* Debug configuration for PBXProject "Teduh" */,
+				8E7F5B6830DE5A8F00262D34 /* Release configuration for PBXProject "Teduh" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5B6930DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B6A30DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch App" */,
+				8E7F5B6B30DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch App" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5B6D30DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B6E30DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh" */,
+				8E7F5B6F30DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5B7030DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "TeduhTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B7130DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "TeduhTests" */,
+				8E7F5B7230DE5A8F00262D34 /* Release configuration for PBXNativeTarget "TeduhTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5B7330DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "TeduhUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B7430DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "TeduhUITests" */,
+				8E7F5B7530DE5A8F00262D34 /* Release configuration for PBXNativeTarget "TeduhUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5B7630DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch AppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B7730DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch AppTests" */,
+				8E7F5B7830DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch AppTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5B7930DE5A8F00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch AppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B7A30DE5A8F00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch AppUITests" */,
+				8E7F5B7B30DE5A8F00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch AppUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5B9630DE5A9D00262D34 /* Build configuration list for PBXNativeTarget "Teduh Watch WidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5B9730DE5A9D00262D34 /* Debug configuration for PBXNativeTarget "Teduh Watch WidgetExtension" */,
+				8E7F5B9830DE5A9D00262D34 /* Release configuration for PBXNativeTarget "Teduh Watch WidgetExtension" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7ED0C0AE0000000000000001 /* XCLocalSwiftPackageReference "Packages/TeduhCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TeduhCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7ED0C0AE0000000000000002 /* TeduhCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TeduhCore;
+		};
+		7ED0C0AE0000000000000003 /* TeduhCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TeduhCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 8E7F5B1F30DE5A8D00262D34 /* Project object */;
+	validationLevel = 1;
+}

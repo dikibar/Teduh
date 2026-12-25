@@ -1,0 +1,95 @@
+import SwiftUI
+
+extension View {
+    /// Kartu persik pucat dengan garis tepi tipis, dari komponen "Cards" di Figma.
+    func kartu(radius: CGFloat = 22) -> some View {
+        background(Color(.kartuTeduh), in: .rect(cornerRadius: radius))
+            .overlay {
+                RoundedRectangle(cornerRadius: radius).strokeBorder(Color(.garisKartu))
+            }
+    }
+
+    func latarTeduh() -> some View {
+        scrollContentBackground(.hidden).background(Color(.latarTeduh))
+    }
+}
+
+/// Latar awan dari Figma, untuk sesi dan persiapan.
+struct LatarAwan: View {
+    @Environment(\.colorScheme) private var mode
+
+    var body: some View {
+        Image(.latarAwan)
+            .resizable()
+            .opacity(mode == .dark ? 0.32 : 1)
+            .background(Color(.latarTeduh))
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+    }
+}
+
+struct Lencana: View {
+    enum Gaya {
+        case lavender, aprikot, lembut
+    }
+
+    let gambar: Image
+    let gaya: Gaya
+
+    var body: some View {
+        gambar
+            .resizable()
+            .scaledToFit()
+            .frame(width: 22, height: 22)
+            .foregroundStyle(warnaDepan)
+            .frame(width: 42, height: 42)
+            .background(warnaLatar, in: .circle)
+            .accessibilityHidden(true)
+    }
+
+    private var warnaLatar: Color {
+        switch gaya {
+        case .lavender: Color(.lavender)
+        case .aprikot: Color(.aprikot)
+        case .lembut: Color(.lembut)
+        }
+    }
+
+    private var warnaDepan: Color {
+        switch gaya {
+        case .lavender: Color(.diAtasLavender)
+        case .aprikot: Color(.diAtasAprikot)
+        case .lembut: Color(.teksKedua)
+        }
+    }
+}
+
+/// Judul layar utama. Bilah navigasi disembunyikan, jadi judul ditandai sebagai heading.
+struct JudulLayar: View {
+    let judul: LocalizedStringKey
+    let keterangan: Text
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(judul)
+                .font(.title.bold())
+                .foregroundStyle(Color(.teksUtama))
+                .accessibilityAddTraits(.isHeader)
+            keterangan
+                .font(.subheadline)
+                .foregroundStyle(Color(.teksKedua))
+        }
+    }
+}
+
+struct JudulBagian: View {
+    let judul: LocalizedStringKey
+
+    var body: some View {
+        Text(judul)
+            .font(.title3.bold())
+            .foregroundStyle(Color(.teksUtama))
+            .accessibilityAddTraits(.isHeader)
+            .padding(.leading, 4)
+    }
+}

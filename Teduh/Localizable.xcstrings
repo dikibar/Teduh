@@ -1,0 +1,390 @@
+{
+  "sourceLanguage" : "id",
+  "strings" : {
+    "%@ kali/menit" : {
+
+    },
+    "%@–%@ kali/menit" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@–%2$@ kali/menit"
+          }
+        }
+      }
+    },
+    "%lld bpm" : {
+
+    },
+    "%lld dari %lld tanggapan membantu" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld dari %2$lld tanggapan membantu"
+          }
+        }
+      }
+    },
+    "%lld detak per menit" : {
+
+    },
+    "%lld momen" : {
+
+    },
+    "%lld sesi" : {
+
+    },
+    "%lld sesi, %lld dilewati" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld sesi, %2$lld dilewati"
+          }
+        }
+      }
+    },
+    "60 detik" : {
+
+    },
+    "Aktif" : {
+
+    },
+    "Aktivitas" : {
+
+    },
+    "Amati sekitar" : {
+
+    },
+    "Angka disembunyikan sampai kamu ingin melihatnya." : {
+
+    },
+    "Angka ini tidak menjelaskan penyebab perasaanmu dan bukan penilaian kesehatan." : {
+
+    },
+    "Apple Health" : {
+
+    },
+    "Arahan lain" : {
+
+    },
+    "Atur akses data" : {
+
+    },
+    "Atur napas" : {
+
+    },
+    "Bagaimana tadi?" : {
+
+    },
+    "Bantuan medis" : {
+
+    },
+    "Belum ada data pada rentang ini." : {
+
+    },
+    "Belum ada data tidur" : {
+
+    },
+    "Belum ada momen" : {
+
+    },
+    "Belum ada sesi" : {
+
+    },
+    "Belum ada tanggapan" : {
+
+    },
+    "Belum diisi" : {
+
+    },
+    "Belum tiba" : {
+
+    },
+    "Berhenti lebih awal" : {
+
+    },
+    "Buang napas perlahan" : {
+
+    },
+    "Catatanmu" : {
+
+    },
+    "Coba lagi" : {
+
+    },
+    "Data belum bisa dibaca." : {
+
+    },
+    "Data di Apple Health tidak ikut terhapus." : {
+
+    },
+    "Detak" : {
+
+    },
+    "Detak jantung, bpm" : {
+
+    },
+    "Dilewati" : {
+
+    },
+    "Ditandai" : {
+
+    },
+    "Ditandai saja" : {
+
+    },
+    "Diukur %@" : {
+
+    },
+    "Diukur Apple Watch saat kamu tidur, bukan saat kamu menandai momen." : {
+
+    },
+    "Ganti" : {
+
+    },
+    "Getaran" : {
+
+    },
+    "Hanya ditandai, tanpa latihan." : {
+
+    },
+    "Hapus riwayat" : {
+
+    },
+    "Hapus semua riwayat" : {
+
+    },
+    "Hapus semua riwayat?" : {
+
+    },
+    "Hari" : {
+
+    },
+    "Hari ini" : {
+
+    },
+    "Ikuti senyamannya saja." : {
+
+    },
+    "Jeda" : {
+
+    },
+    "Jeda 60 detik" : {
+
+    },
+    "Jeda kecil tetap berarti." : {
+
+    },
+    "Jumlah sampel" : {
+
+    },
+    "Kurang cocok" : {
+
+    },
+    "Laju napas" : {
+
+    },
+    "Laju napas muncul di sini bila Apple Watch mencatatnya saat kamu tidur." : {
+
+    },
+    "Laju napas saat kamu tidur" : {
+
+    },
+    "Langsung tampilkan angka" : {
+
+    },
+    "Lanjut" : {
+
+    },
+    "Lanjut tanpa data" : {
+
+    },
+    "Latihan" : {
+
+    },
+    "Latihan dan penanda di Apple Watch tetap berfungsi tanpa akses ini." : {
+
+    },
+    "Latihan dijeda" : {
+
+    },
+    "Lewati" : {
+
+    },
+    "Lihat data tubuh" : {
+
+    },
+    "Lihat detak di sekitar momenmu" : {
+
+    },
+    "Lihat laju napas" : {
+
+    },
+    "Lihat momen sebelumnya" : {
+
+    },
+    "Mati" : {
+
+    },
+    "Membaca Apple Health" : {
+
+    },
+    "Membantu" : {
+
+    },
+    "Memulai latihan" : {
+
+    },
+    "Minggu berikutnya" : {
+
+    },
+    "Minggu sebelumnya" : {
+
+    },
+    "Mingguan" : {
+
+    },
+    "Minggumu" : {
+
+    },
+    "Momen" : {
+
+    },
+    "Momen %@" : {
+
+    },
+    "Momen di iPhone dan Apple Watch akan dihapus dan tidak bisa dikembalikan." : {
+
+    },
+    "Momen per hari" : {
+
+    },
+    "Momen yang kamu tandai di Apple Watch akan muncul di sini." : {
+
+    },
+    "Momenmu" : {
+
+    },
+    "Napas" : {
+
+    },
+    "Penanda" : {
+
+    },
+    "Pengaturan" : {
+
+    },
+    "Pengukuran Apple Watch" : {
+
+    },
+    "Perhatikan warna atau bentuknya." : {
+
+    },
+    "Pilih data yang dibaca" : {
+
+    },
+    "Pilih satu benda di dekatmu." : {
+
+    },
+    "Pilih yang terasa cocok sekarang." : {
+
+    },
+    "Riwayat" : {
+
+    },
+    "Riwayat dan data tubuhmu." : {
+
+    },
+    "Riwayat disimpan 30 hari di iPhone dan Apple Watch, tidak di iCloud." : {
+
+    },
+    "Satu arahan setiap kali" : {
+
+    },
+    "Sedikit ruang untukmu." : {
+
+    },
+    "Sekitar" : {
+
+    },
+    "Selesai" : {
+
+    },
+    "Sembunyikan angka" : {
+
+    },
+    "Sembunyikan waktu" : {
+
+    },
+    "Sentuh satu permukaan. Rasakan teksturnya." : {
+
+    },
+    "Sesi jeda" : {
+
+    },
+    "Simpan riwayat" : {
+
+    },
+    "Sisa waktu %lld detik" : {
+
+    },
+    "Tampilkan waktu" : {
+
+    },
+    "Tanggapan" : {
+
+    },
+    "Tanggapanmu" : {
+
+    },
+    "Tanpa batas waktu" : {
+
+    },
+    "Tarik napas perlahan" : {
+
+    },
+    "Teduh bisa membaca detak jantung dari Apple Health dan menampilkannya di sekitar waktu yang kamu tandai. Angkanya tertutup sampai kamu membukanya." : {
+
+    },
+    "Teduh tidak dapat menilai keadaan darurat. Jika kamu mengalami nyeri dada mendadak yang menetap atau sangat sulit bernapas, segera cari bantuan medis darurat setempat." : {
+
+    },
+    "Terakhir sinkron pukul %@" : {
+
+    },
+    "Tidak ada sampel tepat pada waktu yang kamu tandai." : {
+
+    },
+    "Tidak perlu menahan napas." : {
+
+    },
+    "Tidur" : {
+
+    },
+    "Tidur terakhir, %@" : {
+
+    },
+    "Tutup latihan" : {
+
+    },
+    "Waktu" : {
+
+    },
+    "Waktu ditandai" : {
+
+    },
+    "Waktu untukmu" : {
+
+    },
+    "dtk" : {
+
+    },
+    "mnt" : {
+
+    }
+  },
+  "version" : "1.0"
+}
