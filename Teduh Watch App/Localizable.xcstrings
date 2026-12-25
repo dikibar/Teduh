@@ -1,66 +1,76 @@
 {
   "sourceLanguage" : "id",
   "strings" : {
-    "Amati sekitar" : {
-
-    },
-    "Arahan lain" : {
-
-    },
-    "Atur napas" : {
-
-    },
-    "Bagaimana tadi?" : {
-
-    },
-    "Buang napas" : {
-
-    },
-    "Dilewati" : {
-
-    },
-    "Ditandai pukul %@" : {
-
-    },
-    "Ganti" : {
-
-    },
-    "Ikuti senyamannya saja." : {
-
-    },
-    "Kurang cocok" : {
-
-    },
-    "Lewati" : {
-
-    },
-    "Membantu" : {
-
-    },
-    "Perhatikan warna atau bentuknya." : {
-
-    },
-    "Pilih satu benda di dekatmu." : {
-
-    },
-    "Selesai" : {
-
-    },
-    "Sentuh satu permukaan. Rasakan teksturnya." : {
-
-    },
-    "Tandai momen" : {
-
-    },
-    "Tarik napas" : {
-
-    },
-    "Teduh" : {
-
-    },
-    "Urungkan" : {
-
-    }
+    "%lld pesan" : {},
+    "%lld suara di jam" : {},
+    "3 menit" : {},
+    "Amati" : {},
+    "Amati sekitar" : {},
+    "Api unggun" : {},
+    "Belum bisa diputar" : {},
+    "Belum tersimpan. Kosongkan ruang di jam, lalu coba lagi." : {},
+    "Berhenti" : {},
+    "Berikutnya" : {},
+    "Biasa" : {},
+    "Cari 1 hal yang bisa kamu kecap" : {},
+    "Cari 2 hal yang bisa kamu cium" : {},
+    "Cari 3 hal yang bisa kamu dengar" : {},
+    "Cari 4 hal yang bisa kamu sentuh" : {},
+    "Cari 5 hal yang bisa kamu lihat" : {},
+    "Daun tertiup angin" : {},
+    "Dilewati" : {},
+    "Ditandai pukul %@" : {},
+    "Ganti" : {},
+    "Getaran" : {},
+    "Getaran tenang" : {},
+    "Hembuskan" : {},
+    "Hembuskan pelan-pelan" : {},
+    "Hujan di atap" : {},
+    "Ikuti ritmemu" : {},
+    "Jeda" : {},
+    "Jurnal terpandu" : {},
+    "Kalau tidak ada, ingat aroma yang kamu suka." : {},
+    "Kembali" : {},
+    "Kurang" : {},
+    "Langkah %lld dari 5" : {},
+    "Lanjut mencium aroma" : {},
+    "Lanjut mendengarkan" : {},
+    "Lanjut mengecap" : {},
+    "Lanjut menyentuh" : {},
+    "Latihan napas" : {},
+    "Latihannya membantu?" : {},
+    "Lewati" : {},
+    "Membantu" : {},
+    "Momen" : {},
+    "Mulai" : {},
+    "Napas" : {},
+    "Ombak pelan" : {},
+    "Orang tepercaya" : {},
+    "Perhatikan warna atau bentuknya. Ketuk lingkaran tiap kali ketemu." : {},
+    "Pesan" : {},
+    "Pesan lain" : {},
+    "Pesan untuk diri" : {},
+    "Pilih sendiri, atau jawab dulu di iPhone." : {},
+    "Pilih yang lain" : {},
+    "Putar" : {},
+    "Rasakan getarannya" : {},
+    "Rasakan pelan-pelan, satu per satu. Ketuk lingkaran tiap kali ketemu." : {},
+    "Relaksasi otot" : {},
+    "Selesai" : {},
+    "Seteguk air juga boleh, atau ingat rasa yang kamu suka." : {},
+    "Sisa %@" : {},
+    "Suara" : {},
+    "Suara tenang" : {},
+    "Tandai momen" : {},
+    "Tanpa ritme" : {},
+    "Tarik napas" : {},
+    "Tarik napas pelan-pelan" : {},
+    "Teduh" : {},
+    "Tersimpan di jam" : {},
+    "Tulis di iPhone" : {},
+    "Tulis pesan untuk dirimu di iPhone. Setelah itu, pesannya muncul di sini." : {},
+    "Urungkan" : {},
+    "Yang dekat atau yang jauh, dua-duanya boleh." : {}
   },
   "version" : "1.0"
 }

@@ -1,31 +1,67 @@
 import XCTest
 
 final class TeduhWatchUITests: XCTestCase {
-    /// R1: dari menu, aktivitas terbuka dengan satu ketukan.
     @MainActor
-    func testAktivitasTerbukaDenganSatuKetukan() {
+    private func buka(_ layar: String? = nil) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-dataBaru", "1"]
+        if let layar { app.launchArguments += ["-layar", layar] }
         app.launch()
-        XCTAssertTrue(app.buttons["Amati sekitar"].waitForExistence(timeout: 20))
-        app.buttons["Atur napas"].tap()
-        XCTAssertTrue(app.staticTexts["Ikuti senyamannya saja."].waitForExistence(timeout: 10))
+        return app
+    }
+
+    @MainActor
+    private func tombol(_ app: XCUIApplication, _ awal: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", awal)).firstMatch
+    }
+
+    @MainActor
+    private func ketuk(_ satu: XCUIElement, di app: XCUIApplication) {
+        for _ in 0..<5 where !satu.isHittable { app.swipeUp() }
+        satu.tap()
+    }
+
+    /// R1: dari menu, latihan terbuka dengan satu ketukan, tanpa iPhone dan tanpa personalisasi.
+    @MainActor
+    func testLatihanTerbukaDenganSatuKetukan() {
+        let app = buka()
+        XCTAssertTrue(tombol(app, "Amati sekitar").waitForExistence(timeout: 20))
+        ketuk(tombol(app, "Latihan napas"), di: app)
+        XCTAssertTrue(app.staticTexts["Tarik napas"].waitForExistence(timeout: 10))
     }
 
     /// R2: sesi bisa diakhiri kapan saja, dan tanggapan bisa dilewati.
     @MainActor
     func testSesiBisaDiakhiriDanDilewati() {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launch()
-        XCTAssertTrue(app.buttons["Amati sekitar"].waitForExistence(timeout: 20))
-        app.buttons["Amati sekitar"].tap()
-        XCTAssertTrue(app.buttons["Selesai"].waitForExistence(timeout: 10))
-        app.buttons["Selesai"].tap()
-        let lewati = app.buttons["Lewati"]
-        XCTAssertTrue(lewati.waitForExistence(timeout: 10))
-        if !lewati.isHittable { app.swipeUp() }
-        lewati.tap()
-        XCTAssertTrue(app.buttons["Atur napas"].waitForExistence(timeout: 10))
+        let app = buka("getaranTenang")
+        XCTAssertTrue(app.buttons["Berhenti"].waitForExistence(timeout: 20))
+        Thread.sleep(forTimeInterval: 5)
+        ketuk(app.buttons["Berhenti"], di: app)
+        XCTAssertTrue(app.staticTexts["Latihannya membantu?"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Lewati"], di: app)
+    }
+
+    @MainActor
+    func testSaranDanPilihanLain() {
+        let app = buka("menu")
+        XCTAssertTrue(app.buttons["Mulai"].waitForExistence(timeout: 20))
+        ketuk(app.buttons["Pilih yang lain"], di: app)
+        XCTAssertTrue(tombol(app, "Getaran tenang").waitForExistence(timeout: 10))
+        // Yang sudah disarankan tidak diulang.
+        XCTAssertFalse(tombol(app, "Amati sekitar").exists)
+    }
+
+    /// R3
+    @MainActor
+    func testMomenBisaDitandaiDanDiurungkan() {
+        let app = buka()
+        XCTAssertTrue(tombol(app, "Amati sekitar").waitForExistence(timeout: 20))
+        ketuk(app.buttons["Tandai momen"], di: app)
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Ditandai pukul'")).firstMatch
+                .waitForExistence(timeout: 10))
+        ketuk(app.buttons["Urungkan"], di: app)
+        XCTAssertTrue(app.buttons["Tandai momen"].waitForExistence(timeout: 10))
     }
 }

@@ -1,29 +1,33 @@
 import SwiftUI
 import TeduhCore
 
-/// Layar pertama dari ikon maupun pintasan muka jam. Aktivitas harus berjarak satu ketukan (R1).
+/// Layar pertama dari ikon maupun pintasan muka jam. Latihan berjarak satu ketukan (R1).
 struct MenuView: View {
-    @State private var tujuan: [Tujuan] = []
+    @Environment(RuangJam.self) private var ruang
 
     var body: some View {
-        NavigationStack(path: $tujuan) {
-            ScrollView {
-                VStack(spacing: 6) {
-                    TombolAktivitas(aktivitas: .aturNapas, utama: true) { tujuan = [.sesi(.aturNapas)] }
-                    TombolAktivitas(aktivitas: .amatiSekitar, utama: false) {
-                        tujuan = [.sesi(.amatiSekitar)]
+        NavigationStack {
+            Group {
+                if let saran = ruang.saran {
+                    LayarJam(judul: "Teduh", bisaKembali: false) {
+                        Tokoh(gambar: saran.tokoh, tinggi: 38)
+                        Text(saran.nama).font(.headline)
+                    } bawah: {
+                        NavigationLink(value: Tujuan.latihan(saran)) {
+                            LabelIkon(judul: "Mulai", gambar: .ikonPlay)
+                        }
+                        .buttonStyle(.krem)
+                        NavigationLink("Pilih yang lain", value: Tujuan.daftar).buttonStyle(.gelap)
                     }
-                    Button("Tandai momen") { tujuan = [.penanda(.now)] }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.tint)
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                } else {
+                    DaftarJam(awal: true)
                 }
             }
-            .navigationTitle("Teduh")
             .navigationDestination(for: Tujuan.self) { tujuan in
                 switch tujuan {
-                case .sesi(let aktivitas): SesiView(aktivitasAwal: aktivitas)
-                case .penanda(let waktu): PenandaView(waktu: waktu)
+                case .latihan(let aktivitas): AlurJam(aktivitas: aktivitas)
+                case .daftar: DaftarJam()
+                case .penanda: PenandaView()
                 }
             }
         }
@@ -31,32 +35,80 @@ struct MenuView: View {
 }
 
 enum Tujuan: Hashable {
-    case sesi(Aktivitas)
-    case penanda(Date)
+    case latihan(Aktivitas)
+    case daftar
+    case penanda
 }
 
-private struct TombolAktivitas: View {
-    let aktivitas: Aktivitas
-    let utama: Bool
-    let aksi: () -> Void
+struct DaftarJam: View {
+    @Environment(RuangJam.self) private var ruang
+    var awal = false
+
+    /// Yang sudah disarankan di layar pertama tidak diulang.
+    private var pilihan: [Aktivitas] {
+        let urutan: [Aktivitas] =
+            awal
+            ? Aktivitas.pilihanJam
+            : [.getaranTenang, .suaraTenang, .aturNapas, .amatiSekitar, .pesanDiri, .orangTepercaya]
+        return urutan.filter { Aktivitas.pilihanJam.contains($0) && (awal || $0 != ruang.saran) }
+    }
 
     var body: some View {
-        Button(action: aksi) {
-            Label {
-                Text(aktivitas.nama)
-            } icon: {
-                Image(systemName: aktivitas.ikon)
-                    .foregroundStyle(utama ? Color(.diAtasAksen) : Color(.aprikot))
+        ScrollView {
+            VStack(spacing: 6) {
+                if awal {
+                    Text("Pilih sendiri, atau jawab dulu di iPhone.")
+                        .font(.footnote)
+                        .foregroundStyle(Color(.teksLembut))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 6)
+                }
+                ForEach(pilihan) { satu in
+                    NavigationLink(value: Tujuan.latihan(satu)) {
+                        BarisJam(aktivitas: satu, pesan: ruang.kiriman.pesan.count)
+                    }
+                    .buttonStyle(.plain)
+                }
+                NavigationLink("Tandai momen", value: Tujuan.penanda).buttonStyle(.gelap)
             }
-            .font(.headline)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(utama ? Color(.diAtasAksen) : .white)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(utama ? Color.accentColor : Color(white: 0.17))
+        .judulJam(awal ? "Teduh" : "Pilih yang lain", bisaKembali: !awal)
     }
 }
 
-#Preview {
-    MenuView()
+private struct BarisJam: View {
+    @Environment(\.dynamicTypeSize) private var ukuranTeks
+    let aktivitas: Aktivitas
+    let pesan: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if !ukuranTeks.isAccessibilitySize {
+                Image(aktivitas.tokoh).resizable().scaledToFit().frame(width: 40, height: 36)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(aktivitas.nama).font(.body.weight(.medium)).foregroundStyle(Color(.krem))
+                keterangan.font(.footnote).foregroundStyle(Color(.teksLembut))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 6)
+        .padding(.vertical, 6)
+        .frame(minHeight: 52)
+        .background(Color(.timbul), in: .rect(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var keterangan: Text {
+        switch aktivitas {
+        case .amatiSekitar: Text("3 menit")
+        case .aturNapas: Text("Ikuti ritmemu")
+        case .getaranTenang: Text("Tanpa ritme")
+        case .suaraTenang: Text("\(Suara.tersedia.count) suara di jam")
+        case .pesanDiri: pesan == 0 ? Text("Tulis di iPhone") : Text("\(pesan) pesan")
+        case .orangTepercaya, .relaksasiOtot, .jurnal: Text(verbatim: "")
+        }
+    }
 }
