@@ -76,6 +76,14 @@ public enum WaktuBuka: CaseIterable, Sendable {
     }
 }
 
+extension WaktuBuka {
+    /// Usulan pertama yang masih bisa dipilih. "Besok pagi" selalu tersedia.
+    public static func terdekat(dari kini: Date, kalender: Calendar = .teduh) -> Date {
+        allCases.lazy.compactMap { $0.tanggal(dari: kini, kalender: kalender) }.first
+            ?? kalender.hari(1, dari: kini)
+    }
+}
+
 extension [Titipan] {
     /// Yang waktunya sudah tiba, termasuk yang terlewat. Yang paling lama menunggu lebih dulu.
     public func bisaDibuka(pada kini: Date) -> [Titipan] {

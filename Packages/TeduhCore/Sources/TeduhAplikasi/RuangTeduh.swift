@@ -355,9 +355,12 @@ public final class RuangTeduh {
         return simpan(titipan, ke: .titipan)
     }
 
-    public func hapus(_ satu: Titipan) {
-        titipan.removeAll { $0.id == satu.id }
-        simpan(titipan, ke: .titipan)
+    public func hapus(_ satu: Titipan) { hapusTitipan(satu.id) }
+
+    @discardableResult
+    private func hapusTitipan(_ id: Titipan.ID) -> Bool {
+        titipan.removeAll { $0.id == id }
+        return simpan(titipan, ke: .titipan)
     }
 
     // MARK: Bekal
@@ -435,6 +438,9 @@ public final class RuangTeduh {
         case .titipan(let satu):
             guard siap(.titipan) else { return false }
             return gabung(satu)
+        case .titipanSelesai(let id):
+            guard siap(.titipan) else { return false }
+            return hapusTitipan(id)
         }
     }
 

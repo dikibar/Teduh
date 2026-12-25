@@ -133,4 +133,49 @@ struct RuangJamTests {
         ruang.segarkan()
         #expect(penghubung.catatan.isEmpty)
     }
+
+    /// R1: menitip, memindah, dan menyelesaikan langsung berlaku, lalu dikabarkan ke iPhone.
+    @Test func titipanLangsungBerlakuTanpaPonsel() throws {
+        defer { folder.bersihkan() }
+        let ruang = ruang()
+        #expect(ruang.titip("  ", buka: .now) == nil && penghubung.catatan.isEmpty)
+        let satu = try #require(ruang.titip("Lupa bahan", buka: .now - 60))
+        #expect(ruang.titipan == [satu])
+        let besok = ruang.pindahkanKeBesok(satu)
+        #expect(ruang.titipan == [besok] && besok.buka > .now)
+        #expect(self.ruang().titipan == [besok])
+        ruang.selesaikan(besok)
+        #expect(ruang.titipan.isEmpty)
+        penghubung.bersihkan()
+        ruang.segarkan()
+        #expect(penghubung.catatan.map(\.isi) == [.titipanSelesai(satu.id)])
+    }
+
+    /// Keadaan lama dari iPhone tidak menimpa titipan yang kabarnya belum sampai.
+    @Test func titipanBertahanSampaiPonselTahu() throws {
+        defer { folder.bersihkan() }
+        let ruang = ruang()
+        let lama = try #require(Titipan(isi: "Lama", dibuat: .now, buka: .now))
+        penghubung.saatKonteks(try KirimanKeJam(titipan: [lama]).data())
+        let baru = try #require(ruang.titip("Baru", buka: .now))
+        ruang.selesaikan(lama)
+        penghubung.saatKonteks(try KirimanKeJam(titipan: [lama]).data())
+        #expect(ruang.titipan == [baru])
+        penghubung.catatan.map(\.tanda).forEach(penghubung.saatDiakui)
+        penghubung.saatKonteks(try KirimanKeJam(titipan: []).data())
+        #expect(ruang.titipan.isEmpty)
+    }
+
+    @Test func pengingatMembukaBekalYangAdaDiJam() throws {
+        defer { folder.bersihkan() }
+        let ruang = ruang()
+        let bekal = Bekal(kalau: .berdebar, aku: .sebutLima)
+        penghubung.saatKonteks(try KirimanKeJam(bekal: [bekal]).data())
+        ruang.buka(.bekal(bekal.id))
+        #expect(ruang.ajakanDibuka == .bekal(bekal))
+        ruang.buka(.bekal(UUID()))
+        #expect(ruang.ajakanDibuka == nil)
+        ruang.buka(.jamPilihan)
+        #expect(ruang.ajakanDibuka == .jamPilihan)
+    }
 }

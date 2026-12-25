@@ -85,6 +85,16 @@ struct RuangTeduhTests {
         #expect(ruang.momen.isEmpty)
     }
 
+    @Test func titipanDariWatchDisimpanLaluDihapusSesudahDibahas() throws {
+        defer { folder.bersihkan() }
+        let ruang = ruang()
+        let satu = try #require(Titipan(isi: "Lupa bahan", dibuat: .now, buka: .now))
+        try penghubung.terima(.titipan(satu), "a")
+        #expect(ruang.titipan == [satu])
+        try penghubung.terima(.titipanSelesai(satu.id), "b")
+        #expect(ruang.titipan.isEmpty && penghubung.diakui == ["a", "b"])
+    }
+
     @Test func kirimanTidakDikenalTidakDiakui() {
         defer { folder.bersihkan() }
         let ruang = ruang()

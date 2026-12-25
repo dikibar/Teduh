@@ -54,6 +54,8 @@ public enum KirimanKePonsel: Codable, Hashable, Sendable {
     case jeda(LamaJeda, sejak: Date)
     /// Titipan baru, atau titipan lama yang jamnya dipindah.
     case titipan(Titipan)
+    /// Titipan yang sudah dibahas di Watch. Isinya tidak perlu ikut, hanya penandanya.
+    case titipanSelesai(Titipan.ID)
 
     public func data() throws -> Data { try JSONEncoder().encode(self) }
     public init(data: Data) throws { self = try JSONDecoder().decode(Self.self, from: data) }

@@ -38,6 +38,8 @@ struct TitipanTests {
         #expect(WaktuBuka.nantiSore.tanggal(dari: jam(16, 45)) == nil)
         #expect(WaktuBuka.besokPagi.tanggal(dari: jam(23)) == jam(9, hari: 1))
         #expect(WaktuBuka.besokPagi.tanggal(dari: jam(1)) == jam(9))
+        #expect(WaktuBuka.terdekat(dari: jam(9)) == jam(17))
+        #expect(WaktuBuka.terdekat(dari: jam(20)) == jam(9, hari: 1))
     }
 
     @Test func stoplesHanyaMembukaYangSudahWaktunya() throws {

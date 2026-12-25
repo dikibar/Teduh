@@ -6,15 +6,20 @@ import TeduhCore
 @Observable
 @MainActor
 public final class RuangJam {
-    /// Ajakan yang dibuka dari notifikasi. Penjelasannya bisa tiba belakangan dari iPhone.
+    /// Ajakan yang dibuka dari notifikasi.
     public enum AjakanDibuka: Identifiable, Hashable, Sendable {
+        /// Ajakan dari detak yang penjelasannya belum tiba dari iPhone.
         case menunggu(Ajakan.ID)
         case ada(Ajakan)
+        case jamPilihan
+        case bekal(Bekal)
 
-        public var id: Ajakan.ID {
+        public var id: String {
             switch self {
-            case .menunggu(let id): id
-            case .ada(let ajakan): ajakan.id
+            case .menunggu(let id): id.uuidString
+            case .ada(let ajakan): ajakan.id.uuidString
+            case .jamPilihan: "jamPilihan"
+            case .bekal(let bekal): bekal.id.uuidString
             }
         }
     }
@@ -64,6 +69,9 @@ public final class RuangJam {
     public var saran: Aktivitas? { kiriman.saran.first(where: Aktivitas.diWatch.contains) }
     public var orang: [OrangTepercaya] { kiriman.orang ?? [] }
     public var pesan: [PesanDiri] { kiriman.pesan ?? [] }
+    /// Hanya yang dipilih pengguna untuk disimpan di Watch.
+    public var bekal: [Bekal] { kiriman.bekal ?? [] }
+    public var titipan: [Titipan] { kiriman.titipan ?? [] }
     public var gagalMenyimpan: Bool { laci?.gagalMenyimpan ?? false }
 
     /// Dipanggil saat aplikasi dibuka lagi.
@@ -121,6 +129,14 @@ public final class RuangJam {
         ajakanDibuka = kiriman.ajakan.flatMap { $0.id == id ? .ada($0) : nil } ?? .menunggu(id)
     }
 
+    /// Bekal yang sudah tidak ada di Watch tidak membuka apa pun.
+    public func buka(_ asal: Pengingat.Asal) {
+        switch asal {
+        case .jamPilihan: ajakanDibuka = .jamPilihan
+        case .bekal(let id): ajakanDibuka = bekal.first { $0.id == id }.map { .bekal($0) }
+        }
+    }
+
     public func tutupAjakan() { ajakanDibuka = nil }
 
     public func nilaiWaktu(_ id: Ajakan.ID, _ ketepatan: KetepatanWaktu, pada kini: Date = .now) {
@@ -131,6 +147,33 @@ public final class RuangJam {
 
     public func jedaAjakan(_ lama: LamaJeda, pada kini: Date = .now) {
         kabari(.jeda(lama, sejak: kini), tanda: "jeda#\(kini.timeIntervalSince1970)")
+    }
+
+    // MARK: Titipan
+
+    /// - Returns: `nil` bila isinya kosong.
+    public func titip(_ isi: String, buka: Date, pada kini: Date = .now) -> Titipan? {
+        guard let satu = Titipan(isi: isi, dibuat: kini, buka: buka) else { return nil }
+        ubah(satu.id, menjadi: satu)
+        return satu
+    }
+
+    @discardableResult
+    public func pindahkanKeBesok(_ satu: Titipan, pada kini: Date = .now) -> Titipan {
+        let baru = satu.dipindahKeBesok(pada: kini)
+        ubah(baru.id, menjadi: baru)
+        return baru
+    }
+
+    public func selesaikan(_ satu: Titipan) { ubah(satu.id, menjadi: nil) }
+
+    /// Langsung berlaku di sini. Kabar lama untuk titipan yang sama diganti, supaya isinya tidak kembali.
+    private func ubah(_ id: Titipan.ID, menjadi baru: Titipan?) {
+        kabar = kabar.filter { $0.value.isi.titipan != id }
+        let isi: KirimanKePonsel = baru.map { .titipan($0) } ?? .titipanSelesai(id)
+        kiriman.titipan = isi.diterapkan(pada: titipan)
+        simpan(kiriman, ke: .kiriman)
+        kabari(isi, tanda: "\(id.uuidString)#\(baru?.buka.timeIntervalSince1970 ?? 0)")
     }
 
     private func kabari(_ isi: KirimanKePonsel, tanda: String) {
@@ -151,6 +194,8 @@ public final class RuangJam {
         guard let baru = try? KirimanKeJam(data: data) else { return }
         let lama = kiriman
         kiriman = baru.melengkapi(lama)
+        // iPhone belum tahu perubahan yang masih mengantre di sini.
+        kiriman.titipan = kabar.values.reduce(titipan) { $1.isi.diterapkan(pada: $0) }
         simpan(kiriman, ke: .kiriman)
         if case .menunggu(let id) = ajakanDibuka, let ajakan = kiriman.ajakan, ajakan.id == id {
             ajakanDibuka = .ada(ajakan)
@@ -222,5 +267,22 @@ public final class RuangJam {
 
     private func simpan(_ isi: some Encodable, ke nama: Berkas) {
         laci?.simpan(isi, ke: nama.rawValue)
+    }
+}
+
+extension KirimanKePonsel {
+    fileprivate var titipan: Titipan.ID? {
+        switch self {
+        case .titipan(let satu): satu.id
+        case .titipanSelesai(let id): id
+        case .momen, .ajakan, .jeda: nil
+        }
+    }
+
+    fileprivate func diterapkan(pada semua: [Titipan]) -> [Titipan] {
+        guard let id = titipan else { return semua }
+        let lain = semua.filter { $0.id != id }
+        if case .titipan(let satu) = self { return lain + [satu] }
+        return lain
     }
 }
