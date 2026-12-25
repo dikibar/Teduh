@@ -2,14 +2,14 @@ import Charts
 import SwiftUI
 import TeduhCore
 
-/// Bentuk "Energy check-ins" di Figma, berisi jumlah momen per hari.
+/// Menit berlatih per hari, diwarnai menurut tanggapan.
 struct KartuGrafikMinggu: View {
     let hari: [RingkasanMinggu.Hari]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Momen per hari")
+                Text("Menit berlatih")
                     .font(.title3.bold())
                     .foregroundStyle(Color(.teksUtama))
                     .accessibilityAddTraits(.isHeader)
@@ -23,40 +23,31 @@ struct KartuGrafikMinggu: View {
     }
 }
 
-private enum JenisBatang: CaseIterable, Identifiable {
-    case aturNapas, amatiSekitar, ditandaiSaja
-
-    var id: Self { self }
-
-    var judul: LocalizedStringKey {
+extension RingkasanMinggu.Nilai {
+    fileprivate var judul: LocalizedStringKey {
         switch self {
-        case .aturNapas: "Napas"
-        case .amatiSekitar: "Sekitar"
-        case .ditandaiSaja: "Ditandai"
+        case .membantu: "Membantu"
+        case .biasa: "Biasa"
+        case .kurang: "Kurang"
+        case .belumDinilai: "Belum dinilai"
         }
     }
 
-    var warna: Color {
+    fileprivate var warna: Color {
         switch self {
-        case .aturNapas: Color(.batangNapas)
-        case .amatiSekitar: Color(.batangSekitar)
-        case .ditandaiSaja: Color(.batangPenanda)
+        case .membantu: Color(.batangMembantu)
+        case .biasa: Color(.batangBiasa)
+        case .kurang: Color(.batangKurang)
+        case .belumDinilai: Color(.garisPutus)
         }
     }
 
-    var simbol: String {
+    fileprivate var simbol: String {
         switch self {
-        case .aturNapas: "wind"
-        case .amatiSekitar: "viewfinder"
-        case .ditandaiSaja: "bookmark.fill"
-        }
-    }
-
-    func jumlah(_ hari: RingkasanMinggu.Hari) -> Int {
-        switch self {
-        case .aturNapas: hari.aturNapas
-        case .amatiSekitar: hari.amatiSekitar
-        case .ditandaiSaja: hari.ditandaiSaja
+        case .membantu: "hand.thumbsup.fill"
+        case .biasa: "minus"
+        case .kurang: "hand.thumbsdown.fill"
+        case .belumDinilai: "questionmark"
         }
     }
 }
@@ -65,15 +56,12 @@ private struct KeteranganWarna: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var tanpaWarna
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 11) { isi }
-            VStack(alignment: .leading, spacing: 4) { isi }
-        }
-        .accessibilityHidden(true)
+        SusunanAlir(jarak: 11, jarakBaris: 4) { isi }
+            .accessibilityHidden(true)
     }
 
     private var isi: some View {
-        ForEach(JenisBatang.allCases) { jenis in
+        ForEach(RingkasanMinggu.Nilai.allCases) { jenis in
             HStack(spacing: 6) {
                 if tanpaWarna {
                     Image(systemName: jenis.simbol).font(.caption)
@@ -90,20 +78,21 @@ private struct GrafikMinggu: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var tanpaWarna
     let hari: [RingkasanMinggu.Hari]
 
-    private var puncak: Int { max(5, hari.map(\.jumlah).max() ?? 0) }
+    /// Dalam menit.
+    private var puncak: Double { max(5, (hari.map(\.total).max() ?? 0) / 60) }
 
     var body: some View {
         Chart {
             ForEach(hari) { satu in
-                if satu.jumlah == 0 {
-                    // Tanda ini selalu lebih pendek dari satu momen, supaya tidak terbaca sebagai nilai.
-                    BarMark(x: .value("Hari", satu.id, unit: .day), y: .value("Momen", 0), width: 30)
+                if satu.total == 0 {
+                    // Tanda ini selalu lebih pendek dari satu menit, supaya tidak terbaca sebagai nilai.
+                    BarMark(x: .value("Hari", satu.id, unit: .day), y: .value("Menit", 0), width: 30)
                         .annotation(position: .top, spacing: 0) { TandaKosong(belumTiba: satu.belumTiba) }
                         .accessibilityLabel(namaHari(satu))
-                        .accessibilityValue(satu.belumTiba ? Text("Belum tiba") : Text("Belum ada momen"))
+                        .accessibilityValue(satu.belumTiba ? Text("Belum tiba") : Text("Belum ada latihan"))
                 } else {
                     BarMark(
-                        x: .value("Hari", satu.id, unit: .day), y: .value("Momen", satu.jumlah), width: 30
+                        x: .value("Hari", satu.id, unit: .day), y: .value("Menit", satu.total / 60), width: 30
                     )
                     .foregroundStyle(isian(satu))
                     .clipShape(.rect(cornerRadius: 11))
@@ -113,7 +102,7 @@ private struct GrafikMinggu: View {
                         ForEach(ruas(satu)) { ruas in
                             PointMark(
                                 x: .value("Hari", satu.id, unit: .day),
-                                y: .value("Momen", Double(ruas.awal) + Double(ruas.jumlah) / 2)
+                                y: .value("Menit", (ruas.awal + ruas.lama / 2) / 60)
                             )
                             .symbol {
                                 Image(systemName: ruas.id.simbol).font(.caption2).foregroundStyle(.black)
@@ -128,8 +117,8 @@ private struct GrafikMinggu: View {
         .chartYAxis {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { nilai in
                 AxisGridLine().foregroundStyle(Color(.garisGrafik))
-                if let angka = nilai.as(Int.self), angka > 0 {
-                    AxisValueLabel { Text(angka, format: .number) }
+                if let angka = nilai.as(Double.self), angka > 0 {
+                    AxisValueLabel { Text(angka, format: .number.precision(.fractionLength(0))) }
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(Color(.teksKedua))
                 }
@@ -151,41 +140,43 @@ private struct GrafikMinggu: View {
         Text(satu.tanggal, format: .dateTime.weekday(.wide).day().month(.wide))
     }
 
-    /// Bagian satu batang untuk satu jenis, dihitung dari bawah.
+    /// Bagian satu batang untuk satu tanggapan, dihitung dari bawah, dalam detik.
     private struct Ruas: Identifiable {
-        let id: JenisBatang
-        let awal: Int
-        let jumlah: Int
+        let id: RingkasanMinggu.Nilai
+        let awal: Double
+        let lama: Double
     }
 
     private func ruas(_ satu: RingkasanMinggu.Hari) -> [Ruas] {
-        var awal = 0
-        return JenisBatang.allCases.compactMap { jenis in
-            let jumlah = jenis.jumlah(satu)
-            guard jumlah > 0 else { return nil }
-            defer { awal += jumlah }
-            return Ruas(id: jenis, awal: awal, jumlah: jumlah)
+        var awal = 0.0
+        return RingkasanMinggu.Nilai.allCases.compactMap { nilai in
+            guard let lama = satu.durasi[nilai], lama > 0 else { return nil }
+            defer { awal += lama }
+            return Ruas(id: nilai, awal: awal, lama: lama)
         }
     }
 
     /// Satu batang utuh dengan batas warna tegas, supaya hanya ujung luarnya yang membulat seperti di Figma.
     private func isian(_ satu: RingkasanMinggu.Hari) -> LinearGradient {
-        let total = Double(satu.jumlah)
         let titik = ruas(satu).flatMap { ruas in
             [
-                Gradient.Stop(color: ruas.id.warna, location: Double(ruas.awal) / total),
+                Gradient.Stop(color: ruas.id.warna, location: ruas.awal / satu.total),
                 Gradient.Stop(
                     color: ruas.id.warna.mix(with: .white, by: 0.28),
-                    location: Double(ruas.awal + ruas.jumlah) / total),
+                    location: (ruas.awal + ruas.lama) / satu.total),
             ]
         }
         return LinearGradient(stops: titik, startPoint: .bottom, endPoint: .top)
     }
 
     private func rincian(_ satu: RingkasanMinggu.Hari) -> Text {
-        ruas(satu).reduce(Text("\(satu.jumlah) momen")) {
-            $0 + Text(verbatim: ", ") + Text($1.id.judul) + Text(verbatim: " \($1.jumlah)")
+        ruas(satu).reduce(Text(lama(satu.total))) {
+            $0 + Text(verbatim: ", ") + Text($1.id.judul) + Text(verbatim: " \(lama($1.lama))")
         }
+    }
+
+    private func lama(_ detik: Double) -> String {
+        Duration.seconds(detik.rounded()).formatted(.units(allowed: [.minutes, .seconds], width: .wide))
     }
 }
 
