@@ -10,11 +10,12 @@ enum TujuanTinjauan: Hashable {
 struct TinjauanView: View {
     @Environment(RuangTeduh.self) private var ruang
     let sekarang: Date
+    @Binding var jalur: NavigationPath
     /// 0 berarti minggu ini.
     @State private var geser = 0
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $jalur) {
             let kalender = Calendar.teduh
             let acuan = kalender.date(byAdding: .weekOfYear, value: geser, to: sekarang) ?? sekarang
             let ringkasan = RingkasanMinggu(
@@ -102,7 +103,7 @@ private struct KepalaMinggu: View {
                     pemilih
                 }
             }
-            Text("Dari iPhone dan Apple Watch").gayaKeterangan()
+            Text("iPhone dan Watch").gayaKeterangan()
         }
         .padding(.leading, 8)
     }
@@ -226,7 +227,7 @@ private struct KartuTawaran: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(String(localized: aktivitas.nama)) sudah membantumu \(kali) kali")
-                        .font(.callout.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Color(.teksUtama))
                     Text("Mau lebih sering disarankan?")
                         .font(.subheadline)

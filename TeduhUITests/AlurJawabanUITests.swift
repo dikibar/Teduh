@@ -59,18 +59,60 @@ final class AlurJawabanUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Napas, Nyaman"].waitForExistence(timeout: 5))
     }
 
-    /// Setelah dibuka dari ajakan, angka dan waktu ukurnya langsung terlihat.
+    /// Angka tubuh tidak ada di layar, juga untuk VoiceOver, sampai pengguna memilih melihatnya.
     @MainActor
-    func testAjakanMenjelaskanAlasannyaDanBisaDijeda() {
+    func testAngkaAjakanTertutupSampaiDipilih() {
         let app = buka("diajak")
-        app.tunggu("Diukur pukul", 10)
+        app.tunggu("Detakmu sempat naik saat kamu diam", 10)
+        let angka = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'bpm'"))
+        XCTAssertEqual(angka.count, 0)
+        app.ketukYangTerlihat("Lihat angkanya")
         app.tunggu("Biasanya saat diam 68–80 bpm.")
         app.tunggu("Ini bukan diagnosis.")
-        app.buttons["Jeda ajakan"].tap()
+        app.ketukYangTerlihat("Angka saat diukur")
+        XCTAssertTrue(angka.firstMatch.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testAjakanBisaDijedaDariProfil() {
+        let app = buka("profil")
+        app.ketukYangTerlihat(berawalan: "Jeda ajakan")
         XCTAssertTrue(app.buttons["Jeda selama 3 hari"].waitForExistence(timeout: 5))
         app.buttons["Selama 1 minggu"].tap()
         app.buttons["Jeda selama 1 minggu"].tap()
-        app.tunggu("Amati sekitar, 3 menit")
+        XCTAssertTrue(
+            app.staticTexts["Nyalakan"].waitForExistence(timeout: 5)
+                || app.buttons.matching(
+                    NSPredicate(format: "label CONTAINS 'Dijeda sampai'")
+                ).firstMatch.exists)
+    }
+
+    @MainActor
+    func testJamAjakanDipilihLaluDisimpan() {
+        let app = buka("profil")
+        app.ketukYangTerlihat(berawalan: "Atur ajakan")
+        app.tunggu("Kapan Teduh boleh mengajakmu?")
+        app.switches.firstMatch.switches.firstMatch.tap()
+        app.ketukYangTerlihat("Ubah jam")
+        app.tunggu("Jam berapa biasanya kamu butuh jeda?")
+        app.ketukYangTerlihat("Sabtu")
+        app.ketukYangTerlihat("Pakai jam ini")
+        app.tunggu("Sen–Sab, 15.30")
+        app.ketukYangTerlihat("Simpan")
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'maksimal sekali sehari'")).firstMatch
+                .waitForExistence(timeout: 5))
+    }
+
+    /// Ajakan dari detak hanya menyala setelah penjelasannya dibaca.
+    @MainActor
+    func testAjakanDariDetakDijelaskanDulu() {
+        let app = buka("aturAjakan")
+        app.ketukYangTerlihat(berawalan: "Dari detak jantung")
+        app.tunggu("Ini masih percobaan")
+        app.ketukYangTerlihat("Biarkan mati")
+        app.tunggu("Kapan Teduh boleh mengajakmu?")
+        XCTAssertEqual(app.switches["Dari detak jantung"].firstMatch.value as? String, "0")
     }
 
     @MainActor
@@ -117,6 +159,7 @@ final class AlurJawabanUITests: XCTestCase {
         XCTAssertFalse(spanduk.label.contains("bpm"))
         spanduk.tap()
         app.tunggu("Kenapa diajak?", 10)
+        app.ketukYangTerlihat("Lihat angkanya")
         app.tunggu("Biasanya saat diam 68–80 bpm.")
     }
 }

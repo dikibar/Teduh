@@ -49,7 +49,9 @@ SF Pro lewat gaya teks bawaan supaya mengikuti Dynamic Type: judul layar `.title
 - `KolomTulis`: tulisan pendek dengan batas panjang. `KertasTitipan` dan `SusunBekal`: satu khawatir dan satu rencana.
 - `.pilTerang`, `.pilBahaya`, `.pilHapus`: di atas adegan, untuk menelepon 119, dan untuk menghapus.
 - Grafik mingguan: garis tipis berarti hari tanpa latihan, kotak putus-putus berarti hari belum tiba. Keduanya lebih pendek dari satu menit.
-- `BilahTab`: pengganti tampilan bilah tab; `TabView` tetap menyimpan keadaannya. Label tidak membesar, tetapi tahan lama menampilkan versi besar.
+- `RodaAngka`: roda jam dan menit yang berhenti di tengah. Sorotannya digambar layar yang memakainya; bagi VoiceOver ia satu nilai yang bisa dinaikkan dan diturunkan.
+- `IsiSakelar`: isi `BarisSakelar` tanpa kartu. Dengan `buka`, teksnya membuka penjelasan dan hanya sakelarnya yang mengubah pilihan.
+- `BilahTab`: pengganti tampilan bilah tab, turun di halaman dalam supaya tidak menutupi tombol di dasar; `TabView` tetap menyimpan keadaannya. Label tidak membesar, tetapi tahan lama menampilkan versi besar.
 
 ## Gambar
 

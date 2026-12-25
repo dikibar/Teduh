@@ -60,7 +60,7 @@ struct RiwayatAjakan: View {
 
     private func teks(_ judul: Text, _ keterangan: Text) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            judul.font(.callout.weight(.semibold)).foregroundStyle(Color(.teksUtama))
+            judul.font(.body.weight(.semibold)).foregroundStyle(Color(.teksUtama))
             keterangan.gayaKeterangan()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

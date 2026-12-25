@@ -1,113 +1,134 @@
 import SwiftUI
-import TeduhAplikasi
 import TeduhCore
 
-/// Dibuka dari notifikasi. Angkanya langsung terlihat karena pengguna baru saja membukanya, lengkap dengan waktu ukur.
+/// Dibuka dari notifikasi. Angkanya tertutup sampai pengguna memilih melihatnya, lengkap dengan waktu ukur.
 struct KenapaDiajakView: View {
-    @Environment(RuangTeduh.self) private var ruang
+    @Environment(\.dynamicTypeSize) private var ukuranTeks
     let ajakan: Ajakan
     var sekarang = Date.now
     let tutup: () -> Void
     let mulai: (Aktivitas) -> Void
     let pilihLain: () -> Void
-    @State private var menjeda = false
+    let matikan: () -> Void
+    @State var angkaTerbuka = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                TombolBulat(judul: "Tutup", gambar: Image(.ikonX), aksi: tutup)
-                Text("Kenapa diajak?")
-                    .font(.title3.bold())
-                    .foregroundStyle(Color(.teksUtama))
-                    .frame(maxWidth: .infinity)
-                    .accessibilityAddTraits(.isHeader)
-                Color.clear.frame(width: 52, height: 52)
+        LayarSesi(judul: "Kenapa diajak?", silang: true, bawahTergulir: true, tutup: tutup) {
+        } isi: {
+            VStack(alignment: .leading, spacing: 14) {
+                if !ukuranTeks.isAccessibilitySize {
+                    TokohHidup(tokoh: ajakan.aktivitas.karakter, lebar: 180)
+                        .scaleEffect(angkaTerbuka ? 0.73 : 1)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: angkaTerbuka ? 150 : 210)
+                        .background(
+                            ajakan.aktivitas.gayaLencana.warnaLatar,
+                            in: .rect(cornerRadius: Ukuran.radiusBesar)
+                        )
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    judul.gayaJudul().frame(maxWidth: 300, alignment: .leading)
+                    penjelasan.font(.body).foregroundStyle(Color(.teksKedua))
+                }
+                .padding(.horizontal, 8)
+                AngkaSaatDiukur(
+                    ajakan: ajakan, terdahulu: ajakan.terdahulu(pada: sekarang), terbuka: $angkaTerbuka)
             }
             .padding(.horizontal, 20)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    KartuPengukuran(ajakan: ajakan, terdahulu: terdahulu)
-                    penjelasan
-                        .gayaKeterangan()
-                    Button {
-                        mulai(ajakan.aktivitas)
-                    } label: {
-                        BarisBergambar(
-                            aktivitas: ajakan.aktivitas, keterangan: ajakan.aktivitas.keterangan(ruang))
-                    }
-                    .buttonStyle(.tekan)
-                    .accessibilityHidden(true)
-                }
-                .padding(20)
+            .padding(.vertical, 14)
+            Spacer(minLength: 0)
+        } bawah: {
+            Button {
+                mulai(ajakan.aktivitas)
+            } label: {
+                LabelPil(judul: "Mulai \(String(localized: ajakan.aktivitas.nama))", gambar: .ikonPlay)
             }
-            VStack(spacing: 8) {
-                Button {
-                    mulai(ajakan.aktivitas)
-                } label: {
-                    LabelPil(judul: "Mulai \(String(localized: ajakan.aktivitas.nama))", gambar: .ikonPlay)
-                }
-                .buttonStyle(.pilTinta)
-                Button("Pilih yang lain", action: pilihLain).buttonStyle(.pilGaris)
-                Button("Jeda ajakan") { menjeda = true }.buttonStyle(.pilTenang)
+            .buttonStyle(.pilTinta)
+            PasanganPil {
+                Button("Pilih yang lain", action: pilihLain)
+                Button("Aku baik-baik saja", action: tutup)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .buttonStyle(.pilGaris)
+            Button("Matikan ajakan dari detak", action: matikan).buttonStyle(.pilTenang)
         }
-        .background(Color(.latarTeduh))
-        .sheet(isPresented: $menjeda) { JedaAjakanView() }
     }
 
-    private var terdahulu: Bool { ajakan.terdahulu(pada: sekarang) }
+    private var judul: Text {
+        ajakan.pola == nil
+            ? Text("Teduh masih mengenal polamu") : Text("Detakmu sempat naik saat kamu diam")
+    }
 
     private var penjelasan: Text {
-        if ajakan.pola == nil {
-            Text(
-                "Teduh masih mengenal polamu saat diam, jadi belum bisa membandingkan. Latihannya tetap bisa kamu mulai."
-            )
-        } else if terdahulu {
-            Text("Angka ini diukur beberapa waktu lalu, jadi mungkin sudah beda dengan keadaanmu sekarang.")
-        } else {
-            Text(
-                "Detakmu lebih tinggi dari biasanya saat diam. Penyebabnya bisa macam-macam dan Teduh tidak tahu pastinya. Ini bukan diagnosis."
-            )
-        }
+        ajakan.pola == nil
+            ? Text("Jadi detakmu belum bisa dibandingkan. Latihannya tetap bisa kamu mulai.")
+            : Text("Penyebabnya bisa macam-macam, dan Teduh nggak tahu pastinya. Kamu sendiri gimana?")
     }
 }
 
-private struct KartuPengukuran: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var ukuranAngka = 62.0
+/// Kartu yang dibuka dengan sengaja. Selama tertutup, VoiceOver juga tidak membaca angkanya.
+private struct AngkaSaatDiukur: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var ukuranAngka = 36.0
     let ajakan: Ajakan
     let terdahulu: Bool
+    @Binding var terbuka: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.geser) { terbuka.toggle() }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(.ikonPulse).resizable().frame(width: 22, height: 22)
+                        .foregroundStyle(Color(.diAtasLavender))
+                    Text(terbuka ? "Angka saat diukur" : "Lihat angkanya")
+                        .font(.body.weight(.semibold))
+                        .contentTransition(.opacity)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(.ikonChevronDown).resizable().frame(width: 20, height: 20)
+                        .rotationEffect(.degrees(terbuka ? -180 : 0))
+                }
+                .foregroundStyle(Color(.teksUtama))
+                .frame(minHeight: 58)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.tekan)
+            .accessibilityValue(terbuka ? Text("Terbuka") : Text("Tertutup"))
+            if terbuka { angka.padding(.bottom, 18).transition(.opacity) }
+        }
+        .padding(.horizontal, 19)
+        .clipShape(.rect(cornerRadius: Ukuran.radiusSorotan))
+        .kartu(radius: Ukuran.radiusSorotan)
+    }
+
+    private var angka: some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(ajakan.bpm, format: .number)
-                    .font(.system(size: min(ukuranAngka, 96), weight: .bold))
+                    .font(.system(size: min(ukuranAngka, 72), weight: .bold))
                     .foregroundStyle(terdahulu ? Color(.teksKedua) : Color(.teksUtama))
-                Text("bpm").font(.title2).foregroundStyle(Color(.teksKedua))
+                Text("bpm, diukur \(ajakan.waktuUkur.jam(di: .current))")
+                    .font(.body)
+                    .foregroundStyle(Color(.teksKedua))
             }
             .accessibilityElement(children: .combine)
-            Text(terdahulu ? "Pengukuran terdahulu, pukul \(jam)" : "Diukur pukul \(jam)")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(terdahulu ? Color(.diAtasMentega) : Color(.teksUtama))
             GarisPola(bpm: ajakan.bpm, pola: ajakan.pola, terdahulu: terdahulu)
-                .padding(.vertical, 14)
             Group {
                 if let pola = ajakan.pola {
-                    Text("Biasanya saat diam \(pola.rentang) bpm.")
+                    Text("Biasanya saat diam \(pola.rentang) bpm. Ini bukan diagnosis.")
                 } else {
                     Text("Pola pribadi belum tersedia.")
                 }
             }
             .gayaKeterangan()
+            if terdahulu {
+                Text("Diukur beberapa waktu lalu, jadi mungkin sudah beda dengan keadaanmu sekarang.")
+                    .font(.subheadline)
+                    .foregroundStyle(Color(.diAtasMentega))
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
-        .kartu(radius: Ukuran.radiusSorotan)
+        .fixedSize(horizontal: false, vertical: true)
     }
-
-    private var jam: String { ajakan.waktuUkur.jam(di: .current) }
 }
 
 /// Letak angka terhadap pola pribadi. Skala tetap 60–100, melebar hanya bila angkanya di luar itu.

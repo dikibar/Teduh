@@ -17,6 +17,10 @@ struct GrafikRentang: View {
                 100, ((nilai.max() ?? 100) / 10).rounded(.up) * 10)
     }
 
+    private var tengah: Double {
+        pola.map { Double($0.bawah + $0.atas) / 2 } ?? (skala.lowerBound + skala.upperBound) / 2
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Chart {
@@ -56,9 +60,15 @@ struct GrafikRentang: View {
                             .accessibilityHidden(true)
                         }
                     } else {
-                        RuleMark(x: .value("Hari", tanggal, unit: .day))
-                            .foregroundStyle(Color(.teksKedua).opacity(0.45))
-                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [3, 4]))
+                        // Tandanya di tengah skala dan putus-putus, supaya tidak terbaca sebagai rentang.
+                        PointMark(x: .value("Hari", tanggal, unit: .day), y: .value("Tengah", tengah))
+                            .symbol {
+                                Capsule().fill(Color(.kosong))
+                                    .strokeBorder(
+                                        Color(.garisPutus), style: StrokeStyle(lineWidth: 1, dash: [3, 3])
+                                    )
+                                    .frame(width: 14, height: 32)
+                            }
                             .accessibilityLabel(
                                 Text(tanggal, format: .hariTanggal)
                             )

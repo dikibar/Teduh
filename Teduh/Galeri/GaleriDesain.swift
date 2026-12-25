@@ -13,7 +13,8 @@
         case pilihRitme, sesiNapas, sesiSekitar, sesiOtot, suara, pesan, pesanKosong, getaran, tanggapan
         case sambutan, tanyaSituasi, tanyaPengalaman, tanyaNapas, tanyaBantuan, tanyaTenang, tanyaAjakan,
             izin, saranPertama
-        case diajak, diajakTerdahulu, diajakTanpaPola, jeda, dataDetak, tanggapanAjakan
+        case aturAjakan, jamAjakan, tentangDetak, jedaSebentar
+        case diajak, diajakAngka, diajakTerdahulu, diajakTanpaPola, jeda, dataDetak, tanggapanAjakan
         case orang, orangKosong, orangAtur, orangHubungi, lokasi, lokasiLangsung, lokasiLuring, setelahPesan
         case jurnalPilih, jurnalKhawatir, jurnalPilah, jurnalKecil, jurnalHasil
         case jurnalAwal, jurnalTulis, jurnalSimpan, jurnalTersimpan, jurnalBaca, jurnalHapus
@@ -81,6 +82,12 @@
                 waktuUkur: Calendar.teduh.hari(-3, dari: penanda), bpm: 90,
                 pola: PolaPribadi(bawah: 68, atas: 80), aktivitas: .amatiSekitar),
         ]
+        static let pengaturanAjakan: PengaturanAjakan = {
+            var hasil = PengaturanAjakan()
+            hasil.notifikasi = true
+            hasil.jamPilihan = JamPilihan(menyala: true)
+            return hasil
+        }()
         static let ajakanTanpaPola = Ajakan(
             waktu: penanda, waktuUkur: penanda, bpm: 92, pola: nil, aktivitas: .amatiSekitar)
         static let hariTanpa = [
@@ -275,8 +282,16 @@
             case .izin: personalisasi(.izin)
             case .saranPertama: personalisasi(.saran)
             case .diajak: diajak(Contoh.ajakan[0], 120)
-            case .diajakTerdahulu: diajak(Contoh.ajakan[0], 9240)
-            case .diajakTanpaPola: diajak(Contoh.ajakanTanpaPola, 120)
+            case .diajakAngka: diajak(Contoh.ajakan[0], 120, terbuka: true)
+            case .diajakTerdahulu: diajak(Contoh.ajakan[0], 9240, terbuka: true)
+            case .diajakTanpaPola: diajak(Contoh.ajakanTanpaPola, 120, terbuka: true)
+            case .aturAjakan: ajakan(.atur)
+            case .jamAjakan: ajakan(.jam)
+            case .tentangDetak: ajakan(.tentangDetak)
+            case .jedaSebentar:
+                JedaSebentarView(
+                    aktivitas: .amatiSekitar, jam: JamPilihan(), waktu: .siang, tutup: {}, mulai: { _ in },
+                    pilihLain: {})
             case .orang, .orangKosong: orang(.daftar)
             case .orangAtur: orang(.atur(Contoh.orang[1], baru: false))
             case .orangHubungi: orang(.hubungi(Contoh.orang[0], .pesan))
@@ -394,11 +409,14 @@
                 mulai: { _ in })
         }
 
-        private func diajak(_ ajakan: Ajakan, _ sesudah: TimeInterval) -> some View {
+        private func ajakan(_ awal: AlurAjakan.Langkah) -> some View {
+            AlurAjakan(awal: awal, pengaturan: Contoh.pengaturanAjakan, tutup: {}, lanjutkanPertanyaan: {})
+        }
+
+        private func diajak(_ ajakan: Ajakan, _ sesudah: TimeInterval, terbuka: Bool = false) -> some View {
             KenapaDiajakView(
                 ajakan: ajakan, sekarang: ajakan.waktuUkur.addingTimeInterval(sesudah), tutup: {},
-                mulai: { _ in },
-                pilihLain: {})
+                mulai: { _ in }, pilihLain: {}, matikan: {}, angkaTerbuka: terbuka)
         }
 
         private func sesi(_ aktivitas: Aktivitas) -> some View {

@@ -20,10 +20,11 @@ Setiap perubahan mengikuti `Dokumen/Rancangan-Sistem.md` (clean architecture dan
 - Aktivitas di Watch tidak pernah menunggu iPhone, akun, internet, atau izin HealthKit.
 - Waktu momen dan waktu sampel sensor selalu terpisah. Jangan menginterpolasi atau memperkirakan detak.
 - Jangan menulis label emosi, diagnosis, skor kecemasan, atau jaminan aman, di UI maupun notifikasi.
-- Angka tubuh tersembunyi secara default, termasuk dari VoiceOver, dan tidak pernah masuk log atau pratinjau notifikasi. Pengecualian dari Figma: halaman "Kenapa diajak?" dan "Data detak jantung" langsung menampilkannya karena pengguna baru saja membukanya.
+- Angka tubuh tersembunyi secara default, termasuk dari VoiceOver, dan tidak pernah masuk log atau pratinjau notifikasi. Pengecualian dari Figma: halaman "Data detak jantung" langsung menampilkannya karena pengguna baru saja membukanya. Di "Kenapa diajak?" angkanya tertutup sampai pengguna memilih "Lihat angkanya".
 - Teduh hanya membaca Apple Health. Tidak ada CloudKit atau iCloud untuk data pengguna.
 - Data simulasi (`AsalMomen.simulasi`) tidak dicampur dengan data nyata.
-- Ajakan (flow iPhone 6 dan Watch 3) mati sampai pengguna menjawab 6 pertanyaan dan menyalakan notifikasi serta data detak. Aturannya ada di `PenimbangAjakan`: paling banyak sekali sehari, dan bila datanya meragukan, tidak mengajak. PRD R9 masih menandainya riset; jangan dirilis sebelum klinisi dan peninjau privasi setuju.
+- Semua ajakan mati sampai pengguna menyalakannya, dan totalnya paling banyak sekali sehari. Yang dipilih pengguna sendiri, yaitu jam pilihan dan pengingat bekal, diatur di `JamPilihan` dan `Pengingat`, dan tidak pernah jatuh di jam tenang.
+- Ajakan dari detak masih percobaan. Ia baru bisa menyala setelah penjelasannya dibaca, 6 pertanyaan dijawab, serta notifikasi dan data detak diizinkan. Aturannya ada di `PenimbangAjakan`: bila datanya meragukan, tidak mengajak. PRD R9 masih menandainya riset; jangan dirilis sebelum klinisi dan peninjau privasi setuju.
 - Teduh tidak pernah mengirim pesan, menelepon, atau membagikan lokasi sendiri, dan tidak menyatakan sesuatu sudah terkirim. Lokasi dipilih di aplikasi Pesan; Teduh tidak meminta izin lokasi.
 - Layar "Lagi panik" selalu bisa dibuka dari Beranda, dan bantuan orang serta 119 terjangkau dari layar pertamanya. Isinya tidak dicatat sebagai momen.
 - Isi titipan dan bekal tidak pernah masuk notifikasi, log, atau kiriman ke AI. Titipan dihapus sesudah dibahas.

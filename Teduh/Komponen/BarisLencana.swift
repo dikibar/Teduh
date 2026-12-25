@@ -6,6 +6,7 @@ struct BarisLencana<Kanan: View>: View {
     var gaya = Lencana.Gaya.lavender
     let judul: Text
     var keterangan: Text?
+    var warna = Color(.kartuTeduh)
     @ViewBuilder let kanan: Kanan
 
     var body: some View {
@@ -25,7 +26,7 @@ struct BarisLencana<Kanan: View>: View {
         .padding(.leading, 14)
         .padding(.trailing, 16)
         .padding(.vertical, 12)
-        .kartu()
+        .kartu(warna: warna)
         .contentShape(.rect(cornerRadius: Ukuran.radiusBaris))
     }
 }

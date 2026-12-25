@@ -8,33 +8,50 @@ struct BarisSakelar: View {
     @Binding var menyala: Bool
 
     var body: some View {
-        Toggle(isOn: $menyala) {
-            HStack(spacing: 14) {
-                Lencana(gambar: Image(gambar), gaya: gaya)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(judul)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color(.teksUtama))
-                    keterangan
-                        .gayaKeterangan()
-                }
-            }
-        }
-        .tint(Color(.sakelar))
-        .padding(.leading, 14)
-        .padding(.trailing, 16)
-        .padding(.vertical, 12)
-        .kartu()
+        IsiSakelar(gambar: gambar, gaya: gaya, judul: judul, keterangan: keterangan, menyala: $menyala)
+            .padding(.leading, 14)
+            .padding(.trailing, 16)
+            .padding(.vertical, 12)
+            .kartu()
     }
 }
 
-extension View {
-    /// Dipakai di setiap tempat yang menyalakan data detak.
-    func peringatanDetakGagal(_ tampil: Binding<Bool>, sesudah: @escaping () -> Void = {}) -> some View {
-        alert("Data detak belum bisa dinyalakan", isPresented: tampil) {
-            Button("Mengerti", action: sesudah)
-        } message: {
-            Text("Apple Health belum bisa dibuka. Kamu bisa mencobanya lagi nanti di Profil.")
+/// Lencana, judul, dan sakelar tanpa kartunya.
+struct IsiSakelar: View {
+    let gambar: ImageResource
+    var gaya = Lencana.Gaya.lavender
+    let judul: LocalizedStringKey
+    let keterangan: Text
+    @Binding var menyala: Bool
+    /// Bila ada, teksnya membuka penjelasan dan hanya sakelarnya yang mengubah pilihan.
+    var buka: (() -> Void)?
+
+    var body: some View {
+        Group {
+            if let buka {
+                HStack(spacing: 14) {
+                    Button(action: buka) { label.contentShape(.rect) }.buttonStyle(.tekan)
+                    Toggle(judul, isOn: $menyala).labelsHidden()
+                }
+            } else {
+                Toggle(isOn: $menyala) { label }
+            }
+        }
+        .tint(Color(.sakelar))
+    }
+
+    private var label: some View {
+        HStack(spacing: 14) {
+            Lencana(gambar: Image(gambar), gaya: gaya)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(judul)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color(.teksUtama))
+                keterangan
+                    .gayaKeterangan()
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

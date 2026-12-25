@@ -10,21 +10,29 @@ enum TujuanProfil: Hashable {
 struct ProfilView: View {
     @Environment(RuangTeduh.self) private var ruang
     @Environment(LayananAjakan.self) private var layanan
-    @Environment(\.openURL) private var bukaAlamat
+    @Binding var jalur: [TujuanProfil]
     let lanjutkanPertanyaan: () -> Void
     let bukaJurnal: () -> Void
+    let cariBantuan: () -> Void
+    let aturAjakan: () -> Void
     @State private var menjeda = false
     @State private var konfirmasiHapus = false
-    @State private var perluPengaturan = false
     @State private var detakGagal = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $jalur) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     JudulLayar(judul: "Profil", keterangan: Text("Semua di sini bisa kamu ubah kapan saja."))
                         .padding(.leading, 8)
                         .padding(.bottom, 4)
+                    Button(action: cariBantuan) {
+                        BarisLencana(
+                            gambar: .ikonPhone, gaya: .mawarTerang, judul: Text("Cari bantuan"),
+                            keterangan: Text("Healing119 dan orang tepercaya"), warna: Color(.mawar)
+                        ) { Panah() }
+                    }
+                    .buttonStyle(.tekan)
                     barisJawaban
                     Button(action: bukaJurnal) {
                         BarisLencana(
@@ -34,17 +42,22 @@ struct ProfilView: View {
                     }
                     .buttonStyle(.tekan)
                     JudulBagian(judul: "Ajakan").padding(.top, 10)
-                    BarisSakelar(
-                        gambar: .ikonBell, judul: "Notifikasi", keterangan: keteranganNotifikasi,
-                        menyala: notifikasi)
+                    Button(action: aturAjakan) {
+                        BarisLencana(
+                            gambar: .ikonBell, judul: Text("Atur ajakan"),
+                            keterangan: Text(
+                                ruang.pengaturanAjakan.ringkas(adaAcara: ruang.bekal.acaraTerdekat() != nil))
+                        ) { Panah() }
+                    }
+                    .buttonStyle(.tekan)
                     BarisSakelar(
                         gambar: .ikonPulse, judul: "Data detak jantung",
-                        keterangan: Text("Untuk membandingkan pola saat diam"), menyala: detak)
+                        keterangan: Text("Buat lihat polamu sendiri"), menyala: detak)
                     barisJeda
                     JudulBagian(judul: "Selalu tanya dulu").padding(.top, 10)
                     BarisLencana(
                         gambar: .ikonPin, judul: Text("Lokasi"),
-                        keterangan: Text("Kamu sendiri yang mengirimnya dari aplikasi Pesan"))
+                        keterangan: Text("Nggak dikirim tanpa izinmu"))
                     JudulBagian(judul: "Riwayat dan bantuan").padding(.top, 10)
                     KartuBantuanMedis()
                     Text(
@@ -54,7 +67,7 @@ struct ProfilView: View {
                     .padding(.horizontal, 8)
                     .padding(.top, 6)
                     Button("Hapus semua riwayat", role: .destructive) { konfirmasiHapus = true }
-                        .font(.callout.weight(.medium))
+                        .font(.body.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .padding(.horizontal, 20)
@@ -81,16 +94,6 @@ struct ProfilView: View {
                 )
             }
             .peringatanDetakGagal($detakGagal)
-            .alert("Notifikasi dimatikan di iPhone", isPresented: $perluPengaturan) {
-                Button("Buka Pengaturan") {
-                    if let alamat = URL(string: UIApplication.openNotificationSettingsURLString) {
-                        bukaAlamat(alamat)
-                    }
-                }
-                Button("Nanti saja", role: .cancel) {}
-            } message: {
-                Text("Nyalakan notifikasi Teduh di Pengaturan, lalu coba lagi.")
-            }
         }
     }
 
@@ -136,24 +139,6 @@ struct ProfilView: View {
         .buttonStyle(.tekan)
     }
 
-    private var keteranganNotifikasi: Text {
-        if !ruang.jawaban.lengkap {
-            return Text("Bisa dinyalakan setelah \(Jawaban.Pertanyaan.allCases.count) pertanyaan dijawab")
-        }
-        if ruang.jawaban.ajakan == .jangan { return Text("Mati, karena kamu memilih Jangan dulu") }
-        return ruang.jawaban.ajakan == .jarang
-            ? Text("Lebih jarang dari sekali sehari") : Text("Paling banyak sekali sehari")
-    }
-
-    private var notifikasi: Binding<Bool> {
-        Binding {
-            ruang.pengaturanAjakan.ajakDariDetak
-        } set: { baru in
-            guard ruang.jawaban.lengkap || !baru else { return lanjutkanPertanyaan() }
-            Task { perluPengaturan = await layanan.ubahAjakanDetak(baru) == .ditolakSistem }
-        }
-    }
-
     private var detak: Binding<Bool> {
         Binding {
             ruang.pengaturanAjakan.detak
@@ -167,7 +152,7 @@ struct ProfilView: View {
 private struct KartuBantuanMedis: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Bantuan medis").font(.callout.weight(.semibold)).foregroundStyle(Color(.teksUtama))
+            Text("Bantuan medis").font(.body.weight(.semibold)).foregroundStyle(Color(.teksUtama))
             Text(
                 "Teduh tidak dapat menilai keadaan darurat. Jika kamu mengalami nyeri dada mendadak yang menetap atau sangat sulit bernapas, segera cari bantuan medis darurat setempat."
             )

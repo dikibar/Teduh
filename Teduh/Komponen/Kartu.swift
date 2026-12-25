@@ -72,6 +72,8 @@ struct LatarToska: View {
 struct Lencana: View {
     enum Gaya {
         case lavender, aprikot, mint, mawar, mentega, lembut, toska
+        /// Di atas kartu mawar.
+        case mawarTerang
 
         var warnaLatar: Color {
             switch self {
@@ -82,6 +84,7 @@ struct Lencana: View {
             case .mentega: Color(.mentega)
             case .lembut: Color(.lembut)
             case .toska: Color(.toska)
+            case .mawarTerang: Color(.latarTeduh)
             }
         }
 
@@ -90,7 +93,7 @@ struct Lencana: View {
             case .lavender: Color(.diAtasLavender)
             case .aprikot: Color(.diAtasAprikot)
             case .mint: Color(.diAtasMint)
-            case .mawar: Color(.diAtasMawar)
+            case .mawar, .mawarTerang: Color(.diAtasMawar)
             case .mentega: Color(.diAtasMentega)
             case .lembut: Color(.teksKedua)
             case .toska: Color(.diAtasToska)

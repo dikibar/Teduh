@@ -4,6 +4,7 @@ import TeduhCore
 
 struct LayarUtama: View {
     @Environment(RuangTeduh.self) private var ruang
+    @Environment(LayananAjakan.self) private var layanan
     @Environment(Koneksi.self) private var koneksi
     @Environment(\.scenePhase) private var keadaanAplikasi
     @Environment(\.accessibilityReduceMotion) private var kurangiGerak
@@ -11,6 +12,9 @@ struct LayarUtama: View {
     @State private var sekarang = Date.now
     @State private var tab: TabUtama
     @State private var terbuka: Bukaan?
+    /// Halaman dalam yang sedang terbuka di tiap tab.
+    @State private var jalurTinjauan = NavigationPath()
+    @State private var jalurProfil: [TujuanProfil] = []
     /// Tempat yang dituju lewat karakter di Beranda. Tidak mengubah pilihan yang tersimpan.
     @State private var singgah: TempatBeranda?
     /// Dilaporkan layar penuh yang sedang terbuka.
@@ -22,6 +26,9 @@ struct LayarUtama: View {
         case suara(Suara)
         case personalisasi(AlurPersonalisasi.Langkah)
         case ajakan(Ajakan)
+        /// Dari notifikasi di jam yang dipilih pengguna.
+        case jedaSebentar
+        case aturAjakan
         case jurnalTersimpan
         case aturBeranda
         /// Terisi bila satu bekal yang dipakai, bukan urutan dari awal.
@@ -98,18 +105,30 @@ struct LayarUtama: View {
                 .toolbarVisibility(.hidden, for: .tabBar)
             }
             Tab(value: TabUtama.tinjauan) {
-                TinjauanView(sekarang: sekarang)
+                TinjauanView(sekarang: sekarang, jalur: $jalurTinjauan)
                     .toolbarVisibility(.hidden, for: .tabBar)
             }
             Tab(value: TabUtama.profil) {
                 ProfilView(
-                    lanjutkanPertanyaan: lanjutkanPertanyaan, bukaJurnal: { penutup = .jurnalTersimpan }
+                    jalur: $jalurProfil,
+                    lanjutkanPertanyaan: lanjutkanPertanyaan, bukaJurnal: { penutup = .jurnalTersimpan },
+                    cariBantuan: { penutup = .bantuan }, aturAjakan: { penutup = .aturAjakan }
                 )
                 .toolbarVisibility(.hidden, for: .tabBar)
             }
         }
-        .bilahTab(BilahTab(terpilih: $tab, malam: tab == .beranda && keadaan.malam))
+        .bilahTab(
+            BilahTab(terpilih: $tab, malam: tab == .beranda && keadaan.malam), tampil: !diHalamanDalam
+        )
         .background(Color(.latarTeduh))
+    }
+
+    private var diHalamanDalam: Bool {
+        switch tab {
+        case .beranda, .latihan: false
+        case .tinjauan: !jalurTinjauan.isEmpty
+        case .profil: !jalurProfil.isEmpty
+        }
     }
 
     private var keadaan: KeadaanBeranda {
@@ -145,7 +164,14 @@ struct LayarUtama: View {
         case .ajakan(let ajakan):
             KenapaDiajakView(
                 ajakan: ajakan, tutup: tutup, mulai: { penutup = .latihan($0, ajakan: ajakan.id) },
-                pilihLain: pilihLain)
+                pilihLain: pilihLain, matikan: matikanAjakanDetak)
+        case .jedaSebentar:
+            JedaSebentarView(
+                aktivitas: ruang.saranDiPonsel, jam: ruang.pengaturanAjakan.jamPilihan, waktu: keadaan.waktu,
+                tutup: tutup, mulai: latih, pilihLain: pilihLain)
+        case .aturAjakan:
+            AlurAjakan(
+                pengaturan: ruang.pengaturanAjakan, tutup: tutup, lanjutkanPertanyaan: lanjutkanPertanyaan)
         case .aturBeranda:
             AturBerandaView(awal: ruang.pengaturanBeranda) {
                 singgah = nil
@@ -195,6 +221,14 @@ struct LayarUtama: View {
         }
     }
 
+    /// Berhasil atau tidak, layar pengaturannya memperlihatkan keadaan yang sebenarnya.
+    private func matikanAjakanDetak() {
+        Task {
+            await layanan.ubahAjakanDetak(false)
+            penutup = .aturAjakan
+        }
+    }
+
     private func pilihLain() {
         penutup = nil
         withAnimation(kurangiGerak ? nil : .penandaTab) { tab = .latihan }
@@ -208,15 +242,13 @@ struct LayarUtama: View {
     private func terimaUndangan() {
         guard let undangan = ruang.undangan else { return }
         switch penutup {
-        case .latihan, .suara, .personalisasi, .panik, .bantuan, .titip, .bekal: return
-        case .ajakan, .jurnalTersimpan, .aturBeranda, nil: break
+        case .latihan, .suara, .personalisasi, .panik, .bantuan, .titip, .bekal, .aturAjakan: return
+        case .ajakan, .jedaSebentar, .jurnalTersimpan, .aturBeranda, nil: break
         }
         ruang.tutupUndangan()
         switch undangan {
         case .detak(let ajakan): penutup = .ajakan(ajakan)
-        case .jamPilihan:
-            tutup()
-            tab = .beranda
+        case .jamPilihan: penutup = .jedaSebentar
         case .bekal(let satu): buka(.bekal(satu))
         }
     }
