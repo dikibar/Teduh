@@ -17,6 +17,8 @@ struct AlurLatihan: View {
     let aktivitas: Aktivitas
     /// Terisi bila latihan dimulai dari ajakan.
     var ajakan: Ajakan.ID?
+    /// Suara yang sudah dipilih di Beranda, langsung diputar.
+    var suara: Suara?
     let tutup: () -> Void
     let pilihLain: () -> Void
     @State private var tercatat: Momen.ID?
@@ -37,7 +39,7 @@ struct AlurLatihan: View {
             case .amatiSekitar: SesiSekitarView(tutup: tinggalkan, selesai: selesai)
             case .aturNapas: AlurNapas(tutup: tinggalkan, selesai: selesai)
             case .relaksasiOtot: SesiOtotView(tutup: tinggalkan, selesai: selesai)
-            case .suaraTenang: SuaraView(tutup: tinggalkan, selesai: selesai)
+            case .suaraTenang: SuaraView(awal: suara, tutup: tinggalkan, selesai: selesai)
             case .pesanDiri: PesanDiriView(tutup: tutup)
             case .getaranTenang: GetaranDiWatchView(tutup: tutup, pilihLain: pilihLain)
             case .orangTepercaya: AlurOrang(tutup: tutup) { pengganti = $0 }

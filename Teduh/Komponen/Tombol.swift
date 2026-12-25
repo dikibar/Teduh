@@ -1,5 +1,23 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    /// Tombol dan teks berada di atas kartu malam. Mengikuti adegan, bukan pengaturan perangkat.
+    @Entry var diKartuMalam = false
+}
+
+/// Memudar sedikit saat ditekan. Dipakai kartu, karakter, dan tombol yang punya bentuk sendiri.
+struct GayaTekan: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .animation(.tekan, value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == GayaTekan {
+    static var tekan: GayaTekan { GayaTekan() }
+}
+
 /// Pil tinta dan pil garis dari komponen "Button" di Figma.
 struct GayaPil: ButtonStyle {
     enum Jenis {
@@ -7,34 +25,39 @@ struct GayaPil: ButtonStyle {
     }
 
     let jenis: Jenis
+    var tinggi: CGFloat = 56
     @Environment(\.isEnabled) private var aktif
+    @Environment(\.diKartuMalam) private var malam
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.callout.weight(.medium))
+            .font(.body.weight(.medium))
             .multilineTextAlignment(.center)
             .foregroundStyle(warnaTeks)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: jenis == .tenang ? 44 : 56)
+            .frame(maxWidth: .infinity, minHeight: jenis == .tenang ? 44 : tinggi)
             .background {
                 RoundedRectangle(cornerRadius: Ukuran.radiusBesar)
-                    .fill(jenis == .tinta ? Color(.tinta) : .clear)
+                    .fill(jenis == .tinta ? (malam ? Color(.latarTeduh) : Color(.tinta)) : .clear)
             }
             .overlay {
                 if jenis == .garis {
-                    RoundedRectangle(cornerRadius: Ukuran.radiusBesar).strokeBorder(Color(.garisTombol))
+                    RoundedRectangle(cornerRadius: Ukuran.radiusBesar)
+                        .strokeBorder(malam ? Color(.garisMalam) : Color(.garisTombol))
                 }
             }
             .contentShape(.rect(cornerRadius: Ukuran.radiusBesar))
-            .opacity(aktif ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .opacity(aktif ? (configuration.isPressed ? 0.6 : 1) : 0.4)
+            .animation(.tekan, value: configuration.isPressed)
+            .animation(.pilih, value: aktif)
     }
 
     private var warnaTeks: Color {
         switch jenis {
-        case .tinta: Color(.diAtasTinta)
-        case .garis: Color(.teksUtama)
-        case .tenang: Color(.teksKedua)
+        case .tinta: malam ? Color(.teksUtama) : Color(.diAtasTinta)
+        case .garis: malam ? Color(.diAtasTinta) : Color(.teksUtama)
+        case .tenang: malam ? Color(.teksMalam) : Color(.teksKedua)
         }
     }
 }
@@ -58,6 +81,19 @@ struct LabelPil: View {
     }
 }
 
+/// Dua pil berdampingan, atau bertumpuk bila teksnya tidak muat.
+struct PasanganPil<Isi: View>: View {
+    var jarak: CGFloat = 8
+    @ViewBuilder let isi: Isi
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: jarak) { isi }.lineLimit(1)
+            VStack(spacing: jarak) { isi }
+        }
+    }
+}
+
 /// Tombol bulat 52 pt di sudut layar.
 struct TombolBulat: View {
     let judul: LocalizedStringKey
@@ -74,7 +110,7 @@ struct TombolBulat: View {
                 .frame(width: 52, height: 52)
                 .background(Color(.lembut), in: .circle)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tekan)
         .accessibilityLabel(judul)
     }
 }

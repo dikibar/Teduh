@@ -51,7 +51,8 @@ public struct Titipan: Codable, Hashable, Identifiable, Sendable {
         let jam = kalender.dateComponents([.hour, .minute], from: buka)
         var hasil = self
         hasil.buka =
-            kalender.date(bySettingHour: jam.hour ?? 9, minute: jam.minute ?? 0, second: 0, of: besok) ?? besok
+            kalender.date(bySettingHour: jam.hour ?? 9, minute: jam.minute ?? 0, second: 0, of: besok)
+            ?? besok
         return hasil
     }
 }

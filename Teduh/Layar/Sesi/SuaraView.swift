@@ -4,7 +4,15 @@ import TeduhCore
 struct SuaraView: View {
     let tutup: (HasilSesi?) -> Void
     let selesai: (HasilSesi) -> Void
-    @State private var pemutar = PemutarSuara()
+    @State private var pemutar: PemutarSuara
+
+    init(
+        awal: Suara? = nil, tutup: @escaping (HasilSesi?) -> Void, selesai: @escaping (HasilSesi) -> Void
+    ) {
+        _pemutar = State(initialValue: PemutarSuara(suara: awal ?? Suara.tersedia.first ?? .hujan))
+        self.tutup = tutup
+        self.selesai = selesai
+    }
 
     var body: some View {
         LayarSesi(judul: "Suara tenang", warna: Color(.langitSuara), tutup: { akhiri(.terputus, tutup) }) {

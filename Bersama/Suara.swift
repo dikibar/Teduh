@@ -23,6 +23,15 @@ enum Suara: String, CaseIterable, Identifiable {
         }
     }
 
+    var namaPendek: LocalizedStringResource {
+        switch self {
+        case .hujan: "Hujan"
+        case .ombak: "Ombak"
+        case .daun: "Daun"
+        case .api: "Api"
+        }
+    }
+
     var berikutnya: Suara {
         let semua = Self.tersedia
         guard let letak = semua.firstIndex(of: self) else { return self }
@@ -34,6 +43,8 @@ enum Suara: String, CaseIterable, Identifiable {
 @Observable
 @MainActor
 final class PemutarSuara {
+    static let durasiAwal: TimeInterval = 15 * 60
+
     private(set) var suara: Suara
     private(set) var jam: PenghitungSesi
     private(set) var gagal = false
@@ -41,7 +52,7 @@ final class PemutarSuara {
     let mulai = Date.now
     @ObservationIgnored private var pemutar: AVAudioPlayer?
 
-    init(suara: Suara = Suara.tersedia.first ?? .hujan, durasi: TimeInterval = 15 * 60) {
+    init(suara: Suara = Suara.tersedia.first ?? .hujan, durasi: TimeInterval = PemutarSuara.durasiAwal) {
         self.suara = suara
         jam = PenghitungSesi(durasi: durasi, mulai: .now)
     }

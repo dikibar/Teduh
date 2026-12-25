@@ -7,6 +7,7 @@ extension Respons {
         case .membantu: "Membantu"
         case .biasa: "Biasa"
         case .kurangCocok: "Kurang"
+        case .takNyaman: "Malah nggak nyaman"
         case .dilewati: "Dilewati"
         }
     }

@@ -24,7 +24,12 @@ struct Inti {
 
     /// Pengamat HealthKit dan penerima notifikasi harus terpasang sebelum peluncuran selesai.
     func mulai() {
-        penyampai.mulai(saatDibuka: { [ruang] in ruang.bukaAjakan($0) })
+        penyampai.mulai { [ruang] tanda in
+            switch tanda {
+            case .ajakan(let id): ruang.bukaAjakan(id)
+            case .pengingat(let asal): ruang.bukaPengingat(asal)
+            }
+        }
         layanan.mulai()
         #if DEBUG
             if UserDefaults.standard.bool(forKey: "kirimAjakan") { Task { await kirimContoh() } }

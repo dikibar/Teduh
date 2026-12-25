@@ -113,7 +113,7 @@ public final class RuangTeduh {
         simpan(tawaranDitolak, ke: .tawaranDitolak)
     }
 
-    private var penyaran: Penyaran { 
+    private var penyaran: Penyaran {
         Penyaran(jawaban: jawaban, momen: momen, lebihSering: lebihSering, dikurangi: dikurangi)
     }
 

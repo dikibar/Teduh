@@ -2,6 +2,16 @@ import Foundation
 import TeduhCore
 
 extension Indra {
+    var namaPendek: LocalizedStringResource {
+        switch self {
+        case .lihat: "Lihat"
+        case .sentuh: "Sentuh"
+        case .dengar: "Dengar"
+        case .cium: "Cium"
+        case .kecap: "Rasa"
+        }
+    }
+
     var arahan: LocalizedStringResource {
         switch self {
         case .lihat: "Cari 5 hal yang bisa kamu lihat"

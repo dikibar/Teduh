@@ -4,27 +4,24 @@ import TeduhCore
 
 struct LayarUtama: View {
     @Environment(RuangTeduh.self) private var ruang
+    @Environment(Koneksi.self) private var koneksi
     @Environment(\.scenePhase) private var keadaanAplikasi
-    /// Diperbarui saat hari berganti atau aplikasi dibuka lagi, supaya "hari ini" tidak tertinggal.
+    @Environment(\.accessibilityReduceMotion) private var kurangiGerak
+    /// Diperbarui setiap menit dan saat aplikasi dibuka lagi, supaya sapaan dan titipan tidak tertinggal.
     @State private var sekarang = Date.now
     @State private var tab: TabUtama
     @State private var penutup: Penutup?
+    /// Tempat yang dituju lewat karakter di Beranda. Tidak mengubah pilihan yang tersimpan.
+    @State private var singgah: TempatBeranda?
 
     /// Hanya satu layar penuh yang terbuka pada satu waktu.
-    enum Penutup: Identifiable, Equatable {
+    enum Penutup: Hashable {
         case latihan(Aktivitas, ajakan: Ajakan.ID?)
+        case suara(Suara)
         case personalisasi(AlurPersonalisasi.Langkah)
         case ajakan(Ajakan)
         case jurnalTersimpan
-
-        var id: String {
-            switch self {
-            case .latihan(let satu, _): satu.rawValue
-            case .personalisasi: "personalisasi"
-            case .ajakan(let satu): satu.id.uuidString
-            case .jurnalTersimpan: "jurnalTersimpan"
-            }
-        }
+        case aturBeranda
     }
 
     init(tabAwal: TabUtama = .beranda, penutup: Penutup? = nil) {
@@ -33,84 +30,149 @@ struct LayarUtama: View {
     }
 
     var body: some View {
-        // Bilah menempati ruangnya sendiri. Di iOS 18, safeAreaInset tidak sampai ke isi NavigationStack,
-        // jadi tombol di bawah halaman tertutup bilah.
-        VStack(spacing: 0) {
-            TabView(selection: $tab) {
-                Tab(value: TabUtama.beranda) {
-                    BerandaView(
-                        sekarang: sekarang, mulai: latih, pilihLain: { tab = .latihan },
-                        lanjutkanPertanyaan: lanjutkanPertanyaan
-                    )
-                    .toolbarVisibility(.hidden, for: .tabBar)
-                }
-                Tab(value: TabUtama.latihan) {
-                    LatihanView(mulai: latih)
-                        .toolbarVisibility(.hidden, for: .tabBar)
-                }
-                Tab(value: TabUtama.tinjauan) {
-                    TinjauanView(sekarang: sekarang)
-                        .toolbarVisibility(.hidden, for: .tabBar)
-                }
-                Tab(value: TabUtama.profil) {
-                    ProfilView(
-                        lanjutkanPertanyaan: lanjutkanPertanyaan, bukaJurnal: { penutup = .jurnalTersimpan }
-                    )
-                    .toolbarVisibility(.hidden, for: .tabBar)
-                }
+        ZStack {
+            utama
+                .accessibilityHidden(penutup != nil)
+            // Bukan fullScreenCover, karena perpindahan di Figma melarut, tidak naik dari bawah.
+            if let penutup {
+                layar(penutup)
+                    .id(penutup)
+                    .background(Color(.latarTeduh).ignoresSafeArea())
+                    .transition(.opacity)
+                    .zIndex(1)
             }
-            BilahTab(terpilih: $tab)
         }
-        .background(Color(.latarTeduh))
+        .animation(kurangiGerak ? .larutSingkat : .larut, value: penutup)
+        .preferredColorScheme(atasGelap ? .dark : .light)
         .onChange(of: keadaanAplikasi) { _, baru in
-            if baru == .active { sekarang = .now }
+            guard baru == .active else { return }
+            sekarang = .now
+            singgah = nil
         }
         .task {
-            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in
-                ()
-            }) {
+            while !Task.isCancelled {
+                let detik = 60 - Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 60)
+                // Dibatalkan berarti layarnya sudah hilang.
+                try? await Task.sleep(for: .seconds(detik))
                 sekarang = .now
-            }
-        }
-        .fullScreenCover(item: $penutup, onDismiss: bukaAjakan) { satu in
-            switch satu {
-            case .latihan(let aktivitas, let ajakan):
-                AlurLatihan(
-                    aktivitas: aktivitas, ajakan: ajakan, tutup: { penutup = nil }, pilihLain: pilihLain)
-            case .personalisasi(let awal):
-                AlurPersonalisasi(awal: awal, tutup: { penutup = nil }, mulai: latih, pilihLain: pilihLain)
-                    .interactiveDismissDisabled()
-            case .jurnalTersimpan:
-                JurnalTersimpanView(tutup: { penutup = nil }, tulis: { latih(.jurnal) })
-            case .ajakan(let ajakan):
-                KenapaDiajakView(
-                    ajakan: ajakan, tutup: { penutup = nil },
-                    mulai: { penutup = .latihan($0, ajakan: ajakan.id) }, pilihLain: pilihLain)
             }
         }
         .onAppear {
             if !ruang.sudahDisambut, penutup == nil { penutup = .personalisasi(.sambutan) }
-            bukaAjakan()
+            terimaUndangan()
         }
-        .onChange(of: ruang.ajakanTerbuka) { bukaAjakan() }
+        .onChange(of: ruang.undangan) { terimaUndangan() }
+        .onChange(of: penutup) { terimaUndangan() }
     }
 
+    private var utama: some View {
+        TabView(selection: $tab) {
+            Tab(value: TabUtama.beranda) {
+                BerandaView(keadaan: keadaan, buka: buka)
+                    .toolbarVisibility(.hidden, for: .tabBar)
+            }
+            Tab(value: TabUtama.latihan) {
+                LatihanView(
+                    mulai: latih, bukaTitipan: { buka(.titipKhawatir) }, bukaBekal: { latih(.pesanDiri) }
+                )
+                .toolbarVisibility(.hidden, for: .tabBar)
+            }
+            Tab(value: TabUtama.tinjauan) {
+                TinjauanView(sekarang: sekarang)
+                    .toolbarVisibility(.hidden, for: .tabBar)
+            }
+            Tab(value: TabUtama.profil) {
+                ProfilView(
+                    lanjutkanPertanyaan: lanjutkanPertanyaan, bukaJurnal: { penutup = .jurnalTersimpan }
+                )
+                .toolbarVisibility(.hidden, for: .tabBar)
+            }
+        }
+        .bilahTab(BilahTab(terpilih: $tab, malam: tab == .beranda && keadaan.malam))
+        .background(Color(.latarTeduh))
+    }
+
+    private var keadaan: KeadaanBeranda {
+        let jam = Calendar.teduh.component(.hour, from: sekarang)
+        return KeadaanBeranda(
+            isi: IsiBeranda(
+                singgah: singgah, titipan: ruang.titipan, bekal: ruang.bekal,
+                jawabanLengkap: ruang.jawaban.lengkap,
+                tempat: ruang.pengaturanBeranda.tempat(saran: ruang.saran), pada: sekarang),
+            waktu: ruang.pengaturanBeranda.waktu(padaJam: jam), salam: Salam(jam: jam),
+            luring: !koneksi.tersambung)
+    }
+
+    /// Bilah status putih hanya di atas adegan yang bagian atasnya gelap.
+    private var atasGelap: Bool { penutup == nil && tab == .beranda && !keadaan.adegan.atasTerang }
+
+    @ViewBuilder private func layar(_ satu: Penutup) -> some View {
+        switch satu {
+        case .latihan(let aktivitas, let ajakan):
+            AlurLatihan(aktivitas: aktivitas, ajakan: ajakan, tutup: tutup, pilihLain: pilihLain)
+        case .suara(let suara):
+            AlurLatihan(aktivitas: .suaraTenang, suara: suara, tutup: tutup, pilihLain: pilihLain)
+        case .personalisasi(let awal):
+            AlurPersonalisasi(awal: awal, tutup: tutup, mulai: latih, pilihLain: pilihLain)
+        case .jurnalTersimpan:
+            JurnalTersimpanView(tutup: tutup, tulis: { latih(.jurnal) })
+        case .ajakan(let ajakan):
+            KenapaDiajakView(
+                ajakan: ajakan, tutup: tutup, mulai: { penutup = .latihan($0, ajakan: ajakan.id) },
+                pilihLain: pilihLain)
+        case .aturBeranda:
+            AturBerandaView(awal: ruang.pengaturanBeranda) {
+                singgah = nil
+                tutup()
+            }
+        }
+    }
+
+    private func tutup() { penutup = nil }
     private func latih(_ aktivitas: Aktivitas) { penutup = .latihan(aktivitas, ajakan: nil) }
+
+    private func buka(_ tujuan: TujuanBeranda) {
+        switch tujuan {
+        case .latihan(let aktivitas): latih(aktivitas)
+        case .suara(let suara): penutup = .suara(suara)
+        case .menulis: latih(.jurnal)
+        case .pilihLain: pilihLain()
+        case .pertanyaan: lanjutkanPertanyaan()
+        case .atur: penutup = .aturBeranda
+        case .panik: latih(.amatiSekitar)
+        case .singgah(let tempat): singgah = tempat
+        case .titipKhawatir, .bukaTitipan: latih(.jurnal)
+        case .titipanBesok:
+            for satu in ruang.titipan.bisaDibuka(pada: sekarang) {
+                ruang.simpan(satu.dipindahKeBesok(pada: sekarang))
+            }
+        case .bekal(let satu): latih(satu.aku.aktivitas ?? .amatiSekitar)
+        }
+    }
 
     private func pilihLain() {
         penutup = nil
-        tab = .latihan
+        withAnimation(kurangiGerak ? nil : .penandaTab) { tab = .latihan }
     }
 
     private func lanjutkanPertanyaan() {
         penutup = .personalisasi(.tanya(ruang.jawaban.pertanyaanBerikutnya ?? .situasi))
     }
 
-    /// Latihan yang sedang berjalan tidak disela; penjelasannya menunggu sampai layar itu ditutup.
-    private func bukaAjakan() {
-        guard let ajakan = ruang.ajakanTerbuka else { return }
-        if case .latihan = penutup { return }
-        ruang.tutupAjakan()
-        penutup = .ajakan(ajakan)
+    /// Latihan yang sedang berjalan tidak disela; undangannya menunggu sampai layar itu ditutup.
+    private func terimaUndangan() {
+        guard let undangan = ruang.undangan else { return }
+        switch penutup {
+        case .latihan, .suara, .personalisasi: return
+        case .ajakan, .jurnalTersimpan, .aturBeranda, nil: break
+        }
+        ruang.tutupUndangan()
+        switch undangan {
+        case .detak(let ajakan): penutup = .ajakan(ajakan)
+        case .jamPilihan:
+            tutup()
+            tab = .beranda
+        case .bekal(let satu): buka(.bekal(satu))
+        }
     }
 }

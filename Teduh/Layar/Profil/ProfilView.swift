@@ -60,6 +60,7 @@ struct ProfilView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
             }
+            .diAtasBilahTab()
             .background(Color(.latarTeduh))
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: TujuanProfil.self) { tujuan in
@@ -146,10 +147,10 @@ struct ProfilView: View {
 
     private var notifikasi: Binding<Bool> {
         Binding {
-            ruang.pengaturanAjakan.notifikasi
+            ruang.pengaturanAjakan.ajakDariDetak
         } set: { baru in
             guard ruang.jawaban.lengkap || !baru else { return lanjutkanPertanyaan() }
-            Task { perluPengaturan = await layanan.ubahNotifikasi(baru) == .ditolakSistem }
+            Task { perluPengaturan = await layanan.ubahAjakanDetak(baru) == .ditolakSistem }
         }
     }
 

@@ -33,5 +33,6 @@
         func mintaIzin() async -> Bool { true }
         func ditolak() async -> Bool { false }
         func sampaikan(_ id: Ajakan.ID) async throws {}
+        func jadwalkan(_ semua: [Pengingat]) {}
     }
 #endif

@@ -5,7 +5,10 @@
 
     /// Daftar semua layar rancangan dengan data contoh. Tidak ikut dalam versi rilis.
     enum LayarContoh: String, CaseIterable, Identifiable {
-        case beranda, berandaPertanyaan, berandaLuring, latihan, tinjauan, tinjauanKosong, profil
+        case beranda, berandaKolam, berandaTeras, berandaMeja, berandaPertanyaan, berandaLuring,
+            berandaTitipan,
+            berandaBekal, aturBeranda
+        case latihan, tinjauan, tinjauanKosong, profil
         case pilihRitme, sesiNapas, sesiSekitar, sesiOtot, suara, pesan, pesanKosong, getaran, tanggapan
         case sambutan, tanyaSituasi, tanyaPengalaman, tanyaNapas, tanyaBantuan, tanyaTenang, tanyaAjakan,
             izin, saranPertama
@@ -137,6 +140,30 @@
             hasil.ajakan = .boleh
             return hasil
         }()
+        /// Keduanya sudah waktunya dibuka.
+        static let titipan = ["Takut lupa bahan presentasi besok", "Belum balas pesan Dimas"].compactMap {
+            Titipan(isi: $0, dibuat: .now - 3600 * 5, buka: .now - 60)
+        }
+        static let bekal = [
+            Bekal(
+                kalau: .presentasi, aku: .sendiri("baca kartu poinku dulu"),
+                pengingat: .init(acara: .now + 15 * 60)),
+            Bekal(kalau: .berdebar, aku: .sebutLima), Bekal(kalau: .susahTidur, aku: .minumAir),
+        ]
+        /// Temanya bisa dipilih dengan argumen `-tema malam`.
+        static func beranda(_ layar: LayarContoh) -> PengaturanBeranda {
+            var hasil = PengaturanBeranda()
+            hasil.tema =
+                UserDefaults.standard.string(forKey: "tema").flatMap(PengaturanBeranda.Tema.init) ?? .ikutJam
+            hasil.tempat =
+                switch layar {
+                case .berandaKolam: .kolam
+                case .berandaTeras: .teras
+                case .berandaMeja: .meja
+                default: nil
+                }
+            return hasil
+        }
         static let tidur = RingkasanNapasTidur(tanggal: .now, terendah: 13, tertinggi: 16.5, jumlahSampel: 21)
     }
 
@@ -165,17 +192,22 @@
             switch layar {
             case .tinjauanKosong, .pesanKosong, .orangKosong: RuangTeduh(contoh: [])
             case .berandaPertanyaan: RuangTeduh(contoh: [], jawaban: Contoh.jawabanSebagian)
+            case .berandaTitipan: RuangTeduh(contoh: [], jawaban: Contoh.jawaban, titipan: Contoh.titipan)
+            case .berandaBekal: RuangTeduh(contoh: [], jawaban: Contoh.jawaban, bekal: Contoh.bekal)
             default:
                 RuangTeduh(
                     contoh: Contoh.momen, pesan: Contoh.pesan, jawaban: Contoh.jawaban, ajakan: Contoh.ajakan,
                     hariTanpaAjakan: Contoh.hariTanpa, orang: Contoh.orang, jurnal: Contoh.jurnal,
-                    detakMenyala: layar == .dataDetak)
+                    detakMenyala: layar == .dataDetak, beranda: Contoh.beranda(layar))
             }
         }
 
         @ViewBuilder private var isi: some View {
             switch layar {
-            case .beranda, .berandaPertanyaan, .berandaLuring: LayarUtama()
+            case .beranda, .berandaKolam, .berandaTeras, .berandaMeja, .berandaPertanyaan, .berandaLuring,
+                .berandaTitipan, .berandaBekal:
+                LayarUtama()
+            case .aturBeranda: LayarUtama(penutup: .aturBeranda)
             case .latihan: LayarUtama(tabAwal: .latihan)
             case .tinjauan, .tinjauanKosong: LayarUtama(tabAwal: .tinjauan)
             case .profil: LayarUtama(tabAwal: .profil)

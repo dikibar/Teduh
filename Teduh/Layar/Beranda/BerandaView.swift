@@ -2,180 +2,191 @@ import SwiftUI
 import TeduhAplikasi
 import TeduhCore
 
-/// Saran utama setelah semua pertanyaan dijawab; sebelum itu, latihan dipilih sendiri.
+/// Ke mana pengguna pergi dari Beranda. `LayarUtama` yang membukanya.
+enum TujuanBeranda: Hashable {
+    case latihan(Aktivitas)
+    case suara(Suara)
+    case menulis
+    case pilihLain
+    case pertanyaan
+    case atur
+    case panik
+    case singgah(TempatBeranda)
+    case titipKhawatir
+    case bukaTitipan
+    case titipanBesok
+    case bekal(Bekal)
+}
+
+/// Semua yang menentukan rupa Beranda pada satu saat.
+struct KeadaanBeranda: Equatable {
+    let isi: IsiBeranda
+    let waktu: WaktuAdegan
+    let salam: Salam
+    let luring: Bool
+
+    /// Tanpa internet, Beranda menawarkan yang pasti bisa dipakai. Titipan dan bekal tetap didahulukan.
+    var pakaiLuring: Bool {
+        switch isi {
+        case .tempat, .pertanyaan: luring
+        case .bukaTitipan, .bekal, .titipLagi: false
+        }
+    }
+
+    var adegan: Adegan {
+        switch isi {
+        case .bukaTitipan: .rak
+        case .tempat(let tempat) where !pakaiLuring: .tempat(tempat, waktu)
+        // Titipan yang menunggu hanya diingatkan larut malam.
+        case .titipLagi: .tempat(.pohon, .malam)
+        case .bekal, .pertanyaan, .tempat: .tempat(.pohon, waktu)
+        }
+    }
+
+    var malam: Bool {
+        if case .tempat(_, .malam) = adegan { true } else { false }
+    }
+}
+
 struct BerandaView: View {
     @Environment(RuangTeduh.self) private var ruang
-    @Environment(Koneksi.self) private var koneksi
-    let sekarang: Date
-    let mulai: (Aktivitas) -> Void
-    let pilihLain: () -> Void
-    let lanjutkanPertanyaan: () -> Void
+    @Environment(\.dynamicTypeSize) private var ukuranTeks
+    @Environment(\.accessibilityReduceMotion) private var kurangiGerak
+    let keadaan: KeadaanBeranda
+    let buka: (TujuanBeranda) -> Void
+
+    /// Di atas ukuran ini, kartu menutupi karakternya. Isinya pindah ke gulungan.
+    private var tergulir: Bool { ukuranTeks > .xLarge }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                JudulLayar(
-                    judul: sekarang.salam,
-                    keterangan: Text(sekarang, format: .hariTanggal)
-                )
-                .padding(.leading, 8)
-                .padding(.bottom, 4)
-                CatatanPenyimpanan(gagal: ruang.gagalMenyimpan, adaRusak: ruang.adaBerkasRusak)
-                if !koneksi.tersambung {
-                    BerandaLuring(mulai: mulai)
-                } else if let utama = ruang.saran.first {
-                    SaranUtama(aktivitas: utama, mulai: { mulai(utama) }, pilihLain: pilihLain)
-                    if let tenang = latihanSaatTenang {
-                        JudulBagian(judul: "Buat dicoba saat tenang").padding(.top, 6)
-                        Button {
-                            mulai(tenang)
-                        } label: {
-                            BarisBergambar(aktivitas: tenang, keterangan: tenang.keterangan(ruang))
-                        }
-                        .buttonStyle(.plain)
+        ZStack {
+            PanggungAdegan(adegan: keadaan.adegan) {
+                if !tergulir { IsiPanggungBeranda(keadaan: keadaan, buka: buka) }
+            }
+            .id(keadaan.adegan)
+            .transition(.opacity)
+            if tergulir {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        kepala
+                        bawah
                     }
-                } else {
-                    LanjutkanPertanyaan(terjawab: ruang.jawaban.jumlahTerjawab, lanjut: lanjutkanPertanyaan)
-                    JudulBagian(judul: "Atau pilih sendiri").padding(.top, 6)
-                    PetakLatihan(
-                        aktivitas: [.amatiSekitar, .aturNapas, .suaraTenang, .relaksasiOtot],
-                        keterangan: { $0.keterangan(ruang) }, buka: mulai)
+                    .padding(.top, 8)
                 }
+                .diAtasBilahTab()
+            } else {
+                VStack(spacing: 0) {
+                    kepala
+                    Spacer(minLength: 0)
+                    bawah
+                }
+                .padding(.top, 2)
+                .ruangBilahTab()
+            }
+        }
+        .environment(\.diKartuMalam, keadaan.malam)
+        .animation(kurangiGerak ? .larutSingkat : .adegan, value: keadaan)
+    }
+
+    private var kepala: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SapaanBeranda(keadaan: keadaan, situasi: ruang.jawaban.situasi) { buka(.atur) }
+                .padding(.horizontal, 28)
+            Group {
+                CatatanPenyimpanan(gagal: ruang.gagalMenyimpan, adaRusak: ruang.adaBerkasRusak)
+                if keadaan.pakaiLuring { StatusLuring() }
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 8)
         }
-        .background(Color(.latarTeduh))
     }
 
-    private var latihanSaatTenang: Aktivitas? {
-        Penyaran.saatTenang(dari: ruang.saran, momen: ruang.momen)
+    private var bawah: some View {
+        VStack(spacing: 10) {
+            KartuBeranda(keadaan: keadaan, buka: buka)
+            Button {
+                buka(.panik)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(.ikonHeart).resizable().frame(width: 20, height: 20).accessibilityHidden(true)
+                    Text("Aku lagi panik").font(.body.weight(.semibold))
+                }
+                .foregroundStyle(Color(.diAtasMawar))
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Color(.mawar), in: .rect(cornerRadius: Ukuran.radiusSorotan))
+            }
+            .buttonStyle(.tekan)
+        }
+        .padding(.horizontal, 20)
     }
 }
 
-extension Date {
-    fileprivate var salam: LocalizedStringResource {
-        switch Calendar.current.component(.hour, from: self) {
-        case 4..<11: "Selamat pagi"
-        case 11..<15: "Selamat siang"
-        case 15..<19: "Selamat sore"
-        default: "Selamat malam"
-        }
-    }
-}
-
-private struct SaranUtama: View {
-    @Environment(RuangTeduh.self) private var ruang
-    @Environment(\.dynamicTypeSize) private var ukuranTeks
-    let aktivitas: Aktivitas
-    let mulai: () -> Void
-    let pilihLain: () -> Void
+private struct SapaanBeranda: View {
+    let keadaan: KeadaanBeranda
+    let situasi: Set<Situasi>
+    let atur: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !ukuranTeks.isAccessibilitySize {
-                GambarAktivitas(aktivitas: aktivitas, langitPenuh: true)
-                    .aspectRatio(353 / 208, contentMode: .fit)
-            }
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(aktivitas.nama)
-                        .font(.title2.weight(.medium))
-                        .foregroundStyle(Color(.teksUtama))
-                        .accessibilityAddTraits(.isHeader)
-                    Text("\(aktivitas.keterangan(ruang)). Dipilih dari jawaban dan tanggapanmu.")
-                        .gayaKeterangan()
-                }
-                Button(action: mulai) {
-                    LabelPil(judul: "Mulai \(String(localized: aktivitas.nama))", gambar: .ikonPlay)
-                }
-                .buttonStyle(.pilTinta)
-                Button("Pilih yang lain", action: pilihLain).buttonStyle(.pilGaris)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-            .padding(.bottom, 18)
-        }
-        .clipShape(.rect(cornerRadius: Ukuran.radiusBesar))
-        .kartu(radius: Ukuran.radiusBesar)
-    }
-}
-
-private struct LanjutkanPertanyaan: View {
-    @Environment(\.dynamicTypeSize) private var ukuranTeks
-    let terjawab: Int
-    let lanjut: () -> Void
-
-    private var jumlah: Int { Jawaban.Pertanyaan.allCases.count }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(
-                        terjawab == 0
-                            ? "Jawab \(jumlah) pertanyaan" : "Tinggal \(jumlah - terjawab) pertanyaan lagi"
-                    )
-                    .font(.title3.bold())
-                    .foregroundStyle(Color(.teksUtama))
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(keadaan.salam.nama)
+                    .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
-                    Text("Habis itu, Teduh bisa kasih saran khusus buatmu.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.diAtasLavender))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if !ukuranTeks.isAccessibilitySize {
-                    Image(.tokohNapas).resizable().scaledToFit().frame(width: 79).accessibilityHidden(true)
-                }
+                if let kalimat { Text(kalimat).font(.body.weight(.medium)) }
             }
-            BilahKemajuan(selesai: terjawab, jumlah: jumlah, sisa: Color(.garisKartu))
-            Button(terjawab == 0 ? "Mulai" : "Lanjutkan", action: lanjut).buttonStyle(.pilTinta)
+            .foregroundStyle(keadaan.adegan.atasTerang ? Color(.teksUtama) : .white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: atur) {
+                Image(.ikonSliders)
+                    .resizable()
+                    .frame(width: 20, height: 20)
+                    .foregroundStyle(keadaan.adegan.atasTerang ? Color(.teksUtama) : .white)
+                    .frame(width: 44, height: 44)
+                    .background(latarTombol, in: .circle)
+            }
+            .buttonStyle(.tekan)
+            .accessibilityLabel("Atur beranda")
+            .padding(.trailing, -8)
         }
-        .padding(20)
-        .kartu(radius: Ukuran.radiusSorotan, warna: Color(.lavender))
+    }
+
+    private var latarTombol: Color {
+        switch keadaan.adegan {
+        case .rak: Color(.latarTeduh)
+        case .tempat(.meja, let waktu) where waktu != .malam: Color(.latarTeduh).opacity(0.7)
+        case .tempat, .bukit: .white.opacity(0.2)
+        }
+    }
+
+    private var kalimat: LocalizedStringResource? {
+        if keadaan.pakaiLuring { return nil }
+        switch keadaan.isi {
+        case .bukaTitipan: return "Stoplesmu sudah bisa dibuka."
+        case .bekal(let satu):
+            return satu.kalau == .presentasi
+                ? "Presentasinya sebentar lagi, ya." : "Acaranya sebentar lagi, ya."
+        case .pertanyaan: return "Boleh pilih latihan sendiri dulu."
+        case .titipLagi: return "Kepikirannya boleh ditaruh dulu."
+        case .tempat(let tempat): return tempat.kalimat(keadaan.waktu, situasi: situasi)
+        }
     }
 }
 
-private struct BerandaLuring: View {
-    @Environment(RuangTeduh.self) private var ruang
-    let mulai: (Aktivitas) -> Void
-
-    private var siap: [Aktivitas] {
-        [.amatiSekitar, .jurnal, .suaraTenang]
-    }
-
+private struct StatusLuring: View {
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             Image(.ikonOffline).resizable().frame(width: 24, height: 24).accessibilityHidden(true)
-            Text("Lagi nggak ada internet. Latihan dan jurnal di iPhone tetap bisa dipakai, kok.")
-                .font(.subheadline)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(
+                "Lagi nggak ada internet. Latihan dan jurnal tetap bisa dipakai, kok. Yang belum bisa: berbagi lokasi."
+            )
+            .font(.subheadline)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(Color(.diAtasMentega))
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .background(Color(.mentega), in: .rect(cornerRadius: Ukuran.radiusBaris))
-        ForEach(siap) { satu in
-            Button {
-                mulai(satu)
-            } label: {
-                BarisBergambar(
-                    aktivitas: satu,
-                    keterangan: satu == .jurnal ? Text("Pertanyaan tersimpan") : Text("Siap dipakai"))
-            }
-            .buttonStyle(.plain)
-        }
-        JudulBagian(judul: "Butuh koneksi").padding(.top, 6)
-        // Tanpa internet, telepon dan SMS sering tetap jalan. Jangan menghalangi yang butuh ditemani.
-        Button {
-            mulai(.orangTepercaya)
-        } label: {
-            BarisLencana(
-                gambar: .ikonUsers, gaya: .lembut, judul: Text("Orang tepercaya"),
-                keterangan: Text("Telepon dan SMS mungkin tetap bisa. Berbagi lokasi butuh internet.")
-            ) { Panah() }
-        }
-        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 }
 

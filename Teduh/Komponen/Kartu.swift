@@ -90,7 +90,7 @@ struct JudulBagian: View {
             .font(.title3.bold())
             .foregroundStyle(Color(.teksUtama))
             .accessibilityAddTraits(.isHeader)
-            .padding(.leading, 4)
+            .padding(.leading, 8)
     }
 }
 

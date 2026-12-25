@@ -61,7 +61,7 @@ struct KartuLatihan: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GambarAktivitas(aktivitas: aktivitas).aspectRatio(142 / 86, contentMode: .fit)
+            GambarAktivitas(aktivitas: aktivitas).aspectRatio(171 / 103.6, contentMode: .fit)
             VStack(alignment: .leading, spacing: 0) {
                 Text(aktivitas.nama)
                     .font(.subheadline.weight(.medium))
@@ -99,7 +99,7 @@ struct PetakLatihan: View {
                 } label: {
                     KartuLatihan(aktivitas: satu, keterangan: keterangan(satu))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tekan)
             }
         }
     }

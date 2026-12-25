@@ -42,7 +42,7 @@ struct TinjauanView: View {
                             keterangan: keteranganAjakan(ringkasan)
                         ) { Panah() }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tekan)
                     if !ruang.momen.isEmpty {
                         NavigationLink(value: TujuanTinjauan.riwayat) {
                             BarisLencana(
@@ -50,12 +50,13 @@ struct TinjauanView: View {
                                 keterangan: Text("Semua latihan dan momen dalam 30 hari")
                             ) { Panah() }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.tekan)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
             }
+            .diAtasBilahTab()
             .background(Color(.latarTeduh))
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: TujuanTinjauan.self) { tujuan in
@@ -145,7 +146,7 @@ private struct PemilihMinggu: View {
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tekan)
         .disabled(!aktif)
         .accessibilityLabel(judul)
     }

@@ -31,7 +31,7 @@ final class AlurUtamaUITests: XCTestCase {
     @MainActor
     func testSaranUtamaBisaDigantiKeLatihanLain() {
         let app = buka("beranda")
-        XCTAssertTrue(app.buttons["Mulai Amati sekitar"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Mulai"].waitForExistence(timeout: 10))
         app.buttons["Pilih yang lain"].tap()
         app.tunggu("Pilih yang paling pas buatmu sekarang.")
     }

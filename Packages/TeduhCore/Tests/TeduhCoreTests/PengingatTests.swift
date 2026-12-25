@@ -30,7 +30,8 @@ struct PengingatTests {
 
     @Test func hanyaHariYangDipilih() {
         let hasil = rencana(pengaturan())
-        #expect(hasil.prefix(3).map(\.waktu) == [waktu(15, 30), waktu(15, 30, hari: 1), waktu(15, 30, hari: 4)])
+        #expect(
+            hasil.prefix(3).map(\.waktu) == [waktu(15, 30), waktu(15, 30, hari: 1), waktu(15, 30, hari: 4)])
         #expect(hasil.count == 22)
         #expect(rencana(pengaturan(jam: JamPilihan(menyala: false))).isEmpty)
     }

@@ -6,7 +6,7 @@ extension Aktivitas {
     @MainActor
     func keterangan(_ ruang: RuangTeduh) -> Text {
         switch self {
-        case .amatiSekitar: Text("3 menit")
+        case .amatiSekitar: Text("\(SesiSekitar.menit) menit")
         case .aturNapas: Text("\(ruang.pengaturanNapas.menit) menit")
         case .getaranTenang: Text("Di Apple Watch")
         case .relaksasiOtot: Text("\(Int(SesiOtot.durasi / 60)) menit")

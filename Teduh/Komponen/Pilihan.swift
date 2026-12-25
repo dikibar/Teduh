@@ -32,13 +32,14 @@ struct BarisPilihan: View {
                 terpilih: terpilih, dasar: Color(.kartuTeduh), garis: Color(.garisKartu),
                 radius: Ukuran.radiusBaris)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tekan)
         .accessibilityAddTraits(terpilih ? .isSelected : [])
     }
 }
 
 struct TandaPilih: View {
     let terpilih: Bool
+    var ukuran: CGFloat = 26
 
     var body: some View {
         ZStack {
@@ -46,13 +47,13 @@ struct TandaPilih: View {
                 Circle().fill(Color(.tinta))
                 Image(.ikonCheck)
                     .resizable()
-                    .frame(width: 15, height: 15)
+                    .frame(width: ukuran * 0.58, height: ukuran * 0.58)
                     .foregroundStyle(Color(.diAtasTinta))
             } else {
                 Circle().strokeBorder(Color(.garisPutus), lineWidth: 1.5)
             }
         }
-        .frame(width: 26, height: 26)
+        .frame(width: ukuran, height: ukuran)
         .accessibilityHidden(true)
     }
 }
@@ -78,7 +79,7 @@ struct Kepingan: View {
             .permukaanPilihan(
                 terpilih: terpilih, dasar: Color(.lembut), garis: Color(.garisGrafik), radius: 23)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tekan)
         .accessibilityAddTraits(terpilih ? .isSelected : [])
     }
 }
@@ -91,6 +92,7 @@ extension View {
                     .strokeBorder(terpilih ? Color(.violet) : garis, lineWidth: terpilih ? 1.5 : 1)
             }
             .contentShape(.rect(cornerRadius: radius))
+            .animation(.pilih, value: terpilih)
     }
 }
 

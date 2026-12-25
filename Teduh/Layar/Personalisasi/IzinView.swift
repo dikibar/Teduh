@@ -62,11 +62,10 @@ struct IzinView: View {
                     menyimpan = true
                     Task {
                         // Penolakan baru saja dipilih pengguna di dialog sistem, jadi tidak ditanyakan lagi.
-                        if notifikasi { await layanan.ubahNotifikasi(true) }
-                        if detak, await !layanan.ubahDetak(true) {
-                            detakGagal = true
-                        } else {
+                        if await layanan.terapkanPilihanAwal(notifikasi: notifikasi, detak: detak) {
                             lanjut()
+                        } else {
+                            detakGagal = true
                         }
                     }
                 }
