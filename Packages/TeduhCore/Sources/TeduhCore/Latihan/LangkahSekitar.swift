@@ -15,6 +15,9 @@ public enum Indra: Int, CaseIterable, Identifiable, Sendable {
 
 /// Temuan tidak wajib lengkap: pengguna boleh lanjut atau melewati kapan saja.
 public struct SesiSekitar: Hashable, Sendable {
+    /// Perkiraan bila semua langkah dijalani. Tidak ada batas waktunya.
+    public static let menit = 3
+
     public private(set) var indra = Indra.lihat
     public private(set) var temuan = 0
     public private(set) var selesai = false

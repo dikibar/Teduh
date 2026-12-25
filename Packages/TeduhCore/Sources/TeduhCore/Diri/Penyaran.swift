@@ -1,5 +1,10 @@
 import Foundation
 
+/// Permintaan pengguna setelah sebuah latihan membuatnya tidak nyaman.
+public enum PenguranganSaran: String, Codable, CaseIterable, Sendable {
+    case jangan, sesekali
+}
+
 /// Memilih latihan dari jawaban dan tanggapan eksplisit, seluruhnya di perangkat. Angka tubuh tidak pernah dipakai.
 public struct Penyaran: Sendable {
     /// Pesan dan orang tepercaya butuh isi dari pengguna, jadi tidak disarankan sendiri.
@@ -10,8 +15,13 @@ public struct Penyaran: Sendable {
     private let jawaban: Jawaban
     private let nilai: [Aktivitas: Int]
 
-    /// - Parameter lebihSering: latihan yang diminta pengguna untuk lebih sering disarankan.
-    public init(jawaban: Jawaban, momen: [Momen], lebihSering: Set<Aktivitas> = []) {
+    /// - Parameters:
+    ///   - lebihSering: latihan yang diminta pengguna untuk lebih sering disarankan.
+    ///   - dikurangi: latihan yang diminta pengguna untuk jarang atau tidak disarankan.
+    public init(
+        jawaban: Jawaban, momen: [Momen], lebihSering: Set<Aktivitas> = [],
+        dikurangi: [Aktivitas: PenguranganSaran] = [:]
+    ) {
         self.jawaban = jawaban
         var nilai = Dictionary(uniqueKeysWithValues: Self.kandidat.map { ($0, 0) })
 
@@ -30,11 +40,17 @@ public struct Penyaran: Sendable {
 
         for (aktivitas, sesi) in Dictionary(grouping: momen.compactMap(\.sesi), by: \.aktivitas) {
             let membantu = sesi.count { $0.respons == .membantu }
-            let kurang = sesi.count { $0.respons == .kurangCocok }
+            let kurang = sesi.count { $0.respons == .kurangCocok || $0.respons == .takNyaman }
             nilai[aktivitas]? += min(3, max(-3, membantu - kurang))
         }
         for satu in lebihSering { nilai[satu]? += 3 }
         if jawaban.napas == .kurang { nilai[.aturNapas] = nil }
+        for (satu, cara) in dikurangi {
+            switch cara {
+            case .jangan: nilai[satu] = nil
+            case .sesekali: nilai[satu]? -= 5
+            }
+        }
         self.nilai = nilai
     }
 

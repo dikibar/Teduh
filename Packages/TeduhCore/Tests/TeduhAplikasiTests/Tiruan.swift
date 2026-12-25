@@ -58,9 +58,11 @@ final class PenyampaiTiruan: PenyampaiAjakan {
     var galat: (any Error)?
     var saatMenyampaikan: () -> Void = {}
     private(set) var terkirim: [Ajakan.ID] = []
+    private(set) var jadwal: [Pengingat] = []
 
     func mintaIzin() async -> Bool { izin }
     func ditolak() async -> Bool { dimatikan }
+    func jadwalkan(_ semua: [Pengingat]) { jadwal = semua }
     func sampaikan(_ id: Ajakan.ID) async throws {
         saatMenyampaikan()
         if let galat { throw galat }

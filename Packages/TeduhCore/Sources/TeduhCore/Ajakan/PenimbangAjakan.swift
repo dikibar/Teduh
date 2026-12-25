@@ -41,7 +41,8 @@ public struct PenimbangAjakan: Sendable {
     }
 
     public func timbang(_ sampel: SampelDetak, pada kini: Date) -> Keputusan {
-        guard jawabanLengkap, pengaturan.notifikasi, pengaturan.detak, kesediaan != .jangan
+        guard jawabanLengkap, pengaturan.notifikasi, pengaturan.detak, pengaturan.ajakDariDetak,
+            kesediaan != .jangan
         else { return .lewati(.mati) }
         if pengaturan.dijeda(pada: kini) { return .lewati(.dijeda) }
         if waktuTenang?.berlaku(padaJam: kalender.component(.hour, from: kini)) == true {
@@ -71,6 +72,10 @@ public struct PenimbangAjakan: Sendable {
         // Tanpa ganda: ajakan terakhir biasanya juga ada di riwayat.
         let hariAjakan = Set(
             (ajakan.map(\.waktu) + (pengaturan.ajakanSepekan ?? [])).map(kalender.startOfDay))
+        // Pengingat yang dipilih pengguna untuk hari ini memakai jatah ajakan hari ini.
+        if (pengaturan.terjadwal ?? []).contains(where: { kalender.isDate($0, inSameDayAs: kini) }) {
+            return .sudahAda
+        }
         let selisih = hariAjakan.compactMap { kalender.dateComponents([.day], from: $0, to: hariIni).day }
         if selisih.contains(where: { $0 <= 0 }) { return .sudahAda }
 

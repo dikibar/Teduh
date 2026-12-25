@@ -21,6 +21,7 @@ struct AjakanTests {
         var pengaturan = PengaturanAjakan()
         pengaturan.notifikasi = true
         pengaturan.detak = true
+        pengaturan.ajakDariDetak = true
         return PenimbangAjakan(
             pengaturan: pengaturan, jawaban: jawaban(kesediaan), pola: pola, ajakan: ajakan,
             latihanTerakhir: nil, kalender: kalender)

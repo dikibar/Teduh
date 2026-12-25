@@ -33,6 +33,8 @@ public enum Respons: String, Codable, Sendable {
     case membantu
     case biasa
     case kurangCocok
+    /// Latihannya malah membuat tidak nyaman. Pengguna lalu ditanya apakah masih mau disarankan.
+    case takNyaman
     case dilewati
 }
 

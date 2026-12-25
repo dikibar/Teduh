@@ -70,8 +70,30 @@ public struct PengaturanAjakan: Codable, Hashable, Sendable {
     /// Waktu ajakan dan latihan terakhir, tanpa angka. Bertahan saat riwayat dihapus, supaya batas ajakan tetap berlaku.
     public private(set) var ajakanSepekan: [Date]?
     public private(set) var latihanTerakhir: Date?
+    public var jamPilihan: JamPilihan?
+    private var bekalMengingatkan: Bool?
+    private var dariDetak: Bool?
+    /// Jadwal terakhir yang diserahkan ke sistem. Yang waktunya lewat dihitung sebagai ajakan hari itu.
+    public private(set) var terjadwal: [Date]?
 
     public init() {}
+
+    /// Menyala sejak awal, karena waktunya sudah dipilih pengguna di bekalnya.
+    public var ingatkanBekal: Bool {
+        get { bekalMengingatkan ?? true }
+        set { bekalMengingatkan = newValue }
+    }
+
+    /// Terpisah dari `detak`: pengguna bisa melihat polanya tanpa mau diajak karenanya.
+    public var ajakDariDetak: Bool {
+        get { dariDetak ?? false }
+        set { dariDetak = newValue }
+    }
+
+    public mutating func jadwalkan(_ baru: [Date], pada kini: Date, kalender: Calendar = .teduh) {
+        ingat(ajakan: (terjadwal ?? []).filter { $0 <= kini }, pada: kini, kalender: kalender)
+        terjadwal = baru
+    }
 
     public func dijeda(pada kini: Date) -> Bool {
         switch jeda {

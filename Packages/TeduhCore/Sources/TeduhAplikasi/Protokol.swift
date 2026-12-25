@@ -21,6 +21,8 @@ public protocol PenyampaiAjakan: AnyObject {
     /// Pengguna mematikannya di Pengaturan iPhone.
     func ditolak() async -> Bool
     func sampaikan(_ id: Ajakan.ID) async throws
+    /// Menggantikan semua jadwal sebelumnya.
+    func jadwalkan(_ semua: [Pengingat])
 }
 
 /// Hubungan iPhone dan Watch. Aplikasi tetap berfungsi penuh bila perangkat lain tidak ada.

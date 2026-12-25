@@ -63,6 +63,19 @@ struct PenyaranTests {
         #expect(satu.bantuanUtama == .getaran)
     }
 
+    @Test func latihanYangTidakNyamanBisaDikurangi() {
+        var satu = jawaban(bantuan: [])
+        satu.pilih(.amati)
+        satu.pilih(.suara)
+        #expect(Penyaran(jawaban: satu, momen: []).urutan().first == .amatiSekitar)
+        #expect(
+            Penyaran(jawaban: satu, momen: [], dikurangi: [.amatiSekitar: .sesekali]).urutan().first
+                == .suaraTenang)
+        #expect(
+            !Penyaran(jawaban: satu, momen: [], dikurangi: [.amatiSekitar: .jangan]).urutan().contains(
+                .amatiSekitar))
+    }
+
     @Test func dibatasiPilihanPerangkat() {
         let urutan = Penyaran(jawaban: jawaban(bantuan: [.menulis]), momen: []).urutan(di: Aktivitas.diWatch)
         #expect(!urutan.contains(.jurnal) && !urutan.contains(.relaksasiOtot))

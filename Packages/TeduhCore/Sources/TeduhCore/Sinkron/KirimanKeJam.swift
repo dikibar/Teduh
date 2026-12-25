@@ -13,16 +13,21 @@ public struct KirimanKeJam: Codable, Hashable, Sendable {
     public var ajakan: Ajakan?
     /// Nama dan nomor saja; pesannya tetap di iPhone karena Pesan di Watch belum tentu menerima isian.
     public var orang: [OrangTepercaya]?
+    /// Hanya bekal yang dipilih pengguna untuk disimpan di Watch.
+    public var bekal: [Bekal]?
+    public var titipan: [Titipan]?
 
     public init(
         pesan: [PesanDiri]? = [], saran: [Aktivitas] = [], hapusSebelum: Date? = nil, ajakan: Ajakan? = nil,
-        orang: [OrangTepercaya]? = nil
+        orang: [OrangTepercaya]? = nil, bekal: [Bekal]? = nil, titipan: [Titipan]? = nil
     ) {
         self.pesan = pesan
         self.saran = saran
         self.hapusSebelum = hapusSebelum
         self.ajakan = ajakan
         self.orang = orang?.map(\.tanpaPesan)
+        self.bekal = bekal?.filter(\.diJam)
+        self.titipan = titipan
     }
 
     /// Yang tidak ikut terkirim diambil dari kiriman sebelumnya.
@@ -30,6 +35,8 @@ public struct KirimanKeJam: Codable, Hashable, Sendable {
         var hasil = self
         hasil.pesan = pesan ?? lama.pesan
         hasil.orang = orang ?? lama.orang
+        hasil.bekal = bekal ?? lama.bekal
+        hasil.titipan = titipan ?? lama.titipan
         // Riwayat yang sudah dihapus tidak boleh kembali.
         hasil.hapusSebelum = [hapusSebelum, lama.hapusSebelum].compactMap { $0 }.max()
         return hasil
@@ -45,6 +52,8 @@ public enum KirimanKePonsel: Codable, Hashable, Sendable {
     /// Dikirim saat ajakan dibuka, lalu sekali lagi bila ketepatan waktunya dijawab.
     case ajakan(id: UUID, ketepatan: KetepatanWaktu?, pada: Date)
     case jeda(LamaJeda, sejak: Date)
+    /// Titipan baru, atau titipan lama yang jamnya dipindah.
+    case titipan(Titipan)
 
     public func data() throws -> Data { try JSONEncoder().encode(self) }
     public init(data: Data) throws { self = try JSONDecoder().decode(Self.self, from: data) }

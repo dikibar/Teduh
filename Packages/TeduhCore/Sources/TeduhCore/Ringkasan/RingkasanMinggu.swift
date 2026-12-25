@@ -11,7 +11,7 @@ public struct RingkasanMinggu: Hashable, Sendable {
             switch respons {
             case .membantu: self = .membantu
             case .biasa: self = .biasa
-            case .kurangCocok: self = .kurang
+            case .kurangCocok, .takNyaman: self = .kurang
             case .dilewati, nil: self = .belumDinilai
             }
         }
