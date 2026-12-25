@@ -63,7 +63,12 @@ public struct PengaturanAjakan: Codable, Hashable, Sendable {
 
     public var notifikasi = false
     public var detak = false
-    public var jeda: Jeda?
+    public private(set) var jeda: Jeda?
+    /// Pilihan jeda terbaru yang menang, dari iPhone maupun Watch, walau kabarnya tiba terlambat.
+    public private(set) var jedaDiubah: Date?
+    /// Hanya waktu, tanpa angka. Bertahan saat riwayat dihapus, supaya batas sekali sehari tetap berlaku.
+    public var ajakanTerakhir: Date?
+    public var latihanTerakhir: Date?
 
     public init() {}
 
@@ -76,7 +81,14 @@ public struct PengaturanAjakan: Codable, Hashable, Sendable {
     }
 
     public mutating func jeda(_ lama: LamaJeda, dari kini: Date, kalender: Calendar = .teduh) {
+        guard kini >= jedaDiubah ?? .distantPast else { return }
         jeda = lama.berakhir(dari: kini, kalender: kalender).map { .sampai($0) } ?? .tanpaBatas
+        jedaDiubah = kini
+    }
+
+    public mutating func akhiriJeda(pada kini: Date) {
+        jeda = nil
+        jedaDiubah = kini
     }
 }
 

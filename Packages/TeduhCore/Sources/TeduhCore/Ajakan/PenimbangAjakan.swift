@@ -42,7 +42,8 @@ public struct PenimbangAjakan: Sendable {
         }
         if let alasan = alasanFrekuensi(kini) { return .lewati(alasan) }
         // Detak biasanya masih berubah sesudah latihan.
-        if let latihanTerakhir, kini.timeIntervalSince(latihanTerakhir) < 3600 {
+        let latihan = [latihanTerakhir, pengaturan.latihanTerakhir].compactMap { $0 }.max()
+        if let latihan, kini.timeIntervalSince(latihan) < 3600 {
             return .lewati(.baruBerlatih)
         }
 
@@ -61,9 +62,10 @@ public struct PenimbangAjakan: Sendable {
 
     private func alasanFrekuensi(_ kini: Date) -> AlasanLewat? {
         let hariIni = kalender.startOfDay(for: kini)
-        let selisih = ajakan.compactMap {
-            kalender.dateComponents([.day], from: kalender.startOfDay(for: $0.waktu), to: hariIni).day
-        }
+        // Tanpa ganda: ajakan terakhir biasanya juga ada di riwayat.
+        let hariAjakan = Set(
+            (ajakan.map(\.waktu) + [pengaturan.ajakanTerakhir].compactMap { $0 }).map(kalender.startOfDay))
+        let selisih = hariAjakan.compactMap { kalender.dateComponents([.day], from: $0, to: hariIni).day }
         if selisih.contains(where: { $0 <= 0 }) { return .sudahAda }
 
         let terakhir = ajakan.max { $0.waktu < $1.waktu }
@@ -76,7 +78,10 @@ public struct PenimbangAjakan: Sendable {
         let jam = kalender.component(.hour, from: kini)
         let jamSama =
             ajakan
-            .filter { $0.ketepatan != nil && abs(kalender.component(.hour, from: $0.waktu) - jam) <= 1 }
+            .filter {
+                let beda = abs(kalender.component(.hour, from: $0.waktu) - jam)
+                return $0.ketepatan != nil && min(beda, 24 - beda) <= 1
+            }
             .max { $0.waktu < $1.waktu }
         return jamSama?.ketepatan == .kurangPas ? .jamKurangPas : nil
     }

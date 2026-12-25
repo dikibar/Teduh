@@ -57,4 +57,11 @@ struct SesiJurnalTests {
         sesi.lewati()
         #expect(sesi.kosong && sesi.kini == nil)
     }
+
+    @Test func tulisanSetelahPertanyaanHabisTidakHilang() {
+        var sesi = SesiJurnal(pertanyaan: ["Satu?"])
+        sesi.jawab("Awal")
+        sesi.jawab("Tambahan")
+        #expect(sesi.bagian == [Jurnal.Bagian(pertanyaan: "Satu?", jawaban: "Awal\n\nTambahan")])
+    }
 }

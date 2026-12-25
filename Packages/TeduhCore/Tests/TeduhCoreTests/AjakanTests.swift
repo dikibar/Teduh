@@ -106,4 +106,35 @@ struct AjakanTests {
         ]
         #expect(try semua.map { try KirimanKePonsel(data: $0.data()) } == semua)
     }
+
+    @Test func menghapusRiwayatTidakMembukaAjakanKedua() {
+        var p = penimbang()
+        p.pengaturan.ajakanTerakhir = waktu(24, 10)
+        #expect(p.timbang(sampel(), pada: waktu(24)) == .lewati(.sudahAda))
+        p.pengaturan.ajakanTerakhir = waktu(20)
+        p.pengaturan.latihanTerakhir = waktu(24, 13, 30)
+        #expect(p.timbang(sampel(), pada: waktu(24)) == .lewati(.baruBerlatih))
+    }
+
+    @Test func jamKurangPasMelewatiTengahMalam() {
+        var p = penimbang(ajakan: [ajakan(20, 23, .kurangPas)])
+        p.waktuTenang = nil
+        #expect(p.timbang(sampel(), pada: waktu(24, 0)) == .lewati(.jamKurangPas))
+    }
+
+    @Test func jedaTerbaruYangMenangWalauKabarnyaTerlambat() {
+        var satu = PengaturanAjakan()
+        satu.jeda(.sampaiDinyalakan, dari: waktu(24, 10), kalender: kalender)
+        satu.jeda(.sampaiBesok, dari: waktu(24, 9), kalender: kalender)
+        #expect(satu.jeda == .tanpaBatas)
+        satu.akhiriJeda(pada: waktu(24, 11))
+        satu.jeda(.satuMinggu, dari: waktu(24, 10, 30), kalender: kalender)
+        #expect(satu.jeda == nil)
+    }
+
+    @Test func pengaturanLamaTetapTerbaca() throws {
+        let lama = Data(#"{"notifikasi":true,"detak":true}"#.utf8)
+        let satu = try JSONDecoder().decode(PengaturanAjakan.self, from: lama)
+        #expect(satu.notifikasi && satu.jedaDiubah == nil && satu.ajakanTerakhir == nil)
+    }
 }

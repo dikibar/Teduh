@@ -16,6 +16,11 @@ public enum Riwayat {
         return momen.filter { $0.waktu >= batas }
     }
 
+    /// Saat latihan terakhir berakhir. Momen yang hanya ditandai bukan latihan.
+    public static func latihanTerakhir(_ momen: [Momen]) -> Date? {
+        momen.compactMap { satu in satu.sesi.map { satu.waktu.addingTimeInterval($0.durasi) } }.max()
+    }
+
     /// Latihan yang paling sering dinilai membantu, bila sudah cukup sering untuk ditawarkan.
     public static func palingMembantu(_ momen: [Momen], selain: Set<Aktivitas> = []) -> (
         aktivitas: Aktivitas, kali: Int

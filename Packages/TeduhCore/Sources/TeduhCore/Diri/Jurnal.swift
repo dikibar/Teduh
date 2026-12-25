@@ -41,7 +41,14 @@ public struct SesiJurnal: Hashable, Sendable {
     /// Jawaban kosong tidak dihitung dan pertanyaannya tetap terbuka.
     public mutating func jawab(_ teks: String) {
         let rapi = teks.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let kini, !rapi.isEmpty else { return }
+        guard !rapi.isEmpty else { return }
+        guard let kini else {
+            // Kembali menulis setelah pertanyaan habis: disambung ke jawaban terakhir, bukan dibuang.
+            guard let akhir = bagian.popLast() else { return }
+            bagian.append(
+                Jurnal.Bagian(pertanyaan: akhir.pertanyaan, jawaban: akhir.jawaban + "\n\n" + rapi))
+            return
+        }
         bagian.append(Jurnal.Bagian(pertanyaan: kini, jawaban: rapi))
         nomor += 1
     }

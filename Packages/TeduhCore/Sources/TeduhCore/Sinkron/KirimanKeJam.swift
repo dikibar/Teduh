@@ -3,7 +3,8 @@ import Foundation
 /// Yang dikirim iPhone ke Apple Watch. Hanya keadaan terakhir yang berlaku.
 /// Jawaban personalisasi dan jurnal tidak pernah ikut. Angka tubuh hanya ikut bersama ajakan yang memakainya.
 public struct KirimanKeJam: Codable, Hashable, Sendable {
-    public var pesan: [PesanDiri]
+    /// `nil` berarti berkasnya sedang tidak terbaca di iPhone; Watch memakai salinan lamanya.
+    public var pesan: [PesanDiri]?
     /// Kosong selama pertanyaan belum selesai dijawab.
     public var saran: [Aktivitas]
     /// Riwayat sebelum waktu ini sudah dihapus pengguna di iPhone.
@@ -14,7 +15,7 @@ public struct KirimanKeJam: Codable, Hashable, Sendable {
     public var orang: [OrangTepercaya]?
 
     public init(
-        pesan: [PesanDiri] = [], saran: [Aktivitas] = [], hapusSebelum: Date? = nil, ajakan: Ajakan? = nil,
+        pesan: [PesanDiri]? = [], saran: [Aktivitas] = [], hapusSebelum: Date? = nil, ajakan: Ajakan? = nil,
         orang: [OrangTepercaya]? = nil
     ) {
         self.pesan = pesan
@@ -22,6 +23,14 @@ public struct KirimanKeJam: Codable, Hashable, Sendable {
         self.hapusSebelum = hapusSebelum
         self.ajakan = ajakan
         self.orang = orang?.map(\.tanpaPesan)
+    }
+
+    /// Yang tidak ikut terkirim diambil dari kiriman sebelumnya.
+    public func melengkapi(_ lama: KirimanKeJam) -> KirimanKeJam {
+        var hasil = self
+        hasil.pesan = pesan ?? lama.pesan
+        hasil.orang = orang ?? lama.orang
+        return hasil
     }
 
     public func data() throws -> Data { try JSONEncoder().encode(self) }
