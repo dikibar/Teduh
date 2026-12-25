@@ -160,7 +160,7 @@ private struct MenulisView: View {
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                                 .padding(.leading, 60)
                         }
-                        if let kini = sesi.kini { tanya(kini, lama: false).id(Self.akhir) }
+                        tanya(pertanyaan, lama: false).id(Self.akhir)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(20)
@@ -172,15 +172,18 @@ private struct MenulisView: View {
                 .onChange(of: fokus) { gulir.scrollTo(Self.akhir, anchor: .bottom) }
             }
             VStack(spacing: 8) {
-                TextField("Tulis di sini", text: $teks, prompt: contoh, axis: .vertical)
-                    .font(.callout)
-                    .foregroundStyle(Color(.teksUtama))
-                    .lineLimit(ukuranTeks.isAccessibilitySize ? 2...3 : fokus ? 3...5 : 4...6)
-                    .focused($fokus)
-                    .accessibilityLabel(sesi.kini ?? "")
-                    .padding(20)
-                    .permukaanPilihan(
-                        terpilih: false, dasar: Color(.kartuTeduh), garis: Color(.violet), radius: 26)
+                TextField(
+                    "Tulis di sini", text: $teks, prompt: contoh.foregroundStyle(Color(.teksKedua)),
+                    axis: .vertical
+                )
+                .font(.callout)
+                .foregroundStyle(Color(.teksUtama))
+                .lineLimit(ukuranTeks.isAccessibilitySize ? 2...3 : fokus ? 3...5 : 4...6)
+                .focused($fokus)
+                .accessibilityLabel(pertanyaan)
+                .padding(20)
+                .permukaanPilihan(
+                    terpilih: false, dasar: Color(.kartuTeduh), garis: Color(.violet), radius: 26)
                 Button("Lanjut") {
                     sesi.jawab(teks)
                     maju()
@@ -208,9 +211,11 @@ private struct MenulisView: View {
     }
 
     @ViewBuilder private var tombolTenang: some View {
-        Button("Lewati pertanyaan") {
-            sesi.lewati()
-            maju()
+        if sesi.kini != nil {
+            Button("Lewati pertanyaan") {
+                sesi.lewati()
+                maju()
+            }
         }
         Button("Selesai dulu") {
             // Yang sudah diketik ikut dibawa, supaya tidak hilang diam-diam.
@@ -220,18 +225,21 @@ private struct MenulisView: View {
         }
     }
 
+    /// Setelah kembali dari layar simpan, tulisan tambahan disambung ke jawaban terakhir.
+    private var pertanyaan: String { sesi.kini ?? String(localized: "Masih ada yang mau ditambahkan?") }
+
     private func maju() {
         teks = ""
         if sesi.kini == nil { selesai() }
     }
 
     /// Contoh dari jawaban "Situasi", hanya untuk pertanyaan pertama.
-    private var contoh: Text? {
+    private var contoh: Text {
         guard sesi.pertama,
             let situasi = Situasi.allCases.first(where: {
                 $0 != .belumTahu && ruang.jawaban.situasi.contains($0)
             })
-        else { return nil }
+        else { return Text("Tulis di sini") }
         return Text("Misalnya, soal \(String(localized: situasi.nama).lowercased())")
     }
 
@@ -285,7 +293,7 @@ private struct SimpanJurnalView: View {
                     BarisInfo(
                         gambar: .ikonBook,
                         teks: Text("Kalau disimpan, hanya kamu yang bisa membacanya di Jurnal tersimpan."))
-                    BarisInfo(gambar: .ikonX, teks: Text("Kalau tidak, isi dan ringkasannya tidak disimpan."))
+                    BarisInfo(gambar: .ikonX, teks: Text("Kalau tidak, tulisanmu langsung dibuang."))
                     BarisInfo(
                         gambar: .ikonEye,
                         teks: Text("Apa pun pilihanmu, tulisan ini tidak dipakai untuk memilih latihan."))

@@ -76,7 +76,8 @@ extension Aktivitas {
         case .suaraTenang: Text("Selama yang kamu mau")
         case .pesanDiri:
             ruang.pesan.isEmpty ? Text("Tulis pesan pertamamu") : Text("\(ruang.pesan.count) pesan")
-        case .orangTepercaya: Text("Hubungi saat perlu")
+        case .orangTepercaya:
+            ruang.orang.isEmpty ? Text("Hubungi saat perlu") : Text("\(ruang.orang.count) orang")
         case .jurnal: Text("Ditemani pertanyaan")
         }
     }
@@ -186,9 +187,16 @@ private struct BerandaLuring: View {
             .buttonStyle(.plain)
         }
         JudulBagian(judul: "Butuh koneksi").padding(.top, 6)
-        BarisLencana(
-            gambar: .ikonUsers, gaya: .lembut, judul: Text("Orang tepercaya"),
-            keterangan: Text("Bisa dipakai lagi setelah kamu terhubung. Tidak ada yang terkirim otomatis."))
+        // Tanpa internet, telepon dan SMS sering tetap jalan. Jangan menghalangi yang butuh ditemani.
+        Button {
+            mulai(.orangTepercaya)
+        } label: {
+            BarisLencana(
+                gambar: .ikonUsers, gaya: .lembut, judul: Text("Orang tepercaya"),
+                keterangan: Text("Telepon dan SMS mungkin tetap bisa. Berbagi lokasi butuh internet.")
+            ) { Panah() }
+        }
+        .buttonStyle(.plain)
     }
 }
 

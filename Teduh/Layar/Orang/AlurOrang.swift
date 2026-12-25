@@ -162,16 +162,19 @@ private struct KolomPesan: View {
                 .foregroundStyle(Color(.teksKedua))
                 .padding(.leading, 8)
                 .accessibilityHidden(true)
-            TextField("Tulis pesanmu", text: $teks, axis: .vertical)
-                .font(.callout)
-                .lineLimit(1...6)
-                .foregroundStyle(Color(.teksUtama))
-                .padding(.horizontal, 21)
-                .padding(.vertical, 19)
-                .permukaanPilihan(
-                    terpilih: false, dasar: Color(.kartuTeduh), garis: Color(.violet), radius: 24
-                )
-                .accessibilityLabel(judul)
+            TextField(
+                "Tulis pesanmu", text: $teks,
+                prompt: Text("Tulis pesanmu").foregroundStyle(Color(.teksKedua)), axis: .vertical
+            )
+            .font(.callout)
+            .lineLimit(1...6)
+            .foregroundStyle(Color(.teksUtama))
+            .padding(.horizontal, 21)
+            .padding(.vertical, 19)
+            .permukaanPilihan(
+                terpilih: false, dasar: Color(.kartuTeduh), garis: Color(.violet), radius: 24
+            )
+            .accessibilityLabel(judul)
         }
     }
 }
@@ -316,12 +319,16 @@ private struct AturOrangView: View {
                 VStack(spacing: 8) {
                     Avatar(orang: orang, gaya: ruang.gaya(orang), ukuran: 76)
                     Text(orang.nama).font(.title3.bold()).foregroundStyle(Color(.teksUtama))
-                    TextField("Hubungan, misalnya teman dekat", text: $orang.hubungan)
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
-                        .multilineTextAlignment(.center)
-                        .frame(minHeight: 32)
-                        .accessibilityLabel("Hubungan")
+                    TextField(
+                        "Hubungan", text: $orang.hubungan,
+                        prompt: Text("Hubungan, misalnya teman dekat").foregroundStyle(Color(.teksKedua))
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(Color(.teksKedua))
+                    .multilineTextAlignment(.center)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+                    .accessibilityLabel("Hubungan")
                 }
                 .frame(maxWidth: .infinity)
                 KolomPesan(judul: "Pesan siap pakai", teks: $orang.pesan)
