@@ -99,6 +99,9 @@ public final class RuangTeduh {
 
     public var saran: [Aktivitas] { penyaran.urutan() }
 
+    /// Saran pertama yang tidak membutuhkan Apple Watch.
+    public var saranDiPonsel: Aktivitas { saran.first(where: \.bisaDiPonsel) ?? .amatiSekitar }
+
     public var tawaran: Tawaran? {
         Tawaran(momen: momen, lebihSering: lebihSering, ditolak: tawaranDitolak)
     }

@@ -44,10 +44,12 @@ public struct CatatanAjakan: Hashable, Sendable {
         }
     }
 
-    /// Tiga penilaian terakhir berturut-turut "kurang pas". Yang belum dinilai tidak dihitung.
+    public static let batasKurangPas = 3
+
+    /// Penilaian terakhir sebanyak batas itu berturut-turut "kurang pas". Yang belum dinilai tidak dihitung.
     public var seringKurangPas: Bool {
-        let dinilai = ajakan.filter { $0.ketepatan != nil }.prefix(3)
-        return dinilai.count == 3 && dinilai.allSatisfy { $0.ketepatan == .kurangPas }
+        let dinilai = ajakan.filter { $0.ketepatan != nil }.prefix(Self.batasKurangPas)
+        return dinilai.count == Self.batasKurangPas && dinilai.allSatisfy { $0.ketepatan == .kurangPas }
     }
 
     public mutating func pangkas(sekarang: Date, kalender: Calendar = .teduh) {

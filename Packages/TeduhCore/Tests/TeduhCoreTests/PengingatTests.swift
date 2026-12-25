@@ -68,6 +68,28 @@ struct PengingatTests {
         #expect(satu.terjadwal == [])
     }
 
+    @Test func hariBerurutanDikelompokkan() {
+        #expect(JamPilihan().kelompokHari == [[.senin, .selasa, .rabu, .kamis, .jumat]])
+        let terpisah = JamPilihan(hari: [.minggu, .senin, .rabu, .kamis])
+        #expect(terpisah.kelompokHari == [[.senin], [.rabu, .kamis], [.minggu]])
+        #expect(!terpisah.setiapHari && JamPilihan(hari: Set(JamPilihan.Hari.allCases)).setiapHari)
+        #expect(JamPilihan(hari: []).kelompokHari.isEmpty)
+    }
+
+    @Test func jamDiWaktuTenangTerhalang() {
+        #expect(JamPilihan(jam: 22).terhalang(.malam))
+        #expect(!JamPilihan(jam: 15).terhalang(.malam))
+        #expect(!JamPilihan(jam: 22).terhalang(nil))
+    }
+
+    @Test func acaraTerdekatMelewatiYangSudahLalu() {
+        let lalu = Bekal(kalau: .presentasi, aku: .minumAir, pengingat: .init(acara: waktu(7)))
+        let nanti = Bekal(kalau: .presentasi, aku: .minumAir, pengingat: .init(acara: waktu(9, hari: 2)))
+        let dekat = Bekal(kalau: .berdebar, aku: .minumAir, pengingat: .init(acara: waktu(12)))
+        #expect([lalu, nanti, dekat].acaraTerdekat(pada: kini) == dekat)
+        #expect([lalu, Bekal(kalau: .panik, aku: .minumAir)].acaraTerdekat(pada: kini) == nil)
+    }
+
     @Test func usulanAwalDiLuarWaktuTenang() {
         var jawaban = Jawaban()
         jawaban.ajakan = .jarang

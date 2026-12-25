@@ -91,3 +91,12 @@ public struct Bekal: Codable, Hashable, Identifiable, Sendable {
         return larangan.contains { kalimat.contains(" \($0) ") }
     }
 }
+
+extension [Bekal] {
+    /// Bekal berpengingat yang acaranya paling dekat dan belum lewat.
+    public func acaraTerdekat(pada kini: Date = .now) -> Bekal? {
+        compactMap { satu in satu.pengingat.map { (bekal: satu, acara: $0.acara) } }
+            .filter { $0.acara > kini }
+            .min { $0.acara < $1.acara }?.bekal
+    }
+}

@@ -13,6 +13,8 @@ public struct JamPilihan: Codable, Hashable, Sendable {
         public static let hariKerja: Set<Hari> = [.senin, .selasa, .rabu, .kamis, .jumat]
     }
 
+    public static let pilihanMenit = Array(stride(from: 0, to: 60, by: 5))
+
     public var menyala: Bool
     public var hari: Set<Hari>
     public var jam: Int
@@ -24,6 +26,16 @@ public struct JamPilihan: Codable, Hashable, Sendable {
         self.jam = jam
         self.menit = menit
     }
+
+    public var setiapHari: Bool { hari.count == Hari.allCases.count }
+
+    /// Hari yang berurutan menjadi satu kelompok, dimulai dari Senin.
+    public var kelompokHari: [[Hari]] {
+        Hari.allCases.split { !hari.contains($0) }.map(Array.init)
+    }
+
+    /// Jamnya jatuh di waktu tenang, jadi tidak akan pernah mengajak.
+    public func terhalang(_ tenang: WaktuTenang?) -> Bool { tenang?.berlaku(padaJam: jam) == true }
 
     /// Usulan pertama setelah pengguna mengizinkan notifikasi. Selalu di luar waktu tenangnya.
     public static func awal(_ jawaban: Jawaban) -> JamPilihan {
