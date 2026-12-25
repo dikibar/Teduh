@@ -12,9 +12,9 @@ struct AlurNapas: View {
         if let jam {
             SesiNapasView(jam: jam, tutup: tutup, selesai: selesai)
         } else {
-            PilihRitmeView(ritme: $ritme, menit: $menit, tutup: { tutup(nil) }) {
-                jam = PenghitungSesi(durasi: Self.durasi(menit), ritme: ritme, mulai: .now)
-            }
+            PilihRitmeView(
+                ritme: $ritme, menit: $menit, tutup: { tutup(nil) },
+                mulai: { jam = PenghitungSesi(durasi: Self.durasi(menit), ritme: ritme, mulai: .now) })
         }
     }
 

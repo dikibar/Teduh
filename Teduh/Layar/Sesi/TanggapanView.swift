@@ -4,8 +4,10 @@ import TeduhCore
 /// Tidak pernah menghalangi: sesi sudah tercatat dan tanggapan bisa dilewati.
 struct TanggapanView: View {
     let aktivitas: Aktivitas
-    let kirim: (Respons) -> Void
+    var dariAjakan = false
+    let kirim: (Respons, KetepatanWaktu?) -> Void
     @State private var respons: Respons?
+    @State private var ketepatan: KetepatanWaktu?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,20 +34,32 @@ struct TanggapanView: View {
                             Kepingan(judul: satu.nama, terpilih: satu == respons) { respons = satu }
                         }
                     }
-                    Text("Jawabanmu dipakai untuk memilih latihan berikutnya.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
-                        .multilineTextAlignment(.center)
+                    if dariAjakan {
+                        KartuPertanyaan(judul: "Ajakannya datang di waktu yang pas?") {
+                            Kepingan(judul: "Waktunya pas", terpilih: ketepatan == .pas) { ketepatan = .pas }
+                            Kepingan(judul: "Kurang pas", terpilih: ketepatan == .kurangPas) {
+                                ketepatan = .kurangPas
+                            }
+                        }
+                    }
+                    Text(
+                        dariAjakan
+                            ? "Jawaban pertama untuk memilih latihan, yang kedua untuk memilih waktu ajakan."
+                            : "Jawabanmu dipakai untuk memilih latihan berikutnya."
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(Color(.teksKedua))
+                    .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
             }
             VStack(spacing: 4) {
-                Button("Simpan tanggapan") { kirim(respons ?? .dilewati) }
+                Button("Simpan tanggapan") { kirim(respons ?? .dilewati, ketepatan) }
                     .buttonStyle(.pilTinta)
-                    .disabled(respons == nil)
-                    .opacity(respons == nil ? 0.4 : 1)
-                Button("Lewati") { kirim(.dilewati) }.buttonStyle(.pilTenang)
+                    .disabled(respons == nil && ketepatan == nil)
+                    .opacity(respons == nil && ketepatan == nil ? 0.4 : 1)
+                Button("Lewati") { kirim(.dilewati, nil) }.buttonStyle(.pilTenang)
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)

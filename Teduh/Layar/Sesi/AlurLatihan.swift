@@ -15,14 +15,17 @@ struct HasilSesi {
 struct AlurLatihan: View {
     @Environment(RuangTeduh.self) private var ruang
     let aktivitas: Aktivitas
+    /// Terisi bila latihan dimulai dari ajakan.
+    var ajakan: Ajakan.ID?
     let tutup: () -> Void
     let pilihLain: () -> Void
     @State private var tercatat: Momen.ID?
 
     var body: some View {
         if let tercatat {
-            TanggapanView(aktivitas: aktivitas) { respons in
+            TanggapanView(aktivitas: aktivitas, dariAjakan: ajakan != nil) { respons, ketepatan in
                 ruang.tanggapi(tercatat, respons)
+                if let ajakan, let ketepatan { ruang.nilaiWaktu(ajakan, ketepatan) }
                 tutup()
             }
         } else {
