@@ -13,6 +13,7 @@
         case orang, orangKosong, orangAtur, orangHubungi, lokasi, lokasiLangsung, lokasiLuring, setelahPesan
         case jurnalAwal, jurnalTulis, jurnalSimpan, jurnalTersimpan, jurnalBaca, jurnalHapus
         case riwayat, detailTertutup, detailTerbuka, detailKosong, detailGagal, tidur, tidurKosong
+        case gerak, gerakDiam
 
         var id: Self { self }
 
@@ -225,6 +226,8 @@
             case .detailGagal: detail(.gagal, terbuka: true)
             case .tidur: NavigationStack { TidurView(ringkasan: Contoh.tidur) }
             case .tidurKosong: NavigationStack { TidurView(ringkasan: nil) }
+            case .gerak: GaleriGerak()
+            case .gerakDiam: GaleriGerak(diam: true)
             }
         }
 

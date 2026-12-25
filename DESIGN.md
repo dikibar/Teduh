@@ -1,6 +1,6 @@
 # Sistem desain Teduh
 
-Sumber: file Figma pemilik produk, tujuh flow iPhone dan tiga flow Apple Watch. Aplikasi iPhone hanya punya mode terang (`UIUserInterfaceStyle = Light`), sama seperti Figma. Watch selalu berlatar hitam.
+Sumber: file Figma pemilik produk, halaman Hifid (15 flow iPhone dan 5 flow Apple Watch) dan halaman Komponen. Aplikasi iPhone hanya punya mode terang (`UIUserInterfaceStyle = Light`), sama seperti Figma. Watch selalu berlatar hitam.
 
 ## Warna
 
@@ -15,11 +15,16 @@ Semua warna ada di `Teduh/Assets.xcassets`, satu nilai untuk setiap nama. Jangan
 | `TeksUtama`, `TeksKedua` | 0F0E10, 6A6664 | teks; `TeksKedua` menggantikan `.secondary` |
 | `AccentColor` | 4A2389 | tombol teks dan tautan |
 | `Lavender`, `Aprikot`, `MintLembut`, `Mawar`, `Mentega` + `DiAtas…` | ECDFF7, FCE5D1, DFF2E0, … | lencana, avatar, pilihan, latar sesi |
+| `Toska` + `DiAtasToska` | D9F2EE, 0E4F4D | bekal |
+| `Malam`, `GarisMalam`, `TeksMalam` | 221C4A, 8F83CC, C3B9CC | kartu, bilah tab, dan tombol di atas adegan malam |
+| `Toska…`, `Krem…`, `Susun…` | pasangan gradasi | latar dan susunan rantang bekal |
 | `Violet` | 7A5CF0 | garis pilihan, kemajuan, hari dengan ajakan |
 | `Sakelar` | 7A5CF0 | sakelar aktif |
 | `BatangMembantu`, `BatangBiasa`, `BatangKurang` | 8FDC97, FBD140, BA7AFD | grafik menit berlatih, menurut tanggapan |
 | `BatangDetak`, `PolaPribadi` | CFB2FB, … | grafik detak saat diam |
 | `Langit…` | satu per latihan | langit di balik karakter |
+
+Kartu malam bukan mode gelap. Warnanya mengikuti adegan Beranda, bukan pengaturan perangkat, dan hanya ada di layar yang berlatar adegan malam.
 
 Watch memakai latar hitam dan `AccentColor` CDB0FF.
 
@@ -45,10 +50,28 @@ SF Pro lewat gaya teks bawaan supaya mengikuti Dynamic Type: judul layar `.title
 
 ## Gambar
 
-Karakter, ikon, dan peta diekspor dari Figma. Jangan menggambar karakter baru di kode. Peta di "Bagikan lokasi" hanya ilustrasi, bukan lokasi pengguna.
+Adegan, ikon, karakter, dan peta diekspor dari Figma. Jangan menggambar karakter baru di kode. Peta di "Bagikan lokasi" hanya ilustrasi, bukan lokasi pengguna.
 
-Satu karakter untuk satu latihan (`Aktivitas.tokoh`, `Bersama/Tokoh.xcassets`): hijau Amati sekitar, ungu Latihan napas, biru lembut Getaran tenang, jingga Relaksasi otot, merah muda Suara tenang, amplop Pesan untuk diri, berdua Orang tepercaya, buku Jurnal terpandu.
+- **Karakter** (`Karakter`, `Bersama/Gerak/Tokoh.json`): bentuk vektor dan letaknya di tiap fase. Satu karakter untuk satu latihan (`Aktivitas.karakter`), ditambah stoples untuk Titip khawatir dan rantang untuk Bekal.
+- **Adegan** (`Adegan…` di katalog aset): pohon, kolam, teras, meja, bukit, dan rak. Karakter, label, dan suasana diletakkan di atasnya dengan koordinat Figma 393 × 852.
+- **Suasana** (`Suasana`, `Teduh/Gerak/Suasana.json`): daun, kunang-kunang, hujan, riak, uap, dan serbuk cahaya.
 
 ## Gerak
 
-Hanya karakter Latihan napas yang bergerak, mengikuti ritme pilihan pengguna dan jam sesi sehingga ikut berhenti saat dijeda. Diam saat Kurangi Gerakan aktif. Pada ukuran teks aksesibilitas, gambar sesi disembunyikan supaya arahan dan waktu muat.
+Gerak memberi kabar atau menemani. Tidak ada kilatan, getaran tanpa akhir, atau gerak yang menahan pengguna.
+
+| Gerak | Nilai |
+|---|---|
+| Karakter dan suasana | Fase dan waktunya dari Figma, diputar `GambarGerak` |
+| Tombol ditekan | kepekatan 60%, 0,12 detik |
+| Pilihan, kepingan | 0,2 detik |
+| Sakelar, titik hitung | pegas 0,3 detik |
+| Penanda tab | bergeser 0,35 detik |
+| Layar maju dan mundur | geser 0,3 detik |
+| Beranda berganti adegan, Aku lagi panik | melarut 0,45 sampai 0,5 detik |
+| Jeda dan lanjut | 0,35 detik |
+
+- Gerak sesi mengikuti jam sesi, bukan putarannya sendiri, sehingga ikut berhenti saat dijeda.
+- Angka waktu berganti tiap detik tanpa animasi.
+- Saat Kurangi Gerakan aktif, karakter dan suasana diam dan geseran layar menjadi larutan 0,2 detik. Arahan napas tetap ada sebagai teks.
+- Pada ukuran teks aksesibilitas, gambar sesi disembunyikan supaya arahan dan waktu muat.
