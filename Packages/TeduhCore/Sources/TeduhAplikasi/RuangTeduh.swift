@@ -14,7 +14,10 @@ public final class RuangTeduh {
     public private(set) var jawaban = Jawaban()
     public private(set) var pengaturanAjakan = PengaturanAjakan()
     public private(set) var pengaturanNapas = PengaturanNapas()
+    public private(set) var pengaturanBeranda = PengaturanBeranda()
     public private(set) var sudahDisambut = false
+    /// Teduh terpasang di Apple Watch yang berpasangan. Bukan berarti sedang terjangkau.
+    public private(set) var jamTerpasang = false
     /// Ajakan yang baru dibuka dari notifikasi dan belum ditampilkan.
     public private(set) var ajakanTerbuka: Ajakan?
     private var catatanAjakan = CatatanAjakan()
@@ -34,6 +37,7 @@ public final class RuangTeduh {
     private enum Berkas: String {
         case momen, pesan, orang, jurnal, jawaban, lebihSering, tawaranDitolak, hapusSebelum
         case ajakan, hariTanpaAjakan, pengaturanAjakan, pengaturanNapas, sudahDisambut
+        case pengaturanBeranda
     }
 
     public init(laci: Laci, penghubung: (any PenghubungPerangkat)?) {
@@ -42,6 +46,7 @@ public final class RuangTeduh {
         self.penghubung = penghubung
         muat()
         penghubung?.saatAktif = { [weak self] in self?.kabariJam() }
+        penghubung?.saatTerpasang = { [weak self] in self?.jamTerpasang = $0 }
         penghubung?.saatCatatan = { [weak self] in self?.terima($0, tanda: $1) }
         penghubung?.mulai()
     }
@@ -50,7 +55,7 @@ public final class RuangTeduh {
     public init(
         contoh momen: [Momen], pesan: [PesanDiri] = [], jawaban: Jawaban = Jawaban(), ajakan: [Ajakan] = [],
         hariTanpaAjakan: [HariTanpaAjakan] = [], orang: [OrangTepercaya] = [], jurnal: [Jurnal] = [],
-        detakMenyala: Bool = false
+        detakMenyala: Bool = false, beranda: PengaturanBeranda = PengaturanBeranda()
     ) {
         asal = .simulasi
         laci = nil
@@ -62,7 +67,9 @@ public final class RuangTeduh {
         self.jawaban = jawaban
         catatanAjakan = CatatanAjakan(ajakan: ajakan, tanpaAjakan: hariTanpaAjakan)
         pengaturanAjakan.detak = detakMenyala
+        pengaturanBeranda = beranda
         sudahDisambut = true
+        jamTerpasang = true
     }
 
     // MARK: Keadaan penyimpanan
@@ -112,6 +119,11 @@ public final class RuangTeduh {
     public func simpan(_ baru: PengaturanNapas) {
         pengaturanNapas = baru
         simpan(pengaturanNapas, ke: .pengaturanNapas)
+    }
+
+    public func simpan(_ baru: PengaturanBeranda) {
+        pengaturanBeranda = baru
+        simpan(pengaturanBeranda, ke: .pengaturanBeranda)
     }
 
     public func jedaAjakan(_ lama: LamaJeda, pada kini: Date = .now) {
@@ -334,6 +346,8 @@ public final class RuangTeduh {
             tanpaAjakan: baca([HariTanpaAjakan].self, dari: .hariTanpaAjakan) ?? hariTanpaAjakan)
         pengaturanAjakan = baca(PengaturanAjakan.self, dari: .pengaturanAjakan) ?? pengaturanAjakan
         pengaturanNapas = baca(PengaturanNapas.self, dari: .pengaturanNapas) ?? pengaturanNapas
+        pengaturanBeranda =
+            baca(PengaturanBeranda.self, dari: .pengaturanBeranda) ?? pengaturanBeranda
         sudahDisambut = baca(Bool.self, dari: .sudahDisambut) ?? sudahDisambut
         // Yang tercatat selama berkasnya belum terbaca ikut digabung, lalu ditulis.
         let tersimpan = baca([Momen].self, dari: .momen) ?? []

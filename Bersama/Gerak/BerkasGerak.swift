@@ -116,7 +116,8 @@ extension BerkasGerak.Cat {
     fileprivate func arsiran(ukuran: CGSize) -> GraphicsContext.Shading {
         guard let henti, let arah else { return .color(Color(heks: warna ?? "000000", pekat: pekat)) }
         let gradasi = Gradient(
-            stops: henti.map { .init(color: Color(heks: $0.warna, pekat: $0.pekat * pekat), location: $0.di) })
+            stops: henti.map { .init(color: Color(heks: $0.warna, pekat: $0.pekat * pekat), location: $0.di) }
+        )
         // Garis warna sama tegak lurus terhadap (gx, gy), jadi titik awal dan akhirnya bisa dihitung.
         let gx = arah[0] / ukuran.width
         let gy = arah[1] / ukuran.height

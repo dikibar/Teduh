@@ -43,7 +43,8 @@ struct GambarGerak: View {
         // Gerak sekali jalan berhenti di akhirnya, supaya isi yang seharusnya hilang tidak tertinggal.
         case .sekali where kurangiGerak: lukisan.fase[lukisan.fase.count - 1].letak
         case .sekali: lukisan.letak(detik: waktu.timeIntervalSince(mulai), sekali: true)
-        case .hidup: kurangiGerak ? lukisan.fase[0].letak : lukisan.letak(detik: waktu.timeIntervalSince(mulai))
+        case .hidup:
+            kurangiGerak ? lukisan.fase[0].letak : lukisan.letak(detik: waktu.timeIntervalSince(mulai))
         }
     }
 }

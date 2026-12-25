@@ -16,6 +16,7 @@ final class PenghubungWatch: NSObject, PenghubungPerangkat {
     var saatDiakui: (String) -> Void = { _ in }
     var saatAktif: () -> Void = {}
     var saatTerjangkau: (Bool) -> Void = { _ in }
+    var saatTerpasang: (Bool) -> Void = { _ in }
 
     private var sesi: WCSession? { WCSession.isSupported() ? .default : nil }
     private var sesiAktif: WCSession? { sesi.flatMap { $0.activationState == .activated ? $0 : nil } }
@@ -55,6 +56,9 @@ extension PenghubungWatch: WCSessionDelegate {
     ) {
         let konteks = session.receivedApplicationContext[Kunci.isi] as? Data
         let terjangkau = session.isReachable
+        #if os(iOS)
+            sessionWatchStateDidChange(session)
+        #endif
         Task { @MainActor in
             if let konteks { saatKonteks(konteks) }
             if activationState == .activated {
@@ -83,6 +87,11 @@ extension PenghubungWatch: WCSessionDelegate {
     }
 
     #if os(iOS)
+        nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
+            let terpasang = session.isPaired && session.isWatchAppInstalled
+            Task { @MainActor in saatTerpasang(terpasang) }
+        }
+
         nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
         nonisolated func sessionDidDeactivate(_ session: WCSession) { session.activate() }
     #endif

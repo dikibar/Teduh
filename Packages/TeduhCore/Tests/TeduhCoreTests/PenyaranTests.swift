@@ -46,6 +46,23 @@ struct PenyaranTests {
         #expect(Penyaran(jawaban: jawaban(), momen: kosong).urutan().first == .amatiSekitar)
     }
 
+    @Test func pilihanPertamaDidahulukan() {
+        var satu = jawaban(bantuan: [])
+        satu.pilih(.menulis)
+        satu.pilih(.amati)
+        #expect(satu.bantuanUtama == .menulis)
+        #expect(Penyaran(jawaban: satu, momen: []).urutan().first == .jurnal)
+        satu.pilih(.menulis)
+        #expect(satu.bantuan == [.amati])
+        #expect(satu.bantuanUtama == .amati)
+    }
+
+    @Test func jawabanLamaTanpaUrutanTetapTerbaca() throws {
+        let lama = #"{"situasi":[],"pengalaman":[],"bantuan":["suara","getaran"]}"#
+        let satu = try JSONDecoder().decode(Jawaban.self, from: Data(lama.utf8))
+        #expect(satu.bantuanUtama == .getaran)
+    }
+
     @Test func dibatasiPilihanPerangkat() {
         let urutan = Penyaran(jawaban: jawaban(bantuan: [.menulis]), momen: []).urutan(di: Aktivitas.diWatch)
         #expect(!urutan.contains(.jurnal) && !urutan.contains(.relaksasiOtot))

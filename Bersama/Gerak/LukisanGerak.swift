@@ -61,7 +61,8 @@ struct LukisanGerak {
             sisa -= satu.tunggu
             if sekali, nomor == fase.count - 1 { break }
             if sisa < satu.lama {
-                return letak(dari: nomor, ke: (nomor + 1) % fase.count, bagian: satu.laju.value(at: sisa / satu.lama))
+                return letak(
+                    dari: nomor, ke: (nomor + 1) % fase.count, bagian: satu.laju.value(at: sisa / satu.lama))
             }
             sisa -= satu.lama
         }

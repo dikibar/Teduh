@@ -68,6 +68,8 @@ public struct Jawaban: Codable, Hashable, Sendable {
     public var pengalaman: Set<Pengalaman> = []
     public var napas: KenyamananNapas?
     public var bantuan: Set<Bantuan> = []
+    /// Urutan memilih. Opsional karena jawaban lama tidak menyimpannya.
+    private var urutanBantuan: [Bantuan]?
     public var waktuTenang: WaktuTenang?
     public var ajakan: KesediaanAjakan?
 
@@ -92,6 +94,20 @@ public struct Jawaban: Codable, Hashable, Sendable {
             situasi.remove(.belumTahu)
             situasi.formSymmetricDifference([satu])
         }
+    }
+
+    /// Yang dipilih pertama menjadi suasana Beranda. Memilih lagi berarti membatalkan.
+    public mutating func pilih(_ satu: Bantuan) {
+        var urutan = (urutanBantuan ?? []).filter { $0 != satu }
+        if bantuan.remove(satu) == nil {
+            bantuan.insert(satu)
+            urutan.append(satu)
+        }
+        urutanBantuan = urutan
+    }
+
+    public var bantuanUtama: Bantuan? {
+        urutanBantuan?.first(where: bantuan.contains) ?? Bantuan.allCases.first(where: bantuan.contains)
     }
 
     public var jumlahTerjawab: Int { Pertanyaan.allCases.count(where: terjawab) }

@@ -12,6 +12,7 @@ final class PenghubungTiruan: PenghubungPerangkat {
     var saatDiakui: (String) -> Void = { _ in }
     var saatAktif: () -> Void = {}
     var saatTerjangkau: (Bool) -> Void = { _ in }
+    var saatTerpasang: (Bool) -> Void = { _ in }
 
     private(set) var konteks: [KirimanKeJam] = []
     private(set) var catatan: [(isi: KirimanKePonsel, tanda: String)] = []

@@ -15,7 +15,6 @@ public struct Penyaran: Sendable {
         self.jawaban = jawaban
         var nilai = Dictionary(uniqueKeysWithValues: Self.kandidat.map { ($0, 0) })
 
-        for satu in jawaban.bantuan { nilai[satu.aktivitas, default: 0] += 4 }
         for satu in jawaban.pengalaman {
             switch satu {
             case .berdebar, .napasPendek: nilai[.amatiSekitar, default: 0] += 1
@@ -24,6 +23,9 @@ public struct Penyaran: Sendable {
             case .susahDijelaskan: nilai[.suaraTenang, default: 0] += 1
             }
         }
+        // Yang dipilih sendiri tidak ditambah tebakan dari pengalaman, supaya pilihan pertama tetap terdepan.
+        for satu in jawaban.bantuan { nilai[satu.aktivitas] = 4 }
+        if let utama = jawaban.bantuanUtama { nilai[utama.aktivitas] = 6 }
         if jawaban.napas == .nyaman { nilai[.aturNapas, default: 0] += 3 }
 
         for (aktivitas, sesi) in Dictionary(grouping: momen.compactMap(\.sesi), by: \.aktivitas) {

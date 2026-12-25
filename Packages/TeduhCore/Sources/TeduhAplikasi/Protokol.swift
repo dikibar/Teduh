@@ -34,6 +34,8 @@ public protocol PenghubungPerangkat: AnyObject {
     var saatDiakui: (_ tanda: String) -> Void { get set }
     var saatAktif: () -> Void { get set }
     var saatTerjangkau: (Bool) -> Void { get set }
+    /// Hanya di iPhone: Watch berpasangan dan Teduh terpasang di sana.
+    var saatTerpasang: (Bool) -> Void { get set }
 
     func mulai()
     /// Hanya keadaan terakhir yang sampai.
