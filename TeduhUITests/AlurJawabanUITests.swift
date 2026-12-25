@@ -95,4 +95,25 @@ final class AlurJawabanUITests: XCTestCase {
         riwayat.tap()
         XCTAssertTrue(app.navigationBars["Riwayat"].waitForExistence(timeout: 5))
     }
+
+    /// Notifikasinya netral, dan mengetuknya membuka alasannya.
+    @MainActor
+    func testNotifikasiMembukaAlasanAjakan() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-dataBaru", "1", "-lewatiSambutan", "1", "-kirimAjakan", "1"]
+        app.launch()
+        let papan = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let izin = papan.alerts.firstMatch
+        if izin.waitForExistence(timeout: 5) { izin.buttons.element(boundBy: izin.buttons.count - 1).tap() }
+        let spanduk = papan.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'Mau jeda sebentar?'")
+        ).firstMatch
+        XCTAssertTrue(spanduk.waitForExistence(timeout: 10))
+        XCTAssertFalse(spanduk.label.contains("92"))
+        XCTAssertFalse(spanduk.label.contains("bpm"))
+        spanduk.tap()
+        app.tunggu("Kenapa diajak?", 10)
+        app.tunggu("Biasanya saat diam 68–80 bpm.")
+    }
 }

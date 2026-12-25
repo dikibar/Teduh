@@ -135,6 +135,19 @@ final class LayananAjakan: NSObject {
     }
 }
 
+#if DEBUG
+    extension LayananAjakan {
+        /// Untuk uji: melewati HealthKit, tetapi memakai notifikasi yang sama. Hanya dengan penyimpanan kosong.
+        func kirimContoh() async {
+            guard UserDefaults.standard.bool(forKey: "dataBaru"), await ubahNotifikasi(true) else { return }
+            await kirim(
+                Ajakan(
+                    waktu: .now, waktuUkur: .now, bpm: 92, pola: PolaPribadi(bawah: 68, atas: 80),
+                    aktivitas: .amatiSekitar))
+        }
+    }
+#endif
+
 extension LayananAjakan: UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse

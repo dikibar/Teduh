@@ -55,6 +55,11 @@ private final class Peluncur: NSObject, UIApplicationDelegate {
             guard UserDefaults.standard.string(forKey: "layar") == nil else { return true }
         #endif
         Inti.bersama.layanan.mulai()
+        #if DEBUG
+            if UserDefaults.standard.bool(forKey: "kirimAjakan") {
+                Task { await Inti.bersama.layanan.kirimContoh() }
+            }
+        #endif
         return true
     }
 }
