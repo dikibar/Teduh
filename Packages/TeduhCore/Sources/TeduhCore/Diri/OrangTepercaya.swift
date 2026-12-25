@@ -23,6 +23,11 @@ public struct OrangTepercaya: Codable, Hashable, Identifiable, Sendable {
 
     public var inisial: String { nama.first.map { String($0).uppercased() } ?? "" }
 
+    /// Isian yang diubah langsung dirapikan dengan aturan yang sama seperti saat dibuat.
+    public var dirapikan: OrangTepercaya? {
+        OrangTepercaya(id: id, nama: nama, hubungan: hubungan, nomor: nomor, pesan: pesan)
+    }
+
     public var tanpaPesan: OrangTepercaya {
         var salinan = self
         salinan.pesan = ""

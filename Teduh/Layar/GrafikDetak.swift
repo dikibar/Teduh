@@ -9,7 +9,7 @@ struct GrafikDetak: View {
     let sampel: [SampelDetak]
 
     private var adaSampelDiPenanda: Bool {
-        sampel.contains { abs($0.waktu.timeIntervalSince(penanda)) < 30 }
+        sampel.contains { abs($0.waktu.timeIntervalSince(penanda)) < JendelaTinjauan.dekat }
     }
 
     /// Rentang minimal 40 bpm, supaya selisih kecil tidak tampak dramatis.

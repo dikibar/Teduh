@@ -47,7 +47,7 @@ struct AlurJam: View {
         .onDisappear {
             sesiPanjang.berhenti()
             // Keluar lewat tombol kembali: dicatat berhenti lebih awal (R2).
-            if tercatat == nil, dicatat, terpakai >= 5 {
+            if tercatat == nil, dicatat, Sesi.layakDicatat(terpakai) {
                 _ = ruang.catat(
                     aktivitas, mulai: mulai, durasi: terpakai,
                     status: aktivitas == .suaraTenang ? .selesai : .terputus)
@@ -66,7 +66,7 @@ struct AlurJam: View {
     private func selesai(_ status: StatusSesi) {
         guard tercatat == nil else { return }
         sesiPanjang.berhenti()
-        guard terpakai >= 5 else { return tutup() }
+        guard Sesi.layakDicatat(terpakai) else { return tutup() }
         tercatat = ruang.catat(aktivitas, mulai: mulai, durasi: terpakai, status: status)
     }
 }

@@ -69,7 +69,8 @@ struct TinjauanView: View {
 
     private func keteranganAjakan(_ ringkasan: RingkasanMinggu) -> Text {
         guard let awal = ringkasan.hari.first?.tanggal else { return Text(verbatim: "") }
-        let jumlah = ruang.ajakan.count { $0.waktu >= awal && $0.waktu < awal.addingTimeInterval(7 * 86400) }
+        let akhir = Calendar.teduh.hari(7, dari: awal)
+        let jumlah = ruang.ajakan.count { $0.waktu >= awal && $0.waktu < akhir }
         if geser == 0 {
             return jumlah == 0 ? Text("Tidak ada ajakan minggu ini") : Text("\(jumlah) ajakan minggu ini")
         }

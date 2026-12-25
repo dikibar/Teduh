@@ -7,8 +7,7 @@ struct HasilSesi {
     let durasi: TimeInterval
     let status: StatusSesi
 
-    /// Membuka lalu langsung menutup layar belum dihitung sebagai latihan.
-    var layakDicatat: Bool { durasi >= 5 }
+    var layakDicatat: Bool { Sesi.layakDicatat(durasi) }
 }
 
 /// Satu latihan dari awal sampai tanggapan.

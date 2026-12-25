@@ -54,34 +54,3 @@ public struct RingkasanMinggu: Hashable, Sendable {
         }
     }
 }
-
-extension Calendar {
-    /// Minggu dimulai hari Senin.
-    public static var teduh: Calendar {
-        var kalender = Calendar(identifier: .gregorian)
-        kalender.locale = .current
-        kalender.timeZone = .current
-        kalender.firstWeekday = 2
-        return kalender
-    }
-
-    public func tanggal(_ waktu: Date) -> DateComponents {
-        dateComponents([.year, .month, .day], from: waktu)
-    }
-
-    /// Tanggal momen menurut zona saat kejadian, bukan zona perangkat sekarang.
-    public func tanggal(_ momen: Momen) -> DateComponents {
-        var kalenderAsal = self
-        kalenderAsal.timeZone = momen.zonaWaktu
-        return kalenderAsal.tanggal(momen.waktu)
-    }
-
-    /// Banyaknya minggu ke belakang yang masih memuat riwayat 30 hari.
-    public func mingguRiwayat(sekarang: Date) -> Int {
-        guard let ini = dateInterval(of: .weekOfYear, for: sekarang)?.start,
-            let batas = date(byAdding: .day, value: -30, to: sekarang),
-            let awal = dateInterval(of: .weekOfYear, for: batas)?.start
-        else { return 4 }
-        return dateComponents([.weekOfYear], from: awal, to: ini).weekOfYear ?? 4
-    }
-}

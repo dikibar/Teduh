@@ -44,4 +44,11 @@ public struct Penyaran: Sendable {
             .sorted { (nilai[$0.element] ?? 0, -$0.offset) > (nilai[$1.element] ?? 0, -$1.offset) }
             .map(\.element)
     }
+
+    /// Latihan kedua untuk dicoba saat tenang, dengan mendahulukan yang belum pernah dijalani.
+    public static func saatTenang(dari saran: [Aktivitas], momen: [Momen]) -> Aktivitas? {
+        let sisa = saran.dropFirst().filter(\.bisaDiPonsel)
+        let pernah = Set(momen.compactMap(\.sesi?.aktivitas))
+        return sisa.first { !pernah.contains($0) } ?? sisa.first
+    }
 }

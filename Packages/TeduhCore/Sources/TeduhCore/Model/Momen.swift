@@ -17,6 +17,9 @@ public enum Aktivitas: String, Codable, CaseIterable, Identifiable, Sendable {
     public static let diWatch: [Aktivitas] = [
         .amatiSekitar, .aturNapas, .getaranTenang, .suaraTenang, .pesanDiri, .orangTepercaya,
     ]
+
+    /// Getaran hanya terasa di Watch. Di iPhone, latihannya berupa petunjuk membuka jam.
+    public var bisaDiPonsel: Bool { self != .getaranTenang }
 }
 
 public enum StatusSesi: String, Codable, Sendable {
@@ -40,6 +43,10 @@ public enum AsalMomen: String, Codable, Sendable {
 }
 
 public struct Sesi: Codable, Hashable, Sendable {
+    /// Membuka lalu langsung menutup layar belum dihitung sebagai latihan.
+    public static let durasiMinimal: TimeInterval = 5
+    public static func layakDicatat(_ durasi: TimeInterval) -> Bool { durasi >= durasiMinimal }
+
     public var aktivitas: Aktivitas
     public var status: StatusSesi
     public var durasi: TimeInterval

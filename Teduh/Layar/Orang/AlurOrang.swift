@@ -78,7 +78,7 @@ struct AlurOrang: View {
                 tutup: { langkah = .hubungi(orang, .pesan) }, lanjut: { tulis(kepada: orang) })
         case .sesudah(let orang):
             SetelahPesanView(
-                orang: orang, aktivitas: ruang.saran.first { $0 != .getaranTenang } ?? .amatiSekitar,
+                orang: orang, aktivitas: ruang.saran.first(where: \.bisaDiPonsel) ?? .amatiSekitar,
                 buka: { buka(orang.alamatPesan()) }, tutup: tutup, mulai: mulai)
         }
     }

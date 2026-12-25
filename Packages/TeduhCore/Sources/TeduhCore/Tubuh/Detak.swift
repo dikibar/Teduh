@@ -25,6 +25,8 @@ public protocol PembacaDetak: Sendable {
 
 public enum JendelaTinjauan {
     public static let jarak: TimeInterval = 10 * 60
+    /// Sampel dalam jarak ini dianggap terukur tepat di penanda.
+    public static let dekat: TimeInterval = 30
 
     /// Sepuluh menit sebelum sampai sepuluh menit sesudah penanda, tidak melewati `sekarang`.
     /// Mengembalikan `nil` bila seluruh jendela berada di masa depan.

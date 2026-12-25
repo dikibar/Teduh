@@ -10,7 +10,9 @@ struct IsiPertanyaan: View {
         case .situasi:
             SusunanAlir {
                 ForEach(Situasi.allCases) { satu in
-                    Kepingan(judul: satu.nama, terpilih: jawaban.situasi.contains(satu)) { pilih(satu) }
+                    Kepingan(judul: satu.nama, terpilih: jawaban.situasi.contains(satu)) {
+                        jawaban.pilih(satu)
+                    }
                 }
             }
         case .pengalaman:
@@ -50,16 +52,6 @@ struct IsiPertanyaan: View {
                     ) { jawaban.ajakan = satu }
                 }
             }
-        }
-    }
-
-    /// "Aku belum tahu" tidak bisa dipilih bersama jawaban lain.
-    private func pilih(_ satu: Situasi) {
-        if satu == .belumTahu {
-            jawaban.situasi = jawaban.situasi == [.belumTahu] ? [] : [.belumTahu]
-        } else {
-            jawaban.situasi.remove(.belumTahu)
-            jawaban.situasi.formSymmetricDifference([satu])
         }
     }
 }

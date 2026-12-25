@@ -12,8 +12,13 @@ public enum Riwayat {
     }
 
     public static func pangkas(_ momen: [Momen], sekarang: Date, kalender: Calendar = .teduh) -> [Momen] {
-        guard let batas = kalender.date(byAdding: .day, value: -lama, to: sekarang) else { return momen }
+        let batas = batas(sekarang: sekarang, kalender: kalender)
         return momen.filter { $0.waktu >= batas }
+    }
+
+    /// Yang lebih lama dari ini tidak disimpan lagi.
+    public static func batas(sekarang: Date, kalender: Calendar = .teduh) -> Date {
+        kalender.hari(-lama, dari: sekarang)
     }
 
     /// Saat latihan terakhir berakhir. Momen yang hanya ditandai bukan latihan.

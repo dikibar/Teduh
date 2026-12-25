@@ -84,6 +84,16 @@ public struct Jawaban: Codable, Hashable, Sendable {
         }
     }
 
+    /// "Aku belum tahu" tidak bisa dipilih bersama jawaban lain. Memilih lagi berarti membatalkan.
+    public mutating func pilih(_ satu: Situasi) {
+        if satu == .belumTahu {
+            situasi = situasi == [.belumTahu] ? [] : [.belumTahu]
+        } else {
+            situasi.remove(.belumTahu)
+            situasi.formSymmetricDifference([satu])
+        }
+    }
+
     public var jumlahTerjawab: Int { Pertanyaan.allCases.count(where: terjawab) }
     public var pertanyaanBerikutnya: Pertanyaan? { Pertanyaan.allCases.first { !terjawab($0) } }
     public var lengkap: Bool { pertanyaanBerikutnya == nil }

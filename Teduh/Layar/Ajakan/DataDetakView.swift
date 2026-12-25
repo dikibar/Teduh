@@ -2,23 +2,6 @@ import Charts
 import SwiftUI
 import TeduhCore
 
-struct RentangHari: Identifiable, Equatable {
-    let tanggal: Date
-    let bawah: Double
-    let atas: Double
-    var id: Date { tanggal }
-
-    /// Hanya sampel saat diam; hari tanpa sampel tidak diperkirakan.
-    static func dari(_ sampel: [SampelDetak]) -> [RentangHari] {
-        Dictionary(grouping: sampel.filter { $0.gerak == .diam }) { Calendar.teduh.startOfDay(for: $0.waktu) }
-            .compactMap { hari, isi in
-                guard let bawah = isi.map(\.bpm).min(), let atas = isi.map(\.bpm).max() else { return nil }
-                return RentangHari(tanggal: hari, bawah: bawah, atas: atas)
-            }
-            .sorted { $0.tanggal < $1.tanggal }
-    }
-}
-
 struct DataDetakView: View {
     @Environment(RuangTeduh.self) private var ruang
     @Environment(LayananAjakan.self) private var layanan
@@ -93,7 +76,7 @@ struct DataDetakView: View {
         guard ruang.pengaturanAjakan.detak else { return }
         gagal = false
         do {
-            let awal = Calendar.teduh.startOfDay(for: .now).addingTimeInterval(-6 * 86400)
+            let awal = Calendar.teduh.tujuhHari(sampai: .now)[0]
             hari = RentangHari.dari(
                 try await PembacaHealthKit().sampel(dalam: DateInterval(start: awal, end: .now)))
             pola = try await layanan.pola()
@@ -108,10 +91,7 @@ private struct GrafikRentang: View {
     let pola: PolaPribadi?
     let hariAjakan: Set<Date>
 
-    private var tujuhHari: [Date] {
-        let awal = Calendar.teduh.startOfDay(for: .now)
-        return (-6...0).compactMap { Calendar.teduh.date(byAdding: .day, value: $0, to: awal) }
-    }
+    private var tujuhHari: [Date] { Calendar.teduh.tujuhHari(sampai: .now) }
 
     private var skala: ClosedRange<Double> {
         let nilai =
@@ -171,7 +151,7 @@ private struct GrafikRentang: View {
                 }
             }
             .chartXScale(
-                domain: (tujuhHari.first ?? .now)...(tujuhHari.last ?? .now).addingTimeInterval(86400)
+                domain: tujuhHari[0]...Calendar.teduh.hari(1, dari: tujuhHari[6])
             )
             .chartYScale(domain: skala)
             .chartYAxis {
@@ -287,7 +267,7 @@ private struct RiwayatAjakan: View {
 
     /// Nama hari saja hanya jelas dalam seminggu terakhir.
     private func hari(_ waktu: Date) -> String {
-        let awal = Calendar.teduh.startOfDay(for: .now).addingTimeInterval(-6 * 86400)
+        let awal = Calendar.teduh.tujuhHari(sampai: .now)[0]
         return waktu >= awal
             ? waktu.formatted(.dateTime.weekday(.wide))
             : waktu.formatted(.dateTime.weekday(.wide).day().month(.wide))

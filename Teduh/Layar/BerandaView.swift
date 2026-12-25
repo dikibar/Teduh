@@ -47,11 +47,8 @@ struct BerandaView: View {
         .background(Color(.latarTeduh))
     }
 
-    /// Mendahulukan latihan yang belum pernah dicoba.
     private var latihanSaatTenang: Aktivitas? {
-        let sisa = ruang.saran.dropFirst().filter { $0 != .getaranTenang }
-        let pernah = Set(ruang.momen.compactMap(\.sesi?.aktivitas))
-        return sisa.first { !pernah.contains($0) } ?? sisa.first
+        Penyaran.saatTenang(dari: ruang.saran, momen: ruang.momen)
     }
 }
 
