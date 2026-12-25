@@ -68,7 +68,6 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
 
 /// Karakter di dalam riak lingkaran. Riaknya tidak ikut memakan ruang.
 struct PanggungTokoh: View {
-    @Environment(\.colorScheme) private var mode
     @Environment(\.dynamicTypeSize) private var ukuranTeks
     let tokoh: ImageResource
     var lebar: CGFloat = 200
@@ -87,7 +86,6 @@ struct PanggungTokoh: View {
                         lingkaran(300, isi: 0, garis: 0.49, tebal: 1.5)
                         lingkaran(384, isi: 0, garis: 0.23, tebal: 1.5)
                     }
-                    .opacity(mode == .dark ? 0.25 : 1)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)

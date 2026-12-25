@@ -1,25 +1,25 @@
 # Sistem desain Teduh
 
-Sumber: file Figma pemilik produk, tujuh flow iPhone (mode terang saja) dan tiga flow Apple Watch. Mode gelap diturunkan sendiri.
+Sumber: file Figma pemilik produk, tujuh flow iPhone dan tiga flow Apple Watch. Aplikasi iPhone hanya punya mode terang (`UIUserInterfaceStyle = Light`), sama seperti Figma. Watch selalu berlatar hitam.
 
 ## Warna
 
-Semua warna ada di `Teduh/Assets.xcassets` dan punya pasangan gelap. Jangan menulis nilai langsung di kode.
+Semua warna ada di `Teduh/Assets.xcassets`, satu nilai untuk setiap nama. Jangan menambah varian gelap, dan jangan menulis nilai langsung di kode.
 
-| Nama | Terang | Gelap | Dipakai untuk |
-|---|---|---|---|
-| `LatarTeduh` | FFFAF8 | 17131A | latar layar |
-| `KartuTeduh` + `GarisKartu` | FDF6F2, FFFFFF | 231D28, 332B3A | kartu dan garis tepinya |
-| `Lembut` | FFF6F1 | 2B2431 | bilah tab, tombol bulat, pemilih minggu |
-| `Tinta` + `DiAtasTinta` | 131313, FFFFFF | F6EEF9, 17131A | tombol utama, tab aktif |
-| `TeksUtama`, `TeksKedua` | 0F0E10, 6A6664 | F7F1FA, BDB2C2 | teks; `TeksKedua` menggantikan `.secondary` |
-| `AccentColor` | 4A2389 | DCC6FF | tombol teks dan tautan |
-| `Lavender`, `Aprikot`, `MintLembut`, `Mawar`, `Mentega` + `DiAtas…` | ECDFF7, FCE5D1, DFF2E0, … | redup | lencana, avatar, pilihan, latar sesi |
-| `Violet` | 7A5CF0 | 9B84F5 | garis pilihan, kemajuan, hari dengan ajakan |
-| `Sakelar` | 7A5CF0 | sama | sakelar aktif |
-| `BatangMembantu`, `BatangBiasa`, `BatangKurang` | 8FDC97, FBD140, BA7AFD | sama | grafik menit berlatih, menurut tanggapan |
-| `BatangDetak`, `PolaPribadi` | CFB2FB, … | redup | grafik detak saat diam |
-| `Langit…` | satu per latihan | 14% | langit di balik karakter |
+| Nama | Terang | Dipakai untuk |
+|---|---|---|
+| `LatarTeduh` | FFFAF8 | latar layar |
+| `KartuTeduh` + `GarisKartu` | FDF6F2, FFFFFF | kartu dan garis tepinya |
+| `Lembut` | FFF6F1 | bilah tab, tombol bulat, pemilih minggu |
+| `Tinta` + `DiAtasTinta` | 131313, FFFFFF | tombol utama, tab aktif |
+| `TeksUtama`, `TeksKedua` | 0F0E10, 6A6664 | teks; `TeksKedua` menggantikan `.secondary` |
+| `AccentColor` | 4A2389 | tombol teks dan tautan |
+| `Lavender`, `Aprikot`, `MintLembut`, `Mawar`, `Mentega` + `DiAtas…` | ECDFF7, FCE5D1, DFF2E0, … | lencana, avatar, pilihan, latar sesi |
+| `Violet` | 7A5CF0 | garis pilihan, kemajuan, hari dengan ajakan |
+| `Sakelar` | 7A5CF0 | sakelar aktif |
+| `BatangMembantu`, `BatangBiasa`, `BatangKurang` | 8FDC97, FBD140, BA7AFD | grafik menit berlatih, menurut tanggapan |
+| `BatangDetak`, `PolaPribadi` | CFB2FB, … | grafik detak saat diam |
+| `Langit…` | satu per latihan | langit di balik karakter |
 
 Watch memakai latar hitam, `AccentColor` CDB0FF, dan `Aprikot` FFC08A.
 

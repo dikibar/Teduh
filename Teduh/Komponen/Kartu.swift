@@ -16,12 +16,9 @@ extension View {
 
 /// Latar awan dari Figma, untuk sesi dan persiapan.
 struct LatarAwan: View {
-    @Environment(\.colorScheme) private var mode
-
     var body: some View {
         Image(.latarAwan)
             .resizable()
-            .opacity(mode == .dark ? 0.32 : 1)
             .background(Color(.latarTeduh))
             .ignoresSafeArea()
             .accessibilityHidden(true)
