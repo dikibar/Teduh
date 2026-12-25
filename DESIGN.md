@@ -21,7 +21,7 @@ Semua warna ada di `Teduh/Assets.xcassets`, satu nilai untuk setiap nama. Jangan
 | `BatangDetak`, `PolaPribadi` | CFB2FB, … | grafik detak saat diam |
 | `Langit…` | satu per latihan | langit di balik karakter |
 
-Watch memakai latar hitam, `AccentColor` CDB0FF, dan `Aprikot` FFC08A.
+Watch memakai latar hitam dan `AccentColor` CDB0FF.
 
 Batang kuning dan hijau berkontras rendah di mode terang, sama seperti di Figma. Karena itu warnanya tidak pernah menjadi satu-satunya pembeda: ada keterangan, nilai VoiceOver, dan simbol saat Bedakan Tanpa Warna aktif.
 
@@ -33,7 +33,7 @@ SF Pro lewat gaya teks bawaan supaya mengikuti Dynamic Type: judul layar `.title
 
 - `kartu(radius:)`: 22 untuk baris, 24 untuk grafik, 26 untuk petunjuk.
 - `.pilTinta`, `.pilGaris`: tinggi minimum 56. Satu pil tinta per layar.
-- `TombolBulat` 52 pt, `Lencana` dan `TandaBuka` 42 pt.
+- `TombolBulat` 52 pt, `Lencana` 42 pt.
 - `BarisBergambar`, `KartuLatihan`, `PetakLatihan`: latihan dengan karakternya. Gambar pindah ke atas atau hilang pada ukuran teks aksesibilitas.
 - `BarisLencana`, `BarisSakelar`, `BarisInfo`, `KartuCatatan`: baris dengan ikon atau karakter kecil.
 - `BarisPilihan`, `Kepingan`, `SusunanAlir`, `BilahKemajuan`: jawaban dan pilihan. Yang terpilih selalu punya tanda centang, bukan warna saja.
