@@ -64,4 +64,20 @@ final class TeduhWatchUITests: XCTestCase {
         ketuk(app.buttons["Urungkan"], di: app)
         XCTAssertTrue(app.buttons["Tandai momen"].waitForExistence(timeout: 10))
     }
+
+    /// Penerima dan tindakannya terlihat sebelum Telepon atau Pesan dibuka, dan lokasi selalu mulai dari pin.
+    @MainActor
+    func testOrangTepercayaTanyaDuluSebelumMembukaTelepon() {
+        let app = buka("orangTepercaya")
+        XCTAssertTrue(tombol(app, "Rani").waitForExistence(timeout: 20))
+        tombol(app, "Rani").tap()
+        XCTAssertTrue(app.buttons["Telepon"].waitForExistence(timeout: 10))
+        app.buttons["Telepon"].tap()
+        XCTAssertTrue(app.staticTexts["Telepon Rani?"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Batal"], di: app)
+        XCTAssertTrue(app.buttons["Bagikan lokasi"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Bagikan lokasi"], di: app)
+        XCTAssertTrue(tombol(app, "Pin sekali kirim").waitForExistence(timeout: 10))
+        XCTAssertTrue(tombol(app, "Pin sekali kirim").isSelected)
+    }
 }

@@ -32,6 +32,8 @@ final class RuangJam {
     }
 
     /// Hanya di memori, untuk pratinjau dan uji.
+    var orang: [OrangTepercaya] { kiriman.orang ?? [] }
+
     init(contoh kiriman: KirimanKeJam) {
         asal = .simulasi
         self.kiriman = kiriman
@@ -123,5 +125,5 @@ final class RuangJam {
 }
 
 extension Aktivitas {
-    static let pilihanJam = diWatch.filter { $0 != .orangTepercaya }
+    static let pilihanJam = diWatch
 }

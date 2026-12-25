@@ -26,7 +26,8 @@ struct AlurJam: View {
                 case .getaranTenang: GetaranJam { selesai(.selesai) }
                 case .suaraTenang: SuaraJam { selesai(.selesai) }
                 case .pesanDiri: PesanJam()
-                case .orangTepercaya, .relaksasiOtot, .jurnal: EmptyView()
+                case .orangTepercaya: DaftarOrangJam()
+                case .relaksasiOtot, .jurnal: EmptyView()
                 }
             }
         }
@@ -34,7 +35,7 @@ struct AlurJam: View {
         .onDisappear {
             sesiPanjang.berhenti()
             // Keluar lewat tombol kembali: dicatat berhenti lebih awal (R2).
-            if tercatat == nil, aktivitas != .pesanDiri, terpakai >= 5 {
+            if tercatat == nil, dicatat, terpakai >= 5 {
                 _ = ruang.catat(
                     aktivitas, mulai: mulai, durasi: terpakai,
                     status: aktivitas == .suaraTenang ? .selesai : .terputus)
@@ -42,6 +43,8 @@ struct AlurJam: View {
         }
     }
 
+    /// Membaca pesan atau membuka daftar orang bukan latihan yang dihitung.
+    private var dicatat: Bool { aktivitas != .pesanDiri && aktivitas != .orangTepercaya }
     private var perluSesiPanjang: Bool { aktivitas == .aturNapas || aktivitas == .getaranTenang }
     private var terpakai: TimeInterval { jam.terpakai(pada: .now) }
 

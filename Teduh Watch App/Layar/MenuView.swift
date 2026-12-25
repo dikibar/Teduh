@@ -23,12 +23,22 @@ struct MenuView: View {
                     DaftarJam(awal: true)
                 }
             }
-            .navigationDestination(for: Tujuan.self) { tujuan in
-                switch tujuan {
-                case .latihan(let aktivitas): AlurJam(aktivitas: aktivitas)
-                case .daftar: DaftarJam()
-                case .penanda: PenandaView()
-                }
+            .tujuanJam()
+        }
+    }
+}
+
+extension View {
+    func tujuanJam() -> some View {
+        navigationDestination(for: Tujuan.self) { tujuan in
+            switch tujuan {
+            case .latihan(let aktivitas): AlurJam(aktivitas: aktivitas)
+            case .daftar: DaftarJam()
+            case .penanda: PenandaView()
+            case .hubungi(let orang): CaraMenghubungiView(orang: orang)
+            case .telepon(let orang): TeleponView(orang: orang)
+            case .lokasi(let orang): LokasiJam(orang: orang)
+            case .belumTerhubung: BelumTerhubungView()
             }
         }
     }
@@ -38,6 +48,10 @@ enum Tujuan: Hashable {
     case latihan(Aktivitas)
     case daftar
     case penanda
+    case hubungi(OrangTepercaya)
+    case telepon(OrangTepercaya)
+    case lokasi(OrangTepercaya)
+    case belumTerhubung
 }
 
 struct DaftarJam: View {
@@ -65,7 +79,7 @@ struct DaftarJam: View {
                 }
                 ForEach(pilihan) { satu in
                     NavigationLink(value: Tujuan.latihan(satu)) {
-                        BarisJam(aktivitas: satu, pesan: ruang.kiriman.pesan.count)
+                        BarisJam(aktivitas: satu, pesan: ruang.kiriman.pesan.count, orang: ruang.orang.count)
                     }
                     .buttonStyle(.plain)
                 }
@@ -80,6 +94,7 @@ private struct BarisJam: View {
     @Environment(\.dynamicTypeSize) private var ukuranTeks
     let aktivitas: Aktivitas
     let pesan: Int
+    let orang: Int
 
     var body: some View {
         HStack(spacing: 8) {
@@ -108,7 +123,8 @@ private struct BarisJam: View {
         case .getaranTenang: Text("Tanpa ritme")
         case .suaraTenang: Text("\(Suara.tersedia.count) suara di jam")
         case .pesanDiri: pesan == 0 ? Text("Tulis di iPhone") : Text("\(pesan) pesan")
-        case .orangTepercaya, .relaksasiOtot, .jurnal: Text(verbatim: "")
+        case .orangTepercaya: orang == 0 ? Text("Tambah di iPhone") : Text("\(orang) orang")
+        case .relaksasiOtot, .jurnal: Text(verbatim: "")
         }
     }
 }
