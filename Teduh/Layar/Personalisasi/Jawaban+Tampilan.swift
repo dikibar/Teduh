@@ -118,14 +118,21 @@ extension Jawaban.Pertanyaan {
         }
     }
 
-    var catatan: LocalizedStringResource {
+    func catatan(ajakan: KesediaanAjakan?, diProfil: Bool) -> LocalizedStringResource {
         switch self {
         case .situasi: "Dari sini, Teduh bisa menyiapkan contoh yang dekat dengan keseharianmu."
         case .pengalaman: "Teduh memakai ini untuk memilih latihan. Ini bukan diagnosis, ya."
         case .napas: "Kalau kurang nyaman, kita mulai dari latihan lain, misalnya Amati sekitar."
         case .bantuan: "Yang kamu pilih muncul duluan. Latihan lain tetap ada, kok."
         case .waktuTenang: "Kamu tetap bisa berlatih kapan saja, termasuk di waktu tenang."
-        case .ajakan: "Notifikasinya belum menyala. Setelah ini, Teduh minta izin dulu."
+        case .ajakan:
+            if ajakan == .jangan {
+                "Teduh tidak akan mengajakmu. Kamu bisa mengubahnya kapan saja di Profil."
+            } else if diProfil {
+                "Notifikasinya sendiri bisa kamu nyalakan atau matikan di Profil."
+            } else {
+                "Notifikasinya belum menyala. Setelah ini, Teduh minta izin dulu."
+            }
         }
     }
 

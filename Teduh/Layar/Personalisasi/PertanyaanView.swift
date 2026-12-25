@@ -118,6 +118,8 @@ private struct PetakBantuan: View {
 struct LembarPertanyaan<Bawah: View>: View {
     let pertanyaan: Jawaban.Pertanyaan
     @Binding var jawaban: Jawaban
+    var diProfil = false
+    @Environment(\.dynamicTypeSize) private var ukuranTeks
     @ViewBuilder let bawah: Bawah
 
     var body: some View {
@@ -135,6 +137,7 @@ struct LembarPertanyaan<Bawah: View>: View {
                     }
                     .padding(.horizontal, 8)
                     IsiPertanyaan(pertanyaan: pertanyaan, jawaban: $jawaban)
+                    if ukuranTeks.isAccessibilitySize { catatan }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
@@ -142,7 +145,8 @@ struct LembarPertanyaan<Bawah: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             VStack(spacing: 16) {
-                KartuCatatan(tokoh: pertanyaan.tokoh, teks: Text(pertanyaan.catatan))
+                // Pada teks sangat besar, catatan ikut tergulir supaya pilihannya tetap terlihat.
+                if !ukuranTeks.isAccessibilitySize { catatan }
                 bawah
             }
             .padding(.horizontal, 20)
@@ -150,5 +154,11 @@ struct LembarPertanyaan<Bawah: View>: View {
             .padding(.bottom, 8)
         }
         .background(Color(.latarTeduh))
+    }
+
+    private var catatan: some View {
+        KartuCatatan(
+            tokoh: pertanyaan.tokoh,
+            teks: Text(pertanyaan.catatan(ajakan: jawaban.ajakan, diProfil: diProfil)))
     }
 }

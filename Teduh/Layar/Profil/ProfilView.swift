@@ -40,8 +40,8 @@ struct ProfilView: View {
                     barisJeda
                     JudulBagian(judul: "Selalu tanya dulu").padding(.top, 10)
                     BarisLencana(
-                        gambar: .ikonPin, judul: Text("Lokasi dan AI cloud"),
-                        keterangan: Text("Tidak pernah dikirim tanpa persetujuanmu"))
+                        gambar: .ikonPin, judul: Text("Lokasi"),
+                        keterangan: Text("Kamu sendiri yang mengirimnya dari aplikasi Pesan"))
                     JudulBagian(judul: "Riwayat dan bantuan").padding(.top, 10)
                     KartuBantuanMedis()
                     Text(
@@ -113,7 +113,7 @@ struct ProfilView: View {
     @ViewBuilder private var barisJeda: some View {
         let dijeda = ruang.pengaturanAjakan.dijeda(pada: .now)
         Button {
-            if dijeda { ruang.pengaturanAjakan.jeda = nil } else { menjeda = true }
+            if dijeda { ruang.pengaturanAjakan.akhiriJeda(pada: .now) } else { menjeda = true }
         } label: {
             BarisLencana(
                 gambar: .ikonBellOff, judul: Text("Jeda ajakan"),
@@ -132,6 +132,7 @@ struct ProfilView: View {
 
     private var keteranganNotifikasi: Text {
         if !ruang.jawaban.lengkap { return Text("Bisa dinyalakan setelah 6 pertanyaan dijawab") }
+        if ruang.jawaban.ajakan == .jangan { return Text("Mati, karena kamu memilih Jangan dulu") }
         return ruang.jawaban.ajakan == .jarang
             ? Text("Lebih jarang dari sekali sehari") : Text("Paling banyak sekali sehari")
     }
@@ -194,15 +195,17 @@ private struct JawabanmuView: View {
 
 private struct UbahJawabanView: View {
     @Environment(RuangTeduh.self) private var ruang
+    @Environment(LayananAjakan.self) private var layanan
     @Environment(\.dismiss) private var tutup
     let pertanyaan: Jawaban.Pertanyaan
     /// Baru berlaku setelah disimpan, jadi jawaban lama tidak hilang di tengah jalan.
     @State private var jawaban = Jawaban()
 
     var body: some View {
-        LembarPertanyaan(pertanyaan: pertanyaan, jawaban: $jawaban) {
+        LembarPertanyaan(pertanyaan: pertanyaan, jawaban: $jawaban, diProfil: true) {
             Button("Simpan") {
                 ruang.jawaban = jawaban
+                Task { await layanan.cocokkanIzin() }
                 tutup()
             }
             .buttonStyle(.pilTinta)

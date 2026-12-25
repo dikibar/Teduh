@@ -264,7 +264,7 @@ struct IzinView: View {
                             teks: Text("Detak jantung saja tidak bisa memastikan kamu sedang cemas."))
                         BarisInfo(
                             gambar: .ikonLock,
-                            teks: Text("Izin ini terpisah dari lokasi, jurnal, dan AI cloud."))
+                            teks: Text("Izin ini terpisah dari lokasi dan jurnal."))
                         BarisInfo(
                             gambar: .ikonClock,
                             teks: Text("Teduh butuh beberapa hari untuk mengenal pola pribadimu."))

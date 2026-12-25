@@ -157,17 +157,20 @@ private struct PenyuntingPesan: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    TextField("Tulis pesanmu", text: $teks, axis: .vertical)
-                        .font(.title3)
-                        .lineLimit(4...8)
-                        .focused($fokus)
-                        .padding(18)
-                        .kartu()
-                        .onChange(of: teks) { _, baru in
-                            if baru.count > PesanDiri.panjangMaksimum {
-                                teks = String(baru.prefix(PesanDiri.panjangMaksimum))
-                            }
+                    TextField(
+                        "Tulis pesanmu", text: $teks,
+                        prompt: Text("Tulis pesanmu").foregroundStyle(Color(.teksKedua)), axis: .vertical
+                    )
+                    .font(.title3)
+                    .lineLimit(4...8)
+                    .focused($fokus)
+                    .padding(18)
+                    .kartu()
+                    .onChange(of: teks) { _, baru in
+                        if baru.count > PesanDiri.panjangMaksimum {
+                            teks = String(baru.prefix(PesanDiri.panjangMaksimum))
                         }
+                    }
                     Text("\(teks.count) dari \(PesanDiri.panjangMaksimum) huruf")
                         .font(.footnote)
                         .foregroundStyle(Color(.teksKedua))

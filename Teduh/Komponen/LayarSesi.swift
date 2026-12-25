@@ -8,6 +8,7 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
     var warna: Color?
     /// Latar awan, untuk sesi napas.
     var awan = false
+    @State private var terpotong = false
     let tutup: () -> Void
     @ViewBuilder let kanan: Kanan
     @ViewBuilder let isi: Isi
@@ -35,7 +36,14 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
                         .frame(maxWidth: .infinity, minHeight: ruang.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .scrollClipDisabled()
+                // Riak karakter boleh melewati tepi, tetapi teks yang digulir tidak boleh menembus kepala.
+                .scrollClipDisabled(!terpotong)
+                .onScrollGeometryChange(for: Bool.self) { letak in
+                    let panjang = letak.contentSize.height > letak.containerSize.height + 1
+                    return letak.contentOffset.y + letak.contentInsets.top > 1 || (awan && panjang)
+                } action: { _, baru in
+                    terpotong = baru
+                }
             }
             .zIndex(-1)
             VStack(spacing: 10) { bawah }
