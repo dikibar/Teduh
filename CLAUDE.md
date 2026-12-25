@@ -2,7 +2,7 @@
 
 Aplikasi iPhone dan Apple Watch untuk menandai momen dan memulai jeda singkat. Kebutuhan produk (R1–R10) ada di `Dokumen/PRD.md`, rencana teknis dan urutan langkah di `Dokumen/Requirement-Xcode.md`.
 
-**Status:** Ke-12 flow Figma sudah dibuat di iPhone dan Watch, dengan penyimpanan, sinkronisasi, HealthKit, dan notifikasi. Belum diuji di perangkat asli: getaran, suara, pengiriman antarperangkat, detak di latar, dan penerusan notifikasi ke Watch. Ambang ajakan belum ditinjau klinisi.
+**Status:** Ke-10 flow Figma sudah dibuat di iPhone dan Watch, dengan penyimpanan, sinkronisasi, HealthKit, dan notifikasi. Belum diuji di perangkat asli: getaran, suara, pengiriman antarperangkat, detak di latar, dan penerusan notifikasi ke Watch. Ambang ajakan belum ditinjau klinisi.
 
 ## Aturan yang tidak boleh dilanggar
 

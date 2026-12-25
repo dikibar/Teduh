@@ -1,4 +1,4 @@
-# Dua belas flow Figma di iPhone dan Apple Watch
+# Sepuluh flow Figma di iPhone dan Apple Watch
 
 **Persetujuan:** pengguna meminta "tolong implement", dengan commit setiap perubahan, push per flow, dan tanpa Claude sebagai kontributor (25 Desember 2026).
 
