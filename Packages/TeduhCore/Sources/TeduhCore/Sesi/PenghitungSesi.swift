@@ -9,22 +9,17 @@ public enum FaseNapas: Sendable {
 public enum RitmeNapas: String, Codable, CaseIterable, Identifiable, Sendable {
     case lembut
     case pelan
-    /// Tanpa hitungan: pengguna mengikuti napasnya sendiri.
+    /// Memakai `RitmeBuatan`, atau tanpa hitungan sama sekali.
     case sendiri
 
     public var id: Self { self }
 
-    public var tarik: TimeInterval {
+    /// Lama tarik dan hembus dalam detik. `nil` berarti tanpa hitungan.
+    public func detik(_ buatan: RitmeBuatan? = nil) -> (tarik: Int, hembus: Int)? {
         switch self {
-        case .lembut: 3
-        case .pelan, .sendiri: 4
-        }
-    }
-
-    public var hembus: TimeInterval {
-        switch self {
-        case .lembut: 4
-        case .pelan, .sendiri: 6
+        case .lembut: (3, 4)
+        case .pelan: (4, 6)
+        case .sendiri: buatan.map { ($0.tarik, $0.hembus) }
         }
     }
 }
@@ -35,18 +30,28 @@ public struct PenghitungSesi: Hashable, Sendable {
 
     public private(set) var durasi: TimeInterval
     public let ritme: RitmeNapas
+    /// Keduanya nol bila tanpa hitungan.
+    private let tarik: TimeInterval
+    private let hembus: TimeInterval
     private var terkumpul: TimeInterval = 0
     private var berjalanSejak: Date?
 
     /// Dengan hitungan, durasi dibulatkan ke putaran utuh supaya sesi selalu berakhir setelah hembusan.
-    public init(durasi: TimeInterval = durasiBawaan, ritme: RitmeNapas = .sendiri, mulai: Date) {
-        let putaran = ritme.tarik + ritme.hembus
-        self.durasi = ritme == .sendiri ? durasi : max(1, (durasi / putaran).rounded()) * putaran
+    public init(
+        durasi: TimeInterval = durasiBawaan, ritme: RitmeNapas = .sendiri,
+        buatan: RitmeBuatan? = nil, mulai: Date
+    ) {
+        let detik = ritme.detik(buatan)
+        tarik = Double(detik?.tarik ?? 0)
+        hembus = Double(detik?.hembus ?? 0)
+        let putaran = tarik + hembus
+        self.durasi = putaran > 0 ? max(1, (durasi / putaran).rounded()) * putaran : durasi
         self.ritme = ritme
         berjalanSejak = mulai
     }
 
     public var dijeda: Bool { berjalanSejak == nil }
+    public var berhitung: Bool { tarik > 0 }
 
     /// Sesi berakhir setelah `sisa` lagi. Waktu yang sudah dijalani tetap tercatat.
     public mutating func ubah(sisa: TimeInterval, pada waktu: Date) {
@@ -77,6 +82,7 @@ public struct PenghitungSesi: Hashable, Sendable {
         sisa(pada: waktu) <= 0
     }
 
+    /// Tanpa hitungan, fasenya selalu `.buang` dan tidak berarti apa-apa.
     public func fase(pada waktu: Date) -> FaseNapas {
         posisi(pada: waktu).fase
     }
@@ -90,9 +96,8 @@ public struct PenghitungSesi: Hashable, Sendable {
 
     private func posisi(pada waktu: Date) -> (fase: FaseNapas, maju: Double) {
         // Di detik terakhir hembusan ditahan, supaya tidak muncul arahan tarik napas yang baru.
-        if habis(pada: waktu) { return (.buang, 1) }
-        let letak = terpakai(pada: waktu).truncatingRemainder(dividingBy: ritme.tarik + ritme.hembus)
-        return letak < ritme.tarik
-            ? (.tarik, letak / ritme.tarik) : (.buang, (letak - ritme.tarik) / ritme.hembus)
+        if habis(pada: waktu) || !berhitung { return (.buang, 1) }
+        let letak = terpakai(pada: waktu).truncatingRemainder(dividingBy: tarik + hembus)
+        return letak < tarik ? (.tarik, letak / tarik) : (.buang, (letak - tarik) / hembus)
     }
 }

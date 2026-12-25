@@ -109,9 +109,13 @@ struct LayarUtama: View {
     @ViewBuilder private func layar(_ satu: Penutup) -> some View {
         switch satu {
         case .latihan(let aktivitas, let ajakan):
-            AlurLatihan(aktivitas: aktivitas, ajakan: ajakan, tutup: tutup, pilihLain: pilihLain)
+            AlurLatihan(
+                .latihan(aktivitas), ajakan: ajakan, tutup: tutup, pilihLain: pilihLain,
+                panik: { buka(.panik) })
         case .suara(let suara):
-            AlurLatihan(aktivitas: .suaraTenang, suara: suara, tutup: tutup, pilihLain: pilihLain)
+            AlurLatihan(
+                .latihan(.suaraTenang), suara: suara, tutup: tutup, pilihLain: pilihLain,
+                panik: { buka(.panik) })
         case .personalisasi(let awal):
             AlurPersonalisasi(awal: awal, tutup: tutup, mulai: latih, pilihLain: pilihLain)
         case .jurnalTersimpan:

@@ -64,7 +64,7 @@ final class AlurUtamaUITests: XCTestCase {
         app.buttons["Mulai latihan"].tap()
         app.tunggu("Ritme pelan")
         app.buttons["Jeda"].tap()
-        app.tunggu("Latihan dijeda")
+        app.tunggu("Lagi dijeda")
         app.buttons["Lanjut"].tap()
         XCTAssertTrue(app.buttons["Jeda"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 5)
@@ -76,12 +76,12 @@ final class AlurUtamaUITests: XCTestCase {
     @MainActor
     func testSisaWaktuBisaDisembunyikan() {
         let app = buka("sesiNapas")
-        let waktu = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sisa waktu'")).firstMatch
+        let waktu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sisa waktu'")).firstMatch
         let tampilkan = app.buttons["Tampilkan waktu"]
         XCTAssertTrue(app.buttons["Jeda"].waitForExistence(timeout: 10))
         if tampilkan.exists { tampilkan.tap() }
         XCTAssertTrue(waktu.waitForExistence(timeout: 5))
-        app.buttons["Sembunyikan waktu"].tap()
+        waktu.tap()
         XCTAssertTrue(tampilkan.waitForExistence(timeout: 5))
         XCTAssertFalse(waktu.exists)
         tampilkan.tap()
@@ -132,7 +132,7 @@ final class AlurUtamaUITests: XCTestCase {
         app.tombol(berawalan: "Ombak pelan").tap()
         XCTAssertTrue(app.tombol(berawalan: "Hujan di atap").waitForExistence(timeout: 5))
         app.buttons["Jeda"].tap()
-        app.tunggu("Dijeda")
+        app.tunggu("Lagi dijeda")
         XCTAssertTrue(app.buttons["Putar"].exists)
     }
 }

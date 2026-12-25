@@ -11,12 +11,12 @@ struct PesanDiriView: View {
     private var tampil: PesanDiri? { ruang.pesan.first { $0.id == terpilih } ?? ruang.pesan.first }
 
     var body: some View {
-        LayarSesi(judul: "Pesan untuk diri", warna: Color(.mentega), tutup: tutup) {
+        LayarSesi(judul: "Pesan untuk diri", warna: Color(.langitPesan), tutup: tutup) {
             if let tampil {
                 TombolBulat(judul: "Ubah pesan ini", gambar: Image(.ikonPencil)) { suntingan = .ubah(tampil) }
             }
         } isi: {
-            PanggungTokoh(tokoh: .tokohPesan, lebar: 180).padding(.vertical, 16)
+            PanggungTokoh(tokoh: .pesan, lebar: 180).padding(.vertical, 16)
             VStack(alignment: .leading, spacing: 10) {
                 if let tampil {
                     KartuPesan(pesan: tampil)
@@ -25,11 +25,11 @@ struct PesanDiriView: View {
                         JudulBagian(judul: "Pesan lain").padding(.top, 6)
                         ForEach(lain) { satu in
                             Button {
-                                terpilih = satu.id
+                                withAnimation(.geser) { terpilih = satu.id }
                             } label: {
                                 BarisPesan(teks: satu.teks)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.tekan)
                         }
                     }
                 } else {
@@ -82,7 +82,7 @@ private struct BarisPesan: View {
                 .foregroundStyle(Color(.diAtasMentega))
                 .accessibilityHidden(true)
             Text(teks)
-                .font(.callout.weight(.medium))
+                .font(.body.weight(.medium))
                 .foregroundStyle(Color(.teksUtama))
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -114,7 +114,7 @@ private struct PesanKosong: View {
             } label: {
                 BarisPesan(teks: String(localized: satu))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tekan)
         }
     }
 }

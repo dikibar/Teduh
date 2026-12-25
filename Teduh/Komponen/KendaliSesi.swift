@@ -9,22 +9,21 @@ struct KendaliJeda: View {
     let lain: () -> Void
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { isi }
-            VStack(spacing: 8) { isi }
+        PasanganPil(jarak: 10) {
+            Button(action: ubah) {
+                LabelPil(judul: dijeda ? "Lanjut" : "Jeda", gambar: dijeda ? .ikonPlay : .ikonPause)
+                    .id(dijeda)
+                    .transition(.opacity)
+            }
+            .buttonStyle(.pilTinta)
+            .animation(.jedaSesi, value: dijeda)
+            Button(judulLain, action: lain).buttonStyle(.pilGaris)
         }
-    }
-
-    @ViewBuilder private var isi: some View {
-        Button(action: ubah) {
-            LabelPil(judul: dijeda ? "Lanjut" : "Jeda", gambar: dijeda ? .ikonPlay : .ikonPause)
-        }
-        .buttonStyle(.pilTinta)
-        Button(judulLain, action: lain).buttonStyle(.pilGaris)
+        .sensoryFeedback(.selection, trigger: dijeda)
     }
 }
 
-/// Arahan besar dengan hitungan di bawahnya. Hitungan bisa disembunyikan.
+/// Arahan besar dengan hitungan di bawahnya. Mengetuk hitungan menyembunyikannya, karena tidak semua orang tenang melihat waktu.
 struct PenunjukWaktu: View {
     @ScaledMetric(relativeTo: .largeTitle) private var ukuranWaktu = 62.0
     @AppStorage("tampilkanSisaWaktu") private var tampilkanWaktu = true
@@ -38,16 +37,24 @@ struct PenunjukWaktu: View {
             Text(judul)
                 .font(.title2.weight(.medium))
                 .foregroundStyle(Color(.teksUtama))
-            if tampilkanWaktu {
-                Text(Duration.seconds(detik), format: .time(pattern: .minuteSecond(padMinuteToLength: 2)))
-                    .font(.system(size: min(ukuranWaktu, 80), weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(Color(.teksUtama))
-                    .accessibilityLabel("Sisa waktu \(detik) detik")
+                .contentTransition(.opacity)
+                .animation(.geser, value: String(localized: judul))
+            Button {
+                withAnimation(.pilih) { tampilkanWaktu.toggle() }
+            } label: {
+                if tampilkanWaktu {
+                    Text(Duration.seconds(detik), format: .time(pattern: .minuteSecond(padMinuteToLength: 2)))
+                        .font(.system(size: min(ukuranWaktu, 80), weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color(.teksUtama))
+                } else {
+                    Text("Tampilkan waktu").gayaKeterangan().frame(minHeight: 44)
+                }
             }
-            Button(tampilkanWaktu ? "Sembunyikan waktu" : "Tampilkan waktu") { tampilkanWaktu.toggle() }
-                .gayaKeterangan()
-                .frame(minHeight: 44)
+            .buttonStyle(.tekan)
+            .accessibilityLabel(tampilkanWaktu ? Text("Sisa waktu \(detik) detik") : Text("Tampilkan waktu"))
+            .accessibilityHint(
+                tampilkanWaktu ? Text("Ketuk dua kali untuk menyembunyikan waktu") : Text(verbatim: ""))
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 20)

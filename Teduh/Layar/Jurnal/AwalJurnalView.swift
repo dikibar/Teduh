@@ -9,7 +9,7 @@ struct AwalJurnalView: View {
     var body: some View {
         LayarSesi(judul: "Jurnal terpandu", warna: Color(.langitJurnal), tutup: tutup) {
         } isi: {
-            PanggungTokoh(tokoh: .tokohJurnal, lebar: 192).padding(.vertical, 16)
+            PanggungTokoh(tokoh: .jurnal, lebar: 192).padding(.vertical, 16)
             VStack(spacing: 14) {
                 JudulTengah(
                     judul: Text("Kita mulai dari\nsatu pertanyaan"),

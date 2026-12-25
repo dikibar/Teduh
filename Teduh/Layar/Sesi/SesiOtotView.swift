@@ -9,11 +9,11 @@ struct SesiOtotView: View {
     @State private var panduan = PanduanSuara()
 
     var body: some View {
-        LayarSesi(judul: "Relaksasi otot", warna: Color(.aprikot), tutup: { tutup(hasil(.terputus)) }) {
+        LayarSesi(judul: "Relaksasi otot", warna: Color(.langitOtot), tutup: { tutup(hasil(.terputus)) }) {
             TombolPanduanSuara(panduan: panduan)
         } isi: {
-            Spacer(minLength: 24)
-            PanggungTokoh(tokoh: .tokohOtot, lebar: 200)
+            Spacer(minLength: 16)
+            TokohOtot(sesi: sesi)
             Spacer(minLength: 24)
             TimelineView(.periodic(from: .now, by: 0.25)) { konteks in
                 if let titik = sesi.titik(pada: konteks.date) {
@@ -21,7 +21,7 @@ struct SesiOtotView: View {
                 }
             }
         } bawah: {
-            Text("Ada yang sakit atau cedera? Lewati saja.")
+            Text("Buat tegang sehari-hari. Ada yang sakit? Lewati saja.")
                 .gayaKeterangan()
                 .multilineTextAlignment(.center)
             KendaliJeda(dijeda: sesi.dijeda, judulLain: "Lewati", ubah: ubahJeda) {
@@ -50,6 +50,29 @@ struct SesiOtotView: View {
     }
 }
 
+/// Mengangkat tangan selama tegang dan menurunkannya saat lemas, mengikuti jam sesi.
+private struct TokohOtot: View {
+    @Environment(\.accessibilityReduceMotion) private var kurangiGerak
+    /// Lama tangan bergerak di awal setiap fase.
+    private static let lamaGerak = 0.8
+    let sesi: SesiOtot
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: sesi.dijeda)) { konteks in
+            PanggungTokoh(tokoh: .otot, cara: cara(pada: konteks.date), lebar: 216)
+        }
+    }
+
+    private func cara(pada waktu: Date) -> GambarGerak.Cara {
+        guard let titik = sesi.titik(pada: waktu) else { return .diam }
+        let tegang = titik.fase == .tegang
+        let berjalan = (tegang ? SesiOtot.lamaTegang : SesiOtot.lamaLemas) - titik.sisa
+        let maju = kurangiGerak ? 1 : min(1, berjalan / Self.lamaGerak)
+        let halus = maju * maju * (3 - 2 * maju)
+        return .pose(dari: tegang ? 0 : 1, ke: tegang ? 1 : 0, bagian: halus)
+    }
+}
+
 private struct IsiOtot: View {
     let titik: SesiOtot.Titik
     let dijeda: Bool
@@ -61,7 +84,7 @@ private struct IsiOtot: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            PenunjukWaktu(judul: dijeda ? "Latihan dijeda" : arahan, sisa: titik.sisa)
+            PenunjukWaktu(judul: dijeda ? "Lagi dijeda" : arahan, sisa: titik.sisa)
             HStack(spacing: 8) {
                 pil("Tegangkan", aktif: titik.fase == .tegang)
                 pil(titik.fase == .tegang ? "Lalu lemaskan" : "Lemaskan", aktif: titik.fase == .lemas)
@@ -85,6 +108,7 @@ private struct IsiOtot: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
             .background(aktif ? Color(.tinta) : Color(.aprikot), in: .rect(cornerRadius: 17))
+            .animation(.pilih, value: aktif)
             .accessibilityHidden(true)
     }
 }
@@ -111,6 +135,7 @@ private struct UrutanBagian: View {
         }
         .padding(16)
         .kartu()
+        .animation(.geser, value: kini)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement()
         .accessibilityLabel("Bagian \(kini.rawValue + 1) dari 5, \(String(localized: kini.nama))")
@@ -131,20 +156,20 @@ extension BagianTubuh {
     fileprivate var arahanTegang: LocalizedStringResource {
         switch self {
         case .tangan: "Kepalkan kedua tangan"
-        case .bahu: "Angkat bahu ke arah telinga"
+        case .bahu: "Angkat bahu ke telinga"
         case .wajah: "Kerutkan wajahmu"
         case .perut: "Kencangkan perutmu"
-        case .kaki: "Tekuk jari kakimu"
+        case .kaki: "Tekuk jari-jari kakimu"
         }
     }
 
     fileprivate var arahanLemas: LocalizedStringResource {
         switch self {
-        case .tangan: "Buka tanganmu pelan-pelan"
-        case .bahu: "Turunkan bahumu pelan-pelan"
+        case .tangan: "Lepaskan pelan-pelan"
+        case .bahu: "Turunkan pelan-pelan"
         case .wajah: "Lemaskan wajahmu"
-        case .perut: "Lemaskan perutmu"
-        case .kaki: "Lemaskan kakimu"
+        case .perut: "Lepaskan pelan-pelan"
+        case .kaki: "Luruskan lagi"
         }
     }
 }

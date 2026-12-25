@@ -25,6 +25,7 @@ struct TeduhApp: App {
 private struct AkarTeduh: View {
     @Environment(\.scenePhase) private var keadaanAplikasi
     @State private var koneksi = Koneksi()
+    @State private var musik = MusikPengguna()
 
     var body: some View {
         LayarUtama()
@@ -32,6 +33,7 @@ private struct AkarTeduh: View {
             .environment(Inti.bersama.layanan)
             .environment(Inti.bersama.tinjauan)
             .environment(koneksi)
+            .environment(musik)
             .onChange(of: keadaanAplikasi) { _, baru in
                 guard baru == .active else { return }
                 Inti.bersama.ruang.segarkan()

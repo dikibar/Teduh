@@ -9,6 +9,7 @@
             berandaTitipan,
             berandaBekal, aturBeranda
         case latihan, tinjauan, tinjauanKosong, profil
+        case ritmeSendiri, nggakNyaman, jarangSarankan, musikku
         case pilihRitme, sesiNapas, sesiSekitar, sesiOtot, suara, pesan, pesanKosong, getaran, tanggapan
         case sambutan, tanyaSituasi, tanyaPengalaman, tanyaNapas, tanyaBantuan, tanyaTenang, tanyaAjakan,
             izin, saranPertama
@@ -140,6 +141,10 @@
             hasil.ajakan = .boleh
             return hasil
         }()
+        static let musik: [MusikPengguna.Daftar] = [
+            .init(id: 1, nama: "Pulang pelan", jumlah: 12), .init(id: 2, nama: "Hujan sore", jumlah: 8),
+            .init(id: 3, nama: "Piano malam", jumlah: 20),
+        ]
         /// Keduanya sudah waktunya dibuka.
         static let titipan = ["Takut lupa bahan presentasi besok", "Belum balas pesan Dimas"].compactMap {
             Titipan(isi: $0, dibuat: .now - 3600 * 5, buka: .now - 60)
@@ -182,6 +187,7 @@
             isi.environment(ruang).environment(
                 Koneksi(tersambung: layar != .berandaLuring && layar != .lokasiLuring)
             )
+            .environment(MusikPengguna(contoh: Contoh.musik))
             .environment(tinjauan)
             .environment(
                 LayananAjakan(
@@ -215,7 +221,13 @@
             case .sesiNapas:
                 SesiNapasView(
                     jam: PenghitungSesi(durasi: 154, ritme: .lembut, mulai: .now), tutup: { _ in },
-                    selesai: { _ in })
+                    selesai: { _ in }, berhenti: { _, _ in })
+            case .ritmeSendiri:
+                AlurNapas(awal: .ritmeSendiri, tutup: { _ in }, selesai: { _ in }, berhenti: { _, _ in })
+            case .nggakNyaman: Color.gray.lembar(.constant(true)) { LembarNggakNyaman { _ in } }
+            case .jarangSarankan:
+                AlurLatihan(.jarangSarankan(.aturNapas), tutup: {}, pilihLain: {}, panik: {})
+            case .musikku: SuaraView(sumber: .musikku, tutup: { _ in }, selesai: { _ in })
             case .sesiSekitar: sesi(.amatiSekitar)
             case .sesiOtot: sesi(.relaksasiOtot)
             case .suara: sesi(.suaraTenang)
@@ -283,7 +295,7 @@
         }
 
         private func sesi(_ aktivitas: Aktivitas) -> some View {
-            AlurLatihan(aktivitas: aktivitas, tutup: {}, pilihLain: {})
+            AlurLatihan(.latihan(aktivitas), tutup: {}, pilihLain: {}, panik: {})
         }
 
         private func detail(_ detak: KeadaanDetak<[SampelDetak]>, terbuka: Bool) -> some View {

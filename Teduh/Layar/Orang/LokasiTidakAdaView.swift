@@ -8,7 +8,7 @@ struct LokasiTidakAdaView: View {
     var body: some View {
         LayarSesi(silang: true, warna: Color(.mentega), tutup: tutup) {
         } isi: {
-            PanggungTokoh(tokoh: .tokohOrang, lebar: 192).padding(.vertical, 20)
+            PanggungTokoh(tokoh: .orang, lebar: 192).padding(.vertical, 20)
             VStack(spacing: 14) {
                 JudulTengah(
                     judul: Text("Lokasimu belum bisa dibagikan"),

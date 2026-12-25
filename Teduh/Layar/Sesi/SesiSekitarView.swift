@@ -3,6 +3,7 @@ import TeduhCore
 
 /// Mengamati sekitar 5-4-3-2-1, tanpa batas waktu.
 struct SesiSekitarView: View {
+    @Environment(\.accessibilityReduceMotion) private var kurangiGerak
     let tutup: (HasilSesi?) -> Void
     let selesai: (HasilSesi) -> Void
     @State private var sesi = SesiSekitar()
@@ -11,18 +12,19 @@ struct SesiSekitarView: View {
     @State private var panduan = PanduanSuara()
 
     var body: some View {
-        LayarSesi(judul: "Amati sekitar", warna: Color(.mintLembut), tutup: { tutup(hasil(.terputus)) }) {
+        LayarSesi(judul: "Amati sekitar", warna: Color(.langitSekitar), tutup: { tutup(hasil(.terputus)) }) {
             TombolPanduanSuara(panduan: panduan)
         } isi: {
             KemajuanIndra(kini: sesi.indra).padding(.top, 8)
             Spacer(minLength: 16)
-            PanggungTokoh(tokoh: .tokohSekitar, lebar: 200)
+            PanggungTokoh(tokoh: .sekitar, lebar: 210)
             Spacer(minLength: 24)
+            // Setiap indra datang dari kanan, seperti layar baru.
             VStack(spacing: 8) {
                 Text(sesi.indra.arahan)
                     .gayaJudul()
                 Text(sesi.indra.rincian)
-                    .font(.callout)
+                    .font(.body)
                     .foregroundStyle(Color(.teksKedua))
                 LingkaranTemuan(jumlah: sesi.indra.jumlah, temuan: sesi.temuan) { sesi.ketuk($0) }
                     .padding(.top, 14)
@@ -30,8 +32,15 @@ struct SesiSekitarView: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 28)
             .padding(.bottom, 12)
+            .id(sesi.indra)
+            .transition(
+                kurangiGerak
+                    ? .opacity
+                    : .asymmetric(
+                        insertion: .move(edge: .trailing).combined(with: .opacity),
+                        removal: .move(edge: .leading).combined(with: .opacity)))
         } bawah: {
-            VStack(spacing: 4) {
+            VStack(spacing: 8) {
                 Button {
                     maju { $0.lanjut() }
                 } label: {
@@ -52,7 +61,7 @@ struct SesiSekitarView: View {
     }
 
     private func maju(_ ubah: (inout SesiSekitar) -> Void) {
-        ubah(&sesi)
+        withAnimation(kurangiGerak ? .larutSingkat : .geser) { ubah(&sesi) }
         // Melewati semua langkah belum berarti berlatih sampai selesai.
         if sesi.selesai { selesai(hasil(sesi.dijalani > 0 ? .selesai : .terputus)) }
     }
@@ -69,8 +78,7 @@ private struct KemajuanIndra: View {
         HStack(spacing: 8) {
             ForEach(Indra.allCases) { satu in
                 ZStack {
-                    Circle().fill(
-                        satu == kini ? Color(.tinta) : Color(.garisKartu).opacity(lewat(satu) ? 1 : 0.6))
+                    Circle().fill(satu == kini ? Color(.tinta) : .white.opacity(lewat(satu) ? 1 : 0.6))
                     if lewat(satu) {
                         Image(.ikonCheck)
                             .resizable()
@@ -78,13 +86,14 @@ private struct KemajuanIndra: View {
                             .foregroundStyle(Color(.diAtasMint))
                     } else {
                         Text(satu.jumlah, format: .number)
-                            .font(.callout.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .foregroundStyle(satu == kini ? Color(.diAtasTinta) : Color(.teksKedua))
                     }
                 }
                 .frame(width: 42, height: 42)
             }
         }
+        .animation(.pilih, value: kini)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement()
         .accessibilityLabel("Langkah \(6 - kini.jumlah) dari 5")
@@ -102,25 +111,28 @@ private struct LingkaranTemuan: View {
         HStack(spacing: 12) {
             ForEach(1...jumlah, id: \.self) { nomor in
                 Button {
-                    ketuk(nomor)
+                    // Muncul memantul, hilang pelan.
+                    withAnimation(nomor == temuan ? .pilih : .titik) { ketuk(nomor) }
                 } label: {
                     ZStack {
+                        Circle()
+                            .fill(Color(.lembut))
+                            .strokeBorder(Color(.garisPutus), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         if nomor <= temuan {
-                            Circle().fill(Color(.mintLembut))
-                            Image(.ikonCheck)
-                                .resizable()
-                                .frame(width: 22, height: 22)
-                                .foregroundStyle(Color(.diAtasMint))
-                        } else {
                             Circle()
-                                .fill(Color(.lembut))
-                                .strokeBorder(
-                                    Color(.garisPutus), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                                .fill(Color(.mintLembut))
+                                .overlay {
+                                    Image(.ikonCheck)
+                                        .resizable()
+                                        .frame(width: 22, height: 22)
+                                        .foregroundStyle(Color(.diAtasMint))
+                                }
+                                .transition(.scale(scale: 0.4).combined(with: .opacity))
                         }
                     }
                     .frame(width: 52, height: 52)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tekan)
                 .accessibilityLabel("Temuan \(nomor) dari \(jumlah)")
                 .accessibilityAddTraits(nomor <= temuan ? .isSelected : [])
             }

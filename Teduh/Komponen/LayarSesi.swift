@@ -6,6 +6,7 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
     /// Tanda silang untuk menutup, bukan panah kembali.
     var silang = false
     var warna: Color?
+    var tinggiWarna: CGFloat = 560
     /// Latar awan, untuk sesi napas.
     var awan = false
     /// Pada teks sangat besar, bagian bawah ikut tergulir. Dipakai bila isinya harus terbaca sebelum memilih.
@@ -60,7 +61,7 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
         .background(alignment: .top) {
             if let warna {
                 LinearGradient(colors: [warna, warna.opacity(0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 560)
+                    .frame(height: tinggiWarna)
                     .ignoresSafeArea()
             }
         }
@@ -82,22 +83,27 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
 /// Karakter di dalam riak lingkaran. Riaknya tidak ikut memakan ruang.
 struct PanggungTokoh: View {
     @Environment(\.dynamicTypeSize) private var ukuranTeks
-    let tokoh: ImageResource
+    let tokoh: Karakter
+    var cara = GambarGerak.Cara.hidup
     var lebar: CGFloat = 200
+    /// Dua lingkaran samar, untuk layar yang bertanya, bukan sesi.
+    var ringkas = false
 
     var body: some View {
         // Pada teks sangat besar, arahan lebih penting daripada gambar.
         if !ukuranTeks.isAccessibilitySize {
-            Image(tokoh)
-                .resizable()
-                .scaledToFit()
-                .frame(width: lebar)
-                .frame(height: 220)
+            TokohHidup(tokoh: tokoh, cara: cara, lebar: lebar)
+                .frame(height: ringkas ? 200 : 220)
                 .background {
                     ZStack {
-                        lingkaran(220, isi: 0.27, garis: 0.57, tebal: 2)
-                        lingkaran(300, isi: 0, garis: 0.49, tebal: 1.5)
-                        lingkaran(384, isi: 0, garis: 0.23, tebal: 1.5)
+                        if ringkas {
+                            lingkaran(300, isi: 0.3)
+                            lingkaran(216, isi: 0.4)
+                        } else {
+                            lingkaran(220, isi: 0.24, garis: 0.6, tebal: 2)
+                            lingkaran(300, garis: 0.7, tebal: 1.5)
+                            lingkaran(384, garis: 0.5, tebal: 1.5)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -105,7 +111,9 @@ struct PanggungTokoh: View {
         }
     }
 
-    private func lingkaran(_ garisTengah: CGFloat, isi: Double, garis: Double, tebal: CGFloat) -> some View {
+    private func lingkaran(_ garisTengah: CGFloat, isi: Double = 0, garis: Double = 0, tebal: CGFloat = 0)
+        -> some View
+    {
         Circle()
             .fill(.white.opacity(isi))
             .strokeBorder(.white.opacity(garis), lineWidth: tebal)

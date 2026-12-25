@@ -16,7 +16,7 @@ struct DaftarOrangView: View {
             }
         } isi: {
             if ruang.orang.isEmpty {
-                PanggungTokoh(tokoh: .tokohOrang).padding(.vertical, 16)
+                PanggungTokoh(tokoh: .orang).padding(.vertical, 16)
             }
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -86,7 +86,7 @@ private struct KartuOrangTepercaya: View {
                     .padding(.vertical, 12)
                     .background(Color(.latarTeduh), in: .rect(cornerRadius: 16))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tekan)
             .accessibilityLabel("Ubah pesan untuk \(orang.nama)")
             .accessibilityValue(orang.pesan)
         }

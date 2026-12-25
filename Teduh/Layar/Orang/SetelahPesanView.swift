@@ -13,7 +13,7 @@ struct SetelahPesanView: View {
     var body: some View {
         LayarSesi(silang: true, warna: Color(.lavender), tutup: tutup) {
         } isi: {
-            PanggungTokoh(tokoh: .tokohOrang, lebar: 192).padding(.vertical, 16)
+            PanggungTokoh(tokoh: .orang, lebar: 192).padding(.vertical, 16)
             VStack(alignment: .leading, spacing: 14) {
                 JudulTengah(
                     judul: Text("Cek pesanmu untuk \(orang.nama)"),
@@ -27,7 +27,7 @@ struct SetelahPesanView: View {
                     BarisBergambar(aktivitas: aktivitas, keterangan: aktivitas.keterangan(ruang))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tekan)
             }
             .padding(.horizontal, 20)
             Spacer(minLength: 12)

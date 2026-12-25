@@ -55,6 +55,26 @@ struct PenghitungSesiTests {
         #expect(jam.pengembangan(pada: detik(jam.durasi)) == 0)
     }
 
+    @Test func ritmeBuatanMenentukanFaseDanTetapDalamBatas() {
+        var buatan = RitmeBuatan()
+        for _ in 0..<10 { buatan.ubahHembus(1) }
+        #expect(buatan.hembus == RitmeBuatan.batasHembus.upperBound)
+        buatan.ubahTarik(-1)
+        buatan.ubahTarik(-1)
+        #expect(buatan.tarik == RitmeBuatan.batasTarik.lowerBound)
+        let jam = PenghitungSesi(durasi: 60, ritme: .sendiri, buatan: buatan, mulai: mulai)
+        #expect(jam.berhitung && jam.durasi == 60)
+        #expect(jam.fase(pada: detik(1)) == .tarik)
+        #expect(jam.fase(pada: detik(2)) == .buang)
+        #expect(jam.fase(pada: detik(10)) == .tarik)
+    }
+
+    @Test func ritmeBuatanTidakMengubahRitmeLain() {
+        let jam = PenghitungSesi(durasi: 60, ritme: .lembut, buatan: RitmeBuatan(), mulai: mulai)
+        #expect(jam.fase(pada: detik(3)) == .buang)
+        #expect(!PenghitungSesi(durasi: 60, mulai: mulai).berhitung)
+    }
+
     @Test func pengembanganMengikutiNapasDanDiamSaatDijeda() {
         var jam = PenghitungSesi(durasi: 60, ritme: .pelan, mulai: mulai)
         #expect(jam.pengembangan(pada: mulai) == 0)

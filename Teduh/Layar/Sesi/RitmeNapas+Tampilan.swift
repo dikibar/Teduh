@@ -10,8 +10,9 @@ extension RitmeNapas {
         }
     }
 
-    var rincian: LocalizedStringResource {
-        self == .sendiri ? "Tanpa hitungan" : "Tarik \(Int(tarik)) detik, hembus \(Int(hembus)) detik"
+    func rincian(_ buatan: RitmeBuatan?) -> LocalizedStringResource {
+        guard let detik = detik(buatan) else { return "Tanpa hitungan" }
+        return "Tarik \(detik.tarik) detik, hembus \(detik.hembus) detik"
     }
 
     var label: LocalizedStringResource {

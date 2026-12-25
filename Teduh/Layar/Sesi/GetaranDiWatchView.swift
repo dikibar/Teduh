@@ -8,7 +8,7 @@ struct GetaranDiWatchView: View {
         LayarSesi(judul: "Getaran tenang", warna: Color(.langitJurnal), tutup: tutup) {
         } isi: {
             Spacer(minLength: 24)
-            PanggungTokoh(tokoh: .tokohGetaran, lebar: 210)
+            PanggungTokoh(tokoh: .getaran, lebar: 216)
             Spacer(minLength: 24)
             VStack(spacing: 8) {
                 Text("Rasakan di pergelangan tangan")

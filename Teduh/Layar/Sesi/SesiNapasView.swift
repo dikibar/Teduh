@@ -5,23 +5,37 @@ struct SesiNapasView: View {
     @State var jam: PenghitungSesi
     let tutup: (HasilSesi?) -> Void
     let selesai: (HasilSesi) -> Void
+    let berhenti: (HasilSesi, SesudahBerhenti) -> Void
     @State private var mulai = Date.now
     @State private var panduan = PanduanSuara()
+    @State private var nggakNyaman = false
 
     var body: some View {
         LayarSesi(judul: "Latihan napas", awan: true, tutup: { tutup(hasil(.terputus)) }) {
-            if jam.ritme != .sendiri { TombolPanduanSuara(panduan: panduan) }
+            if jam.berhitung { TombolPanduanSuara(panduan: panduan) }
         } isi: {
             Text(jam.ritme.label)
                 .font(.subheadline)
                 .foregroundStyle(Color(.diAtasLavender))
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 18)
                 .padding(.vertical, 8)
                 .background(Color(.lavender), in: .rect(cornerRadius: 17))
+                .padding(.top, 2)
             IsiNapas(jam: jam, panduan: panduan)
         } bawah: {
             KendaliJeda(dijeda: jam.dijeda, judulLain: "Akhiri", ubah: ubahJeda) {
                 selesai(hasil(.terputus))
+            }
+            Button("Ini malah bikin nggak nyaman") {
+                jam.jeda(pada: .now)
+                nggakNyaman = true
+            }
+            .buttonStyle(.pilTenang)
+        }
+        .lembar($nggakNyaman) {
+            LembarNggakNyaman { tujuan in
+                nggakNyaman = false
+                if let tujuan { berhenti(hasil(.terputus), tujuan) } else { jam.lanjut(pada: .now) }
             }
         }
         .task(id: jam) { await tungguHabis() }
@@ -48,69 +62,47 @@ private struct IsiNapas: View {
     let jam: PenghitungSesi
     let panduan: PanduanSuara
 
-    private var berhitung: Bool { jam.ritme != .sendiri }
-
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { konteks in
             let fase = jam.fase(pada: konteks.date)
-            VStack(spacing: 8) {
+            VStack(spacing: 2) {
                 if !ukuranTeks.isAccessibilitySize {
-                    KarakterBernapas(jam: jam)
+                    TemanBernapas(jam: jam)
+                        .layoutPriority(-1)
                 }
+                Spacer(minLength: 8)
                 PenunjukWaktu(
                     judul: jam.dijeda
-                        ? "Latihan dijeda" : berhitung ? fase.arahan : "Ikuti napasmu sendiri",
+                        ? "Lagi dijeda" : jam.berhitung ? fase.arahan : "Ikuti napasmu sendiri",
                     sisa: jam.sisa(pada: konteks.date))
-                Spacer(minLength: 8)
-                KartuPetunjuk()
+                Text(jam.dijeda ? "Lanjut kapan pun kamu siap." : "Ikuti ritme yang enak buatmu.")
+                    .gayaKeterangan()
+                    .contentTransition(.opacity)
+                    .animation(.jedaSesi, value: jam.dijeda)
             }
-            .sensoryFeedback(.impact(flexibility: .soft), trigger: fase) { _, _ in berhitung && !jam.dijeda }
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: fase) { _, _ in
+                jam.berhitung && !jam.dijeda
+            }
             .onChange(of: fase, initial: true) { _, baru in
-                if berhitung, !jam.dijeda { panduan.ucapkan(baru.arahanPendek) }
+                if jam.berhitung, !jam.dijeda { panduan.ucapkan(baru.arahanPendek) }
             }
         }
     }
 }
 
-private struct KarakterBernapas: View {
+/// Mengembang dan mengempis menurut jam sesi. Tanpa hitungan, karakternya diam supaya tidak mendikte napas.
+private struct TemanBernapas: View {
     @Environment(\.accessibilityReduceMotion) private var kurangiGerak
     let jam: PenghitungSesi
 
     var body: some View {
-        let diam = kurangiGerak || jam.ritme == .sendiri
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: jam.dijeda || diam)) { konteks in
-            let isi = diam ? 0.75 : jam.pengembangan(pada: konteks.date)
-            Image(.karakterNapas)
-                .resizable()
-                .scaledToFit()
-                .scaleEffect(0.9 + 0.13 * isi)
-                .offset(y: 6 - 12 * isi)
+        let diam = kurangiGerak || !jam.berhitung
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: jam.dijeda || diam)) { konteks in
+            GambarGerak(
+                lukisan: Karakter.teman.lukisan,
+                cara: diam ? .diam : .pose(dari: 0, ke: 1, bagian: jam.pengembangan(pada: konteks.date)))
         }
-        .frame(maxHeight: 360)
+        .frame(maxWidth: .infinity, maxHeight: 420)
         .accessibilityHidden(true)
-    }
-}
-
-private struct KartuPetunjuk: View {
-    var body: some View {
-        HStack(spacing: 22) {
-            Image(.ikonWind)
-                .resizable()
-                .frame(width: 38, height: 38)
-                .foregroundStyle(Color(.ikonAngin))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Biarkan bahumu turun.")
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(Color(.teksUtama))
-                Text("Ikuti ritme yang enak buatmu.")
-                    .gayaKeterangan()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 20)
-        .kartu(radius: Ukuran.radiusSorotan)
-        .padding(.horizontal, 20)
     }
 }

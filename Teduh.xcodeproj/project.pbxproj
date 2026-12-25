@@ -770,6 +770,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Teduh/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Teduh membuka daftar putarmu supaya kamu bisa memilih musik sendiri di Suara tenang.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung untuk mengenal polamu saat diam dan menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -808,6 +809,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Teduh/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Teduh membuka daftar putarmu supaya kamu bisa memilih musik sendiri di Suara tenang.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung untuk mengenal polamu saat diam dan menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

@@ -27,7 +27,7 @@ struct HubungiView: View {
                             keterangan: Text("Tambahkan kalau kamu mau.")
                         ) { Panah() }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tekan)
                     BarisInfo(
                         gambar: .ikonShield, teks: Text("Detak jantung dan jurnalmu tidak ikut terkirim."))
                 }

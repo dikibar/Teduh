@@ -6,9 +6,9 @@ final class BerandaUITests: XCTestCase {
     func testKarakterTetanggaMembukaTempatnya() {
         let app = buka("beranda")
         XCTAssertTrue(app.buttons["Ke kolam"].waitForExistence(timeout: 10))
-        app.buttons["Ke kolam"].tap()
+        app.buttons["Ke kolam"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Mulai di Watch"].waitForExistence(timeout: 5))
-        app.buttons["Ke pohon"].tap()
+        app.buttons["Ke pohon"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Mulai"].waitForExistence(timeout: 5))
     }
 

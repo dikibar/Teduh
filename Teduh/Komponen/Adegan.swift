@@ -113,10 +113,7 @@ struct TokohBerlabel: View {
             }
         }
         .buttonStyle(.tekan)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(judul))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(.default, aksi)
     }
 }
 
