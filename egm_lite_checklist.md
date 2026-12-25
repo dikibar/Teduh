@@ -19,6 +19,8 @@
 - Persetujuan "Boleh kirim bagian ini ke AI cloud?" tidak dibuat: nama penyedia dan kebijakannya masih kosong di Figma. Kalimat yang menyebut AI membaca tulisan diganti supaya benar.
 - "Lokasimu belum ketemu" menjadi "Lokasimu belum bisa dibagikan" dan muncul saat iPhone luring, karena Teduh tidak membaca lokasi.
 - "Belum terhubung" di Watch dibuka oleh pengguna: watchOS tidak memberi aplikasi biasa keadaan jaringan yang benar (TN3135).
+- "Lokasi dan AI cloud" di Profil menjadi "Lokasi", dan baris Orang tepercaya saat luring tetap bisa dibuka.
+- "Sisa waktu" di sesi napas dan relaksasi otot menjadi tombol "Sembunyikan waktu" (PRD).
 - "Tandai momen" di Watch, Riwayat, bantuan medis, dan hapus riwayat tetap ada walau tidak digambar, karena diminta PRD.
 
 ## Uji empiris tertunda
@@ -29,4 +31,12 @@
 
 ## Hasil tinjauan terpisah
 
-Menunggu.
+Dua peninjau baru, tanpa konteks pengerjaan, masing-masing memberi 15 temuan (25 Desember 2026). Yang terpenting, semuanya sudah diperbaiki:
+
+- Ajakan jurnal membuka layar kosong di Watch.
+- Menghapus riwayat membuka jalan untuk ajakan kedua di hari yang sama.
+- Tulisan jurnal hilang bila pengguna kembali dari layar simpan lalu menulis lagi.
+- Jeda lama dari Watch menimpa pilihan yang lebih baru di iPhone.
+- Beranda luring menyatakan orang tepercaya tidak bisa dihubungi, padahal telepon dan SMS mungkin tetap bisa.
+
+Tidak diubah: ejaan "hembuskan" mengikuti Figma; bentuk bakunya "embuskan".
