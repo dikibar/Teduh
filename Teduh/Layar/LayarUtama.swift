@@ -10,9 +10,11 @@ struct LayarUtama: View {
     /// Diperbarui setiap menit dan saat aplikasi dibuka lagi, supaya sapaan dan titipan tidak tertinggal.
     @State private var sekarang = Date.now
     @State private var tab: TabUtama
-    @State private var penutup: Penutup?
+    @State private var terbuka: Bukaan?
     /// Tempat yang dituju lewat karakter di Beranda. Tidak mengubah pilihan yang tersimpan.
     @State private var singgah: TempatBeranda?
+    /// Dilaporkan layar penuh yang sedang terbuka.
+    @State private var penutupGelap = false
 
     /// Hanya satu layar penuh yang terbuka pada satu waktu.
     enum Penutup: Hashable {
@@ -22,10 +24,27 @@ struct LayarUtama: View {
         case ajakan(Ajakan)
         case jurnalTersimpan
         case aturBeranda
+        /// Terisi bila satu bekal yang dipakai, bukan urutan dari awal.
+        case panik(Bekal?)
+        case bantuan
+        case titip(AlurTitip.Awal)
+        case bekal
+    }
+
+    /// Satu kali membuka layar penuh. Tanda baru setiap kali, supaya layar yang dibuka lagi saat masih memudar
+    /// tidak meneruskan isi lamanya.
+    private struct Bukaan {
+        let tanda = UUID()
+        let isi: Penutup
+    }
+
+    private var penutup: Penutup? {
+        get { terbuka?.isi }
+        nonmutating set { terbuka = newValue.map(Bukaan.init) }
     }
 
     init(tabAwal: TabUtama = .beranda, penutup: Penutup? = nil) {
-        _penutup = State(initialValue: penutup)
+        _terbuka = State(initialValue: penutup.map(Bukaan.init))
         _tab = State(initialValue: tabAwal)
     }
 
@@ -34,15 +53,16 @@ struct LayarUtama: View {
             utama
                 .accessibilityHidden(penutup != nil)
             // Bukan fullScreenCover, karena perpindahan di Figma melarut, tidak naik dari bawah.
-            if let penutup {
-                layar(penutup)
-                    .id(penutup)
+            if let terbuka {
+                layar(terbuka.isi)
+                    .id(terbuka.tanda)
                     .background(Color(.latarTeduh).ignoresSafeArea())
-                    .transition(.opacity)
+                    .transition(LarutTanpaSentuhan())
                     .zIndex(1)
             }
         }
-        .animation(kurangiGerak ? .larutSingkat : .larut, value: penutup)
+        .onPreferenceChange(AtasGelap.self) { gelap in penutupGelap = gelap }
+        .animation(kurangiGerak ? .larutSingkat : .larut, value: terbuka?.tanda)
         .preferredColorScheme(atasGelap ? .dark : .light)
         .onChange(of: keadaanAplikasi) { _, baru in
             guard baru == .active else { return }
@@ -73,7 +93,7 @@ struct LayarUtama: View {
             }
             Tab(value: TabUtama.latihan) {
                 LatihanView(
-                    mulai: latih, bukaTitipan: { buka(.titipKhawatir) }, bukaBekal: { latih(.pesanDiri) }
+                    mulai: latih, bukaTitipan: { buka(.titipKhawatir) }, bukaBekal: { penutup = .bekal }
                 )
                 .toolbarVisibility(.hidden, for: .tabBar)
             }
@@ -104,7 +124,9 @@ struct LayarUtama: View {
     }
 
     /// Bilah status putih hanya di atas adegan yang bagian atasnya gelap.
-    private var atasGelap: Bool { penutup == nil && tab == .beranda && !keadaan.adegan.atasTerang }
+    private var atasGelap: Bool {
+        penutup == nil ? tab == .beranda && !keadaan.adegan.atasTerang : penutupGelap
+    }
 
     @ViewBuilder private func layar(_ satu: Penutup) -> some View {
         switch satu {
@@ -129,7 +151,25 @@ struct LayarUtama: View {
                 singgah = nil
                 tutup()
             }
+        case .panik(let bekal):
+            let sesi = bekal.map(SesiTemani.init(mulaiDari:)) ?? SesiTemani(bekal: ruang.bekal)
+            AlurPanik(
+                bekal.map { .cara(.bekal($0)) } ?? .awal, sesi: sesi, malam: keadaan.waktu == .malam,
+                tutup: tutup, mulai: latih)
+        case .bantuan:
+            AlurPanik(
+                .cariBantuan, sesi: SesiTemani(bekal: ruang.bekal), malam: keadaan.waktu == .malam,
+                tutup: tutup, mulai: latih)
+        case .titip(let awal):
+            AlurTitip(awal, titipan: ruang.titipan, tutup: tutup, mulai: latih)
+        case .bekal:
+            AlurBekal(tutup: tutup, pakai: pakai)
         }
+    }
+
+    /// Bekal yang punya latihan langsung memulainya; yang lain ditemani di bukit.
+    private func pakai(_ bekal: Bekal) {
+        if let aktivitas = bekal.aku.aktivitas { latih(aktivitas) } else { penutup = .panik(bekal) }
     }
 
     private func tutup() { penutup = nil }
@@ -143,14 +183,15 @@ struct LayarUtama: View {
         case .pilihLain: pilihLain()
         case .pertanyaan: lanjutkanPertanyaan()
         case .atur: penutup = .aturBeranda
-        case .panik: latih(.amatiSekitar)
+        case .panik: penutup = .panik(nil)
         case .singgah(let tempat): singgah = tempat
-        case .titipKhawatir, .bukaTitipan: latih(.jurnal)
+        case .titipKhawatir: penutup = .titip(.awal)
+        case .bukaTitipan: penutup = .titip(.buka)
         case .titipanBesok:
             for satu in ruang.titipan.bisaDibuka(pada: sekarang) {
                 ruang.simpan(satu.dipindahKeBesok(pada: sekarang))
             }
-        case .bekal(let satu): latih(satu.aku.aktivitas ?? .amatiSekitar)
+        case .bekal(let satu): pakai(satu)
         }
     }
 
@@ -167,7 +208,7 @@ struct LayarUtama: View {
     private func terimaUndangan() {
         guard let undangan = ruang.undangan else { return }
         switch penutup {
-        case .latihan, .suara, .personalisasi: return
+        case .latihan, .suara, .personalisasi, .panik, .bantuan, .titip, .bekal: return
         case .ajakan, .jurnalTersimpan, .aturBeranda, nil: break
         }
         ruang.tutupUndangan()
@@ -178,5 +219,14 @@ struct LayarUtama: View {
             tab = .beranda
         case .bekal(let satu): buka(.bekal(satu))
         }
+    }
+}
+
+/// Layar yang sedang memudar tidak menangkap ketukan untuk layar di bawahnya.
+private struct LarutTanpaSentuhan: Transition {
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .opacity(phase.isIdentity ? 1 : 0)
+            .allowsHitTesting(phase.isIdentity)
     }
 }

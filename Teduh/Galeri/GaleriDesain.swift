@@ -16,6 +16,11 @@
         case diajak, diajakTerdahulu, diajakTanpaPola, jeda, dataDetak, tanggapanAjakan
         case orang, orangKosong, orangAtur, orangHubungi, lokasi, lokasiLangsung, lokasiLuring, setelahPesan
         case jurnalAwal, jurnalTulis, jurnalSimpan, jurnalTersimpan, jurnalBaca, jurnalHapus
+        case panik, panikMalam, panikLihat, panikLantai, panikBekal, panikRasanya, panikMendingan, panikBerat,
+            cekBadan, cariBantuan, telepon119
+        case titip, titipTulis, titipJam, titipMuncul, titipSudah, titipDaftar, titipBuka, titipPilah,
+            titipTutup, titipTerlewat, titipHapus
+        case bekal, bekalKosong, bekalKalau, bekalAku, bekalTulis, bekalSiap, bekalPengingat, bekalLembar
         case riwayat, detailTertutup, detailTerbuka, detailKosong, detailGagal, tidur, tidurKosong
         case gerak, gerakDiam
 
@@ -149,6 +154,15 @@
         static let titipan = ["Takut lupa bahan presentasi besok", "Belum balas pesan Dimas"].compactMap {
             Titipan(isi: $0, dibuat: .now - 3600 * 5, buka: .now - 60)
         }
+        /// Satu yang sudah lewat waktunya, seperti di Figma 8.10.
+        static let titipanTerlewat = ["Takut lupa bahan presentasi besok"].compactMap {
+            Titipan(isi: $0, dibuat: .now - 3600 * 5, buka: .now - 40 * 60)
+        }
+        static let titipanMenunggu = [
+            ("Takut lupa bahan presentasi besok", 1.0), ("Belum balas pesan Dimas", 1.5),
+            ("Harus bayar listrik", 24),
+        ].compactMap { Titipan(isi: $0, dibuat: .now, buka: .now + 3600 * $1) }
+        static let sesiPanik = SesiTemani(bekal: [Bekal(kalau: .berdebar, aku: .sebutLima)])
         static let bekal = [
             Bekal(
                 kalau: .presentasi, aku: .sendiri("baca kartu poinku dulu"),
@@ -200,6 +214,14 @@
             case .berandaPertanyaan: RuangTeduh(contoh: [], jawaban: Contoh.jawabanSebagian)
             case .berandaTitipan: RuangTeduh(contoh: [], jawaban: Contoh.jawaban, titipan: Contoh.titipan)
             case .berandaBekal: RuangTeduh(contoh: [], jawaban: Contoh.jawaban, bekal: Contoh.bekal)
+            case .bekalKosong: RuangTeduh(contoh: [], jawaban: Contoh.jawaban)
+            case .titip, .titipDaftar:
+                RuangTeduh(contoh: [], jawaban: Contoh.jawaban, titipan: Contoh.titipanMenunggu)
+            case .titipTerlewat:
+                RuangTeduh(contoh: [], jawaban: Contoh.jawaban, titipan: Contoh.titipanTerlewat)
+            case .titipBuka: RuangTeduh(contoh: [], jawaban: Contoh.jawaban, titipan: Contoh.titipan)
+            case .bekal, .bekalLembar:
+                RuangTeduh(contoh: [], jawaban: Contoh.jawaban, bekal: Contoh.bekal)
             default:
                 RuangTeduh(
                     contoh: Contoh.momen, pesan: Contoh.pesan, jawaban: Contoh.jawaban, ajakan: Contoh.ajakan,
@@ -260,6 +282,63 @@
             case .jurnalBaca: JurnalTersimpanView(tutup: {}, tulis: {}, terbuka: Contoh.jurnal[0])
             case .jurnalHapus:
                 Color.gray.sheet(isPresented: .constant(true)) { HapusJurnalView(tanggal: "22 Oktober") {} }
+            case .panik: panik(.awal)
+            case .panikMalam: panik(.awal, malam: true)
+            case .panikLihat: panik(.cara(.lihat))
+            case .panikLantai: panik(.cara(.lantai))
+            case .panikBekal: panik(.cara(.bekal(Contoh.bekal[1])))
+            case .panikRasanya: panik(.rasanya)
+            case .panikMendingan:
+                panik(
+                    .mendingan,
+                    sesi: {
+                        var sesi = Contoh.sesiPanik
+                        sesi.cukup()
+                        return sesi
+                    }())
+            case .panikBerat: panik(.berat)
+            case .cekBadan: panik(.cekBadan)
+            case .cariBantuan: panik(.cariBantuan)
+            case .telepon119:
+                Color.gray.lembar(.constant(true)) { LembarHealing(telepon: {}, batal: {}) }
+            case .titip: titip(.awal)
+            case .titipDaftar: titip(.daftar)
+            case .titipBuka, .titipTerlewat: titip(.buka)
+            case .titipTulis: titip(.tulis("Takut lupa bahan presentasi besok"))
+            case .titipJam:
+                PilihJamView(draf: .constant(DrafTitipan(pada: .now)), kembali: {}, lanjut: {})
+            case .titipMuncul:
+                SaatMunculView(
+                    draf: .constant(DrafTitipan(isi: "Contoh", pada: .now)), kembali: {}, masukkan: {})
+            case .titipSudah:
+                SudahDititipView(titipan: Array(Contoh.titipanMenunggu.prefix(1)), tutup: {}, ambilLagi: {})
+            case .titipPilah:
+                SesiStoples(Contoh.titipan, pada: .now).map {
+                    PilahTitipanView(
+                        titipan: Contoh.titipan[0], sesi: $0, kembali: {}, langkahKecil: {}, dibiarkan: {},
+                        besok: {}, cerita: {})
+                }
+            case .titipTutup:
+                TutupStoplesView(
+                    langkah: LangkahKecil(isi: "Tulis tiga poin utama di kartu", kapan: .malamIni), tutup: {},
+                    titipSisanya: {})
+            case .titipHapus: HapusTitipanView(jumlah: 1, tutup: {}, hapus: {}, batal: {})
+            case .bekal, .bekalKosong: AlurBekal(tutup: {}, pakai: { _ in })
+            case .bekalKalau:
+                PilihKalauView(draf: .constant(DrafBekal()), kembali: {}, tulis: {}, lanjut: {})
+            case .bekalAku: PilihAkuView(draf: .constant(DrafBekal()), kembali: {}, tulis: {}, lanjut: {})
+            case .bekalTulis:
+                TulisBekalView(
+                    draf: .constant(
+                        DrafBekal(Bekal(kalau: .berdebar, aku: .sendiri("Aku nggak boleh cemas")))),
+                    bagian: .aku, kembali: {}, lanjut: {})
+            case .bekalSiap: AlurBekal(.siap(Contoh.bekal[1]), tutup: {}, pakai: { _ in })
+            case .bekalPengingat:
+                PengingatBekalView(draf: .constant(DrafBekal(Contoh.bekal[0]))) {}
+            case .bekalLembar:
+                Color.gray.lembar(.constant(true)) {
+                    LembarBekal(bekal: Contoh.bekal[1], pakai: {}, ubah: {}, hapus: {})
+                }
             case .jeda: Color.gray.sheet(isPresented: .constant(true)) { JedaAjakanView() }
             case .dataDetak:
                 NavigationStack { DataDetakView() }
@@ -277,6 +356,16 @@
 
         private func personalisasi(_ awal: AlurPersonalisasi.Langkah) -> some View {
             AlurPersonalisasi(awal: awal, tutup: {}, mulai: { _ in }, pilihLain: {})
+        }
+
+        private func panik(
+            _ langkah: AlurPanik.Langkah, malam: Bool = false, sesi: SesiTemani = Contoh.sesiPanik
+        ) -> some View {
+            AlurPanik(langkah, sesi: sesi, malam: malam, tutup: {}, mulai: { _ in })
+        }
+
+        private func titip(_ awal: AlurTitip.Awal) -> some View {
+            AlurTitip(awal, titipan: ruang.titipan, tutup: {}, mulai: { _ in })
         }
 
         private func orang(_ awal: AlurOrang.Langkah) -> some View {

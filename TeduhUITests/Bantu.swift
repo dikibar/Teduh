@@ -24,10 +24,34 @@ extension XCUIApplication {
     /// Layar di belakang layar penuh masih terbaca XCTest, jadi pilih yang benar-benar bisa diketuk.
     @MainActor
     func ketukYangTerlihat(_ judul: String, file: StaticString = #filePath, line: UInt = #line) {
-        let terlihat = buttons.matching(identifier: judul).allElementsBoundByIndex.first { $0.isHittable }
+        ketuk(buttons.matching(identifier: judul), judul, file: file, line: line)
+    }
+
+    @MainActor
+    func ketukYangTerlihat(berawalan awal: String, file: StaticString = #filePath, line: UInt = #line) {
+        ketuk(
+            buttons.matching(NSPredicate(format: "label BEGINSWITH %@", awal)), awal, file: file, line: line)
+    }
+
+    @MainActor
+    private func ketuk(_ calon: XCUIElementQuery, _ judul: String, file: StaticString, line: UInt) {
+        // Layar baru mungkin masih bergeser, jadi tunggu sampai letak tombolnya tetap.
+        let batas = Date.now + 5
+        var terlihat: XCUIElement?
+        var letak: CGRect?
+        while Date.now < batas {
+            terlihat = calon.allElementsBoundByIndex.first { $0.isHittable }
+            let baru = terlihat?.frame
+            if baru != nil, baru == letak { break }
+            letak = baru
+        }
         XCTAssertNotNil(terlihat, "Tidak ada tombol yang bisa diketuk: \(judul)", file: file, line: line)
         terlihat?.tap()
     }
+
+    /// Kolom isian yang memanjang ke bawah terbaca berbeda di iOS 18 dan sesudahnya.
+    @MainActor
+    var kolomTulis: XCUIElement { textViews.firstMatch.exists ? textViews.firstMatch : textFields.firstMatch }
 
     @MainActor
     func tunggu(_ teks: String, _ detik: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line)
