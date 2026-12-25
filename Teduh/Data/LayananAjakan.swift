@@ -60,7 +60,9 @@ final class LayananAjakan: NSObject {
     /// Izin bisa dicabut dari Pengaturan iPhone kapan saja.
     func cocokkanIzin() async {
         guard ruang.pengaturanAjakan.notifikasi else { return }
-        if await pusat.notificationSettings().authorizationStatus == .denied {
+        let ditolak = await pusat.notificationSettings().authorizationStatus == .denied
+        // "Jangan dulu" juga berarti detak tidak perlu dibaca lagi.
+        if ditolak || ruang.jawaban.ajakan == .jangan {
             ruang.pengaturanAjakan.notifikasi = false
             perbaruiPengamat()
         }
@@ -97,6 +99,7 @@ final class LayananAjakan: NSObject {
         guard !sedangMemeriksa else { return }
         sedangMemeriksa = true
         defer { sedangMemeriksa = false }
+        await cocokkanIzin()
         guard let sampel = try? await pembaca.terbaru() else { return }
 
         var penimbang = ruang.penimbang
@@ -104,7 +107,10 @@ final class LayananAjakan: NSObject {
         if case .lewati(let alasan) = penimbang.timbang(sampel, pada: .now), alasan != .polaBelumCukup {
             return ruang.catatLewat(alasan)
         }
-        penimbang.pola = try? await pola()
+        let pola = try? await pola()
+        // Disusun ulang, karena jeda atau sakelar bisa berubah selama riwayat dibaca.
+        penimbang = ruang.penimbang
+        penimbang.pola = pola
         switch penimbang.timbang(sampel, pada: .now) {
         case .lewati(let alasan): ruang.catatLewat(alasan)
         case .ajak(let bpm, let waktuUkur, let pola):
@@ -140,6 +146,7 @@ final class LayananAjakan: NSObject {
         /// Untuk uji: melewati HealthKit, tetapi memakai notifikasi yang sama. Hanya dengan penyimpanan kosong.
         func kirimContoh() async {
             guard UserDefaults.standard.bool(forKey: "dataBaru"), await ubahNotifikasi(true) else { return }
+            ruang.pengaturanAjakan.detak = true
             await kirim(
                 Ajakan(
                     waktu: .now, waktuUkur: .now, bpm: 92, pola: PolaPribadi(bawah: 68, atas: 80),
@@ -150,11 +157,17 @@ final class LayananAjakan: NSObject {
 
 extension LayananAjakan: UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-    ) async {
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler selesai: @escaping () -> Void
+    ) {
         let id = (response.notification.request.content.userInfo["ajakan"] as? String).flatMap(UUID.init)
-        guard let id, response.actionIdentifier != UNNotificationDismissActionIdentifier else { return }
-        await ruang.bukaAjakan(id)
+        let dibuka = response.actionIdentifier != UNNotificationDismissActionIdentifier
+        nonisolated(unsafe) let selesai = selesai
+        // UIKit meminta konfirmasinya di thread utama.
+        Task { @MainActor in
+            if let id, dibuka { ruang.bukaAjakan(id) }
+            selesai()
+        }
     }
 
     nonisolated func userNotificationCenter(

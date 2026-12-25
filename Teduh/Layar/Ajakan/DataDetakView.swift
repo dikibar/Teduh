@@ -46,7 +46,9 @@ struct DataDetakView: View {
                 .padding(18)
                 .kartu(radius: 24)
                 JudulBagian(judul: "Riwayat ajakan").padding(.top, 6)
-                RiwayatAjakan(ajakan: ruang.ajakan, tanpa: ruang.hariTanpaAjakan)
+                RiwayatAjakan(
+                    ajakan: ruang.ajakan, tanpa: ruang.hariTanpaAjakan,
+                    denganAngka: contoh != nil || ruang.pengaturanAjakan.detak)
                 BarisInfo(gambar: .ikonInfo, teks: Text("Ini kebiasaanmu saat diam, bukan batas aman."))
             }
             .padding(.horizontal, 20)
@@ -66,7 +68,7 @@ struct DataDetakView: View {
                 .foregroundStyle(Color(.teksKedua))
         } else if gagal {
             Text("Data belum bisa dibaca.").font(.subheadline)
-            Button("Coba lagi") { Task { await muat() } }
+            Button("Coba lagi") { Task { await muat() } }.frame(minHeight: 44)
         } else if let hari {
             if hari.isEmpty {
                 Text("Belum ada pengukuran saat diam dalam tujuh hari terakhir.")
@@ -145,6 +147,26 @@ private struct GrafikRentang: View {
                             diajak
                                 ? Text("\(Int(satu.bawah)) sampai \(Int(satu.atas)) bpm, ada ajakan")
                                 : Text("\(Int(satu.bawah)) sampai \(Int(satu.atas)) bpm"))
+                        if diajak {
+                            // Lonceng, supaya hari dengan ajakan tidak hanya dibedakan oleh warna.
+                            PointMark(
+                                x: .value("Hari", tanggal, unit: .day), y: .value("Atas", satu.atas + 1)
+                            )
+                            .symbolSize(0)
+                            .annotation(position: .top, spacing: 2) {
+                                Image(.ikonBell).resizable().frame(width: 11, height: 11)
+                                    .foregroundStyle(Color(.diAtasLavender))
+                            }
+                            .accessibilityHidden(true)
+                        }
+                    } else {
+                        RuleMark(x: .value("Hari", tanggal, unit: .day))
+                            .foregroundStyle(Color(.teksKedua).opacity(0.45))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [3, 4]))
+                            .accessibilityLabel(
+                                Text(tanggal, format: .dateTime.weekday(.wide).day().month(.wide))
+                            )
+                            .accessibilityValue("Belum ada pengukuran")
                     }
                 }
             }
@@ -170,7 +192,7 @@ private struct GrafikRentang: View {
                 if let pola {
                     TandaWarna(
                         warna: Color(.batangMembantu),
-                        judul: Text("Pola pribadimu \(pola.bawah)–\(pola.atas)"))
+                        judul: Text("Pola pribadimu \(pola.rentang)"))
                 } else {
                     Text("Pola pribadi belum tersedia.").font(.footnote).foregroundStyle(Color(.teksKedua))
                 }
@@ -202,6 +224,8 @@ struct TandaWarna: View {
 private struct RiwayatAjakan: View {
     let ajakan: [Ajakan]
     let tanpa: [HariTanpaAjakan]
+    /// Angka lama ikut hilang saat data detak dimatikan.
+    let denganAngka: Bool
 
     private enum Baris: Identifiable {
         case ajakan(Ajakan)
@@ -233,13 +257,15 @@ private struct RiwayatAjakan: View {
                     case .ajakan(let satu):
                         Lencana(gambar: Image(.ikonBell), gaya: .lavender)
                         teks(
-                            Text(
-                                "\(satu.waktu, format: .dateTime.weekday(.wide)), \(satu.bpm) bpm pukul \(satu.waktuUkur.jam(di: .current))"
-                            ), hasil(satu))
+                            denganAngka
+                                ? Text(
+                                    "\(hari(satu.waktu)), \(satu.bpm) bpm pukul \(satu.waktuUkur.jam(di: .current))"
+                                )
+                                : Text("\(hari(satu.waktu)), ada ajakan"), hasil(satu))
                     case .tanpa(let satu):
                         Lencana(gambar: Image(.ikonBellOff), gaya: .lembut)
                         teks(
-                            Text("\(satu.waktu, format: .dateTime.weekday(.wide)), tidak ada ajakan"),
+                            Text("\(hari(satu.waktu)), tidak ada ajakan"),
                             alasan(satu.alasan))
                     }
                 }
@@ -257,6 +283,14 @@ private struct RiwayatAjakan: View {
             keterangan.font(.subheadline).foregroundStyle(Color(.teksKedua))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Nama hari saja hanya jelas dalam seminggu terakhir.
+    private func hari(_ waktu: Date) -> String {
+        let awal = Calendar.teduh.startOfDay(for: .now).addingTimeInterval(-6 * 86400)
+        return waktu >= awal
+            ? waktu.formatted(.dateTime.weekday(.wide))
+            : waktu.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
     private func hasil(_ satu: Ajakan) -> Text {

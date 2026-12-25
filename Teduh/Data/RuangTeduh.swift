@@ -39,23 +39,51 @@ final class RuangTeduh {
         asal = .manual
         self.laci = laci
         penghubung = Penghubung()
-        momen = Riwayat.pangkas(baca([Momen].self, dari: .momen) ?? [], sekarang: .now)
-        pesan = baca([PesanDiri].self, dari: .pesan) ?? []
-        orang = baca([OrangTepercaya].self, dari: .orang) ?? []
-        jurnal = baca([Jurnal].self, dari: .jurnal) ?? []
-        jawaban = baca(Jawaban.self, dari: .jawaban) ?? Jawaban()
-        lebihSering = baca(Set<Aktivitas>.self, dari: .lebihSering) ?? []
-        hapusSebelum = baca(Date.self, dari: .hapusSebelum)
-        ajakan = baca([Ajakan].self, dari: .ajakan) ?? []
-        hariTanpaAjakan = baca([HariTanpaAjakan].self, dari: .hariTanpaAjakan) ?? []
-        pengaturanAjakan = baca(PengaturanAjakan.self, dari: .pengaturanAjakan) ?? PengaturanAjakan()
-        sudahDisambut = baca(Bool.self, dari: .sudahDisambut) ?? false
-        tawaranDitolak = baca([Aktivitas: Int].self, dari: .tawaranDitolak) ?? [:]
+        muat()
         penghubung?.saatAktif = { [weak self] in self?.kabariJam() }
         penghubung?.saatCatatan = { [weak self] data in
             if let kiriman = try? KirimanKePonsel(data: data) { self?.terima(kiriman) }
         }
         penghubung?.mulai()
+    }
+
+    private func muat() {
+        // Yang sudah ada di memori ikut digabung, bila berkasnya baru terbaca setelah iPhone dibuka.
+        momen = Riwayat.pangkas(
+            Riwayat.gabung(baca([Momen].self, dari: .momen) ?? [], dengan: momen), sekarang: .now)
+        pesan = baca([PesanDiri].self, dari: .pesan) ?? pesan
+        orang = baca([OrangTepercaya].self, dari: .orang) ?? orang
+        jurnal = baca([Jurnal].self, dari: .jurnal) ?? jurnal
+        jawaban = baca(Jawaban.self, dari: .jawaban) ?? jawaban
+        lebihSering = baca(Set<Aktivitas>.self, dari: .lebihSering) ?? lebihSering
+        hapusSebelum = baca(Date.self, dari: .hapusSebelum) ?? hapusSebelum
+        ajakan = baca([Ajakan].self, dari: .ajakan) ?? ajakan
+        hariTanpaAjakan = baca([HariTanpaAjakan].self, dari: .hariTanpaAjakan) ?? hariTanpaAjakan
+        pengaturanAjakan = baca(PengaturanAjakan.self, dari: .pengaturanAjakan) ?? pengaturanAjakan
+        sudahDisambut = baca(Bool.self, dari: .sudahDisambut) ?? sudahDisambut
+        tawaranDitolak = baca([Aktivitas: Int].self, dari: .tawaranDitolak) ?? tawaranDitolak
+        pangkasRiwayat()
+    }
+
+    /// Dipanggil saat aplikasi dibuka lagi: menulis ulang yang gagal dan membuang yang lewat 30 hari.
+    func segarkan() {
+        if laci?.cobaLagi() == true { muat() } else { pangkasRiwayat() }
+    }
+
+    private func pangkasRiwayat() {
+        let batas = Date.now.addingTimeInterval(-Double(Riwayat.lama) * 86400)
+        if momen.contains(where: { $0.waktu < batas }) {
+            momen.removeAll { $0.waktu < batas }
+            simpan(momen, ke: .momen)
+        }
+        if ajakan.contains(where: { $0.waktu < batas }) {
+            ajakan.removeAll { $0.waktu < batas }
+            simpan(ajakan, ke: .ajakan)
+        }
+        if hariTanpaAjakan.contains(where: { $0.waktu < batas }) {
+            hariTanpaAjakan.removeAll { $0.waktu < batas }
+            simpan(hariTanpaAjakan, ke: .hariTanpaAjakan)
+        }
     }
 
     /// Hanya di memori, untuk galeri dan pratinjau.
@@ -122,11 +150,12 @@ final class RuangTeduh {
         PenimbangAjakan(
             pengaturan: pengaturanAjakan, kesediaan: jawaban.ajakan, waktuTenang: jawaban.waktuTenang,
             pola: nil,
-            ajakan: ajakan, latihanTerakhir: momen.first?.waktu)
+            ajakan: ajakan, latihanTerakhir: Riwayat.latihanTerakhir(momen))
     }
 
     func catat(_ baru: Ajakan) {
-        ajakan = ([baru] + ajakan).filter { $0.waktu > .now.addingTimeInterval(-30 * 86400) }
+        ajakan.insert(baru, at: 0)
+        pengaturanAjakan.ajakanTerakhir = baru.waktu
         hariTanpaAjakan.removeAll { Calendar.teduh.isDate($0.waktu, inSameDayAs: baru.waktu) }
         simpan(hariTanpaAjakan, ke: .hariTanpaAjakan)
         simpan(ajakan, ke: .ajakan)
@@ -134,7 +163,10 @@ final class RuangTeduh {
 
     /// Hanya alasan terakhir di setiap hari yang disimpan, tanpa angkanya.
     func catatLewat(_ alasan: AlasanLewat, pada kini: Date = .now) {
-        guard alasan != .mati, alasan != .sudahAda else { return }
+        guard alasan != .mati, alasan != .sudahAda,
+            // Hari yang sudah ada ajakannya tidak ikut ditulis "tidak ada ajakan".
+            !ajakan.contains(where: { Calendar.teduh.isDate($0.waktu, inSameDayAs: kini) })
+        else { return }
         hariTanpaAjakan.removeAll {
             Calendar.teduh.isDate($0.waktu, inSameDayAs: kini)
                 || $0.waktu < kini.addingTimeInterval(-30 * 86400)
@@ -145,7 +177,8 @@ final class RuangTeduh {
 
     func bukaAjakan(_ id: Ajakan.ID) {
         ubahAjakan(id) { $0.dibuka = true }
-        ajakanTerbuka = ajakan.first { $0.id == id }
+        // Angka lama tidak ditampilkan lagi setelah data detak dimatikan.
+        if pengaturanAjakan.detak { ajakanTerbuka = ajakan.first { $0.id == id } }
     }
 
     func nilaiWaktu(_ id: Ajakan.ID, _ ketepatan: KetepatanWaktu) {
@@ -198,6 +231,7 @@ final class RuangTeduh {
     }
 
     func hapusRiwayat() {
+        pengaturanAjakan.latihanTerakhir = Riwayat.latihanTerakhir(momen)
         hapusSebelum = .now
         momen = []
         ajakan = []
@@ -260,10 +294,11 @@ final class RuangTeduh {
 
     private func kabariJam() {
         let kiriman = KirimanKeJam(
-            pesan: pesan,
+            pesan: laci?.terbaca(Berkas.pesan.rawValue) == false ? nil : pesan,
             saran: Penyaran(jawaban: jawaban, momen: momen, lebihSering: lebihSering).urutan(
                 di: Aktivitas.diWatch),
-            hapusSebelum: hapusSebelum, ajakan: ajakan.first, orang: orang)
+            hapusSebelum: hapusSebelum, ajakan: pengaturanAjakan.detak ? ajakan.first : nil,
+            orang: laci?.terbaca(Berkas.orang.rawValue) == false ? nil : orang)
         if let data = try? kiriman.data() { penghubung?.kirimKonteks(data) }
     }
 

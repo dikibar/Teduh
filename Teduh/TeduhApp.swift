@@ -22,6 +22,7 @@ struct TeduhApp: App {
 }
 
 private struct AkarTeduh: View {
+    @Environment(\.scenePhase) private var keadaanAplikasi
     @State private var koneksi = Koneksi()
 
     var body: some View {
@@ -29,6 +30,11 @@ private struct AkarTeduh: View {
             .environment(Inti.bersama.ruang)
             .environment(Inti.bersama.layanan)
             .environment(koneksi)
+            .onChange(of: keadaanAplikasi) { _, baru in
+                guard baru == .active else { return }
+                Inti.bersama.ruang.segarkan()
+                Task { await Inti.bersama.layanan.cocokkanIzin() }
+            }
     }
 }
 

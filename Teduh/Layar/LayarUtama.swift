@@ -65,7 +65,7 @@ struct LayarUtama: View {
                 sekarang = .now
             }
         }
-        .fullScreenCover(item: $penutup) { satu in
+        .fullScreenCover(item: $penutup, onDismiss: bukaAjakan) { satu in
             switch satu {
             case .latihan(let aktivitas, let ajakan):
                 AlurLatihan(
@@ -99,11 +99,11 @@ struct LayarUtama: View {
         penutup = .personalisasi(.tanya(ruang.jawaban.pertanyaanBerikutnya ?? .situasi))
     }
 
-    /// Latihan yang sedang berjalan tidak disela.
+    /// Latihan yang sedang berjalan tidak disela; penjelasannya menunggu sampai layar itu ditutup.
     private func bukaAjakan() {
         guard let ajakan = ruang.ajakanTerbuka else { return }
-        ruang.ajakanTerbuka = nil
         if case .latihan = penutup { return }
+        ruang.ajakanTerbuka = nil
         penutup = .ajakan(ajakan)
     }
 }

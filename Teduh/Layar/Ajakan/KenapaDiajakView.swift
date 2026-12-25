@@ -65,7 +65,7 @@ struct KenapaDiajakView: View {
                 "Teduh masih mengenal polamu saat diam, jadi belum bisa membandingkan. Latihannya tetap bisa kamu mulai."
             )
         } else if terdahulu {
-            Text("Belum ada angka yang lebih baru, jadi ini mungkin sudah beda dengan keadaanmu sekarang.")
+            Text("Angka ini diukur beberapa waktu lalu, jadi mungkin sudah beda dengan keadaanmu sekarang.")
         } else {
             Text(
                 "Detakmu lebih tinggi dari biasanya saat diam. Penyebabnya bisa macam-macam dan Teduh tidak tahu pastinya. Ini bukan diagnosis."
@@ -95,7 +95,7 @@ private struct KartuPengukuran: View {
                 .padding(.vertical, 14)
             Group {
                 if let pola = ajakan.pola {
-                    Text("Biasanya saat diam \(pola.bawah)–\(pola.atas) bpm.")
+                    Text("Biasanya saat diam \(pola.rentang) bpm.")
                 } else {
                     Text("Pola pribadi belum tersedia.")
                 }
@@ -133,7 +133,7 @@ private struct GarisPola: View {
                         .frame(width: max(14, x(pola.atas) - x(pola.bawah)), height: 14)
                         .offset(x: x(pola.bawah))
                     label(
-                        "\(pola.bawah)–\(pola.atas)", Color(.diAtasMint),
+                        pola.rentang, Color(.diAtasMint),
                         di: (x(pola.bawah) + x(pola.atas)) / 2)
                 } else {
                     Capsule().fill(Color(.kosong))

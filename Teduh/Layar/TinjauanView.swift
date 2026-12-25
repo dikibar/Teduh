@@ -70,7 +70,10 @@ struct TinjauanView: View {
     private func keteranganAjakan(_ ringkasan: RingkasanMinggu) -> Text {
         guard let awal = ringkasan.hari.first?.tanggal else { return Text(verbatim: "") }
         let jumlah = ruang.ajakan.count { $0.waktu >= awal && $0.waktu < awal.addingTimeInterval(7 * 86400) }
-        return jumlah == 0 ? Text("Tidak ada ajakan minggu ini") : Text("\(jumlah) ajakan minggu ini")
+        if geser == 0 {
+            return jumlah == 0 ? Text("Tidak ada ajakan minggu ini") : Text("\(jumlah) ajakan minggu ini")
+        }
+        return jumlah == 0 ? Text("Tidak ada ajakan di minggu itu") : Text("\(jumlah) ajakan di minggu itu")
     }
 }
 
@@ -84,24 +87,28 @@ private struct KepalaMinggu: View {
     let geser: (Int) -> Void
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top) {
-                judul.fixedSize()
-                Spacer(minLength: 8)
-                pemilih.fixedSize()
+        VStack(alignment: .leading, spacing: 2) {
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    judul.fixedSize()
+                    Spacer(minLength: 8)
+                    pemilih.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    judul
+                    pemilih
+                }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                judul
-                pemilih
-            }
+            Text("Dari iPhone dan Apple Watch").font(.subheadline).foregroundStyle(Color(.teksKedua))
         }
         .padding(.leading, 8)
     }
 
     private var judul: some View {
-        JudulLayar(
-            judul: mundur == 0 ? "Minggu ini" : mundur == 1 ? "Minggu lalu" : "\(mundur) minggu lalu",
-            keterangan: Text("Dari iPhone dan Apple Watch"))
+        Text(mundur == 0 ? "Minggu ini" : mundur == 1 ? "Minggu lalu" : "\(mundur) minggu lalu")
+            .font(.title.bold())
+            .foregroundStyle(Color(.teksUtama))
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var pemilih: some View {
@@ -256,8 +263,11 @@ private struct MemuatDetail: View {
     }
 
     private func muat() async {
-        guard ruang.pengaturanAjakan.detak,
-            let rentang = JendelaTinjauan.rentang(untuk: momen.waktu, sekarang: .now)
+        guard ruang.pengaturanAjakan.detak else {
+            detak = .mati
+            return
+        }
+        guard let rentang = JendelaTinjauan.rentang(untuk: momen.waktu, sekarang: .now)
         else {
             detak = .kosong
             return

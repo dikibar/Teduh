@@ -7,6 +7,8 @@ enum KeadaanDetak: Equatable {
     /// Bisa berarti tidak ada sampel atau akses tidak tersedia. Apple tidak memberi tahu bedanya.
     case kosong
     case gagal
+    /// Pengguna belum menyalakan data detak di Teduh.
+    case mati
 }
 
 /// Memisahkan tiga hal: catatan pengguna, aktivitas, dan pengukuran Apple Watch.
@@ -136,6 +138,9 @@ private struct IsiDetak: View {
         case .gagal:
             Text("Data belum bisa dibaca.")
             Button("Coba lagi", action: cobaLagi)
+        case .mati:
+            Text("Data detak jantung belum dinyalakan. Kamu bisa menyalakannya di Profil.")
+                .foregroundStyle(Color(.teksKedua))
         }
     }
 }
