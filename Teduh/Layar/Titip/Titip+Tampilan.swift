@@ -45,3 +45,79 @@ struct KertasTitipan: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+extension Date {
+    /// "lima" untuk 17.00. Jam yang tidak bulat ditulis dengan angka.
+    fileprivate var jamLisan: String {
+        let bagian = Calendar.teduh.dateComponents([.hour, .minute], from: self)
+        guard bagian.minute == 0, let jam = bagian.hour else { return self.jam(di: .current) }
+        let gaya = NumberFormatter()
+        gaya.numberStyle = .spellOut
+        gaya.locale = Locale(identifier: "id_ID")
+        return gaya.string(from: NSNumber(value: (jam + 11) % 12 + 1)) ?? self.jam(di: .current)
+    }
+}
+
+extension Titipan {
+    var kapanDibuka: LocalizedStringResource {
+        let kalender = Calendar.teduh
+        let jam = buka.jam(di: .current)
+        if kalender.isDate(buka, inSameDayAs: .now) { return "Kita buka jam \(jam), selama \(menit) menit." }
+        if kalender.isDate(buka, inSameDayAs: kalender.hari(1, dari: .now)) {
+            return "Kita buka besok jam \(jam), selama \(menit) menit."
+        }
+        return "Kita buka \(buka.formatted(.hariTanggal)) jam \(jam), selama \(menit) menit."
+    }
+}
+
+extension Titipan.SaatMuncul {
+    func nama(buka: Date) -> String {
+        switch self {
+        case .bilangNanti: String(localized: "Bilang “nanti jam \(buka.jamLisan)”")
+        case .halKecil: String(localized: "Kerjakan satu hal kecil")
+        case .sebutLima: Bekal.Tindakan.sebutLima.nama
+        case .sendiri(let isi): Bekal.Tindakan.sendiri(isi).nama
+        }
+    }
+
+    /// Sambungan setelah kata "aku".
+    func sambungan(buka: Date) -> String {
+        let nama = nama(buka: buka)
+        return nama.prefix(1).lowercased() + nama.dropFirst() + "."
+    }
+}
+
+extension WaktuBuka {
+    func nama(pada tanggal: Date) -> LocalizedStringResource {
+        switch self {
+        case .nantiSore: "Nanti sore"
+        // Lewat tengah malam, paginya masih di hari yang sama.
+        case .besokPagi: Calendar.teduh.isDateInToday(tanggal) ? "Nanti pagi" : "Besok pagi"
+        }
+    }
+}
+
+extension LangkahKecil.Kapan {
+    var nama: LocalizedStringResource {
+        switch self {
+        case .sekarang: "Sekarang"
+        case .malamIni: "Malam ini"
+        case .besokPagi: "Besok pagi"
+        }
+    }
+
+    var dalamKalimat: String {
+        String(localized: nama).lowercased()
+    }
+}
+
+extension SesiStoples.Hasil {
+    var nama: LocalizedStringResource {
+        switch self {
+        case .sudahNggak: "Sudah nggak kepikiran"
+        case .dibiarkan: "Dibiarkan dulu"
+        case .dititipLagi: "Dititip lagi ke besok"
+        case .langkah(let langkah): "Satu langkah kecil, \(langkah.kapan.dalamKalimat)"
+        }
+    }
+}
