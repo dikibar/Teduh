@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct TeduhApp: App {
+    @UIApplicationDelegateAdaptor(Peluncur.self) private var peluncur
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG
@@ -20,12 +22,39 @@ struct TeduhApp: App {
 }
 
 private struct AkarTeduh: View {
-    @State private var ruang = RuangTeduh.utama()
     @State private var koneksi = Koneksi()
 
     var body: some View {
         LayarUtama()
-            .environment(ruang)
+            .environment(Inti.bersama.ruang)
+            .environment(Inti.bersama.layanan)
             .environment(koneksi)
+    }
+}
+
+/// Satu untuk seluruh umur aplikasi, juga saat sistem membangunkannya tanpa layar.
+@MainActor
+struct Inti {
+    static let bersama = Inti()
+    let ruang: RuangTeduh
+    let layanan: LayananAjakan
+
+    private init() {
+        ruang = .utama()
+        layanan = LayananAjakan(ruang: ruang)
+    }
+}
+
+private final class Peluncur: NSObject, UIApplicationDelegate {
+    /// Pengamat HealthKit dan penerima notifikasi harus terpasang sebelum peluncuran selesai.
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        #if DEBUG
+            guard UserDefaults.standard.string(forKey: "layar") == nil else { return true }
+        #endif
+        Inti.bersama.layanan.mulai()
+        return true
     }
 }

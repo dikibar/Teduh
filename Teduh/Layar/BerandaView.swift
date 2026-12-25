@@ -93,7 +93,7 @@ private struct SaranUtama: View {
         VStack(alignment: .leading, spacing: 0) {
             if !ukuranTeks.isAccessibilitySize {
                 GambarAktivitas(aktivitas: aktivitas, langitPenuh: true)
-                    .aspectRatio(353 / 196, contentMode: .fit)
+                    .aspectRatio(353 / 208, contentMode: .fit)
             }
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 5) {
