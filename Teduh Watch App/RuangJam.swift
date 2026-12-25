@@ -103,7 +103,7 @@ final class RuangJam {
     /// Tiap revisi punya tanda sendiri, supaya tanggapan yang menyusul tidak dianggap sudah terkirim.
     private func kirimAntrean() {
         for satu in momen where belumTerkirim.contains(satu.id) && satu.id != bisaDiurungkan {
-            guard let data = try? JSONEncoder().encode(satu) else { continue }
+            guard let data = try? KirimanKePonsel.momen(satu).data() else { continue }
             penghubung?.kirimCatatan(data, id: Self.tanda(satu))
         }
     }

@@ -1,13 +1,20 @@
 import Foundation
 
+/// Konteks gerak dari Apple Watch. Tanpa keterangan berarti tidak diketahui, bukan diam.
+public enum KonteksGerak: Hashable, Sendable {
+    case diam, bergerak, tidakDiketahui
+}
+
 /// Satu pengukuran yang benar-benar tercatat. Jangan pernah dibuat dari interpolasi (R4).
 public struct SampelDetak: Hashable, Sendable {
     public let waktu: Date
     public let bpm: Double
+    public let gerak: KonteksGerak
 
-    public init(waktu: Date, bpm: Double) {
+    public init(waktu: Date, bpm: Double, gerak: KonteksGerak = .tidakDiketahui) {
         self.waktu = waktu
         self.bpm = bpm
+        self.gerak = gerak
     }
 }
 
