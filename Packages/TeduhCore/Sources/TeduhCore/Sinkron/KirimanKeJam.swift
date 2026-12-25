@@ -10,14 +10,18 @@ public struct KirimanKeJam: Codable, Hashable, Sendable {
     public var hapusSebelum: Date?
     /// Ajakan terakhir, supaya Watch bisa menjelaskan alasannya tanpa iPhone.
     public var ajakan: Ajakan?
+    /// Nama dan nomor saja; pesannya tetap di iPhone karena Pesan di Watch belum tentu menerima isian.
+    public var orang: [OrangTepercaya]?
 
     public init(
-        pesan: [PesanDiri] = [], saran: [Aktivitas] = [], hapusSebelum: Date? = nil, ajakan: Ajakan? = nil
+        pesan: [PesanDiri] = [], saran: [Aktivitas] = [], hapusSebelum: Date? = nil, ajakan: Ajakan? = nil,
+        orang: [OrangTepercaya]? = nil
     ) {
         self.pesan = pesan
         self.saran = saran
         self.hapusSebelum = hapusSebelum
         self.ajakan = ajakan
+        self.orang = orang?.map(\.tanpaPesan)
     }
 
     public func data() throws -> Data { try JSONEncoder().encode(self) }
