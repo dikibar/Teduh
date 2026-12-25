@@ -38,41 +38,59 @@ struct RingkasanMingguTests {
 
     @Test func menghitungPerHariDanMengabaikanMingguLain() {
         let hasil = ringkasan([
-            momen(20), momen(21, .aturNapas), momen(21), momen(27, .amatiSekitar), momen(28),
+            momen(20, .aturNapas), momen(21, .aturNapas), momen(21), momen(27, .amatiSekitar),
+            momen(28, .jurnal),
         ])
-        #expect(hasil.hari.map(\.jumlah) == [2, 0, 0, 0, 0, 0, 1])
-        #expect(hasil.hari[0].aturNapas == 1)
-        #expect(hasil.hari[0].ditandaiSaja == 1)
-        #expect(hasil.jumlahSesi == 2)
+        #expect(hasil.hari.map(\.total) == [60, 0, 0, 0, 0, 0, 60])
+        #expect(hasil.latihanSelesai == 2)
         #expect(hasil.totalDurasi == 120)
     }
 
-    @Test func tanggapanKosongDanDilewatiTidakMasukPenyebut() {
+    @Test func tanggapanDilewatiTidakDianggapJawaban() {
         let hasil = ringkasan([
-            momen(21, .amatiSekitar, .membantu), momen(22, .amatiSekitar, .membantu),
-            momen(23, .amatiSekitar, .kurangCocok), momen(24, .amatiSekitar, .dilewati),
-            momen(25, .amatiSekitar),
+            momen(21, .amatiSekitar, .membantu), momen(21, .aturNapas, .biasa),
+            momen(21, .jurnal, .kurangCocok),
+            momen(21, .suaraTenang, .dilewati), momen(21, .suaraTenang),
         ])
-        let sekitar = hasil.aktivitas.first { $0.aktivitas == .amatiSekitar }
-        #expect(sekitar?.sesi == 5)
-        #expect(sekitar?.membantu == 2)
-        #expect(sekitar?.tanggapan == 3)
-        #expect(sekitar?.dilewati == 1)
+        #expect(hasil.hari[0].durasi == [.membantu: 60, .biasa: 60, .kurang: 60, .belumDinilai: 120])
+    }
+
+    @Test func sesiTerputusTidakDihitungSelesai() {
+        let terputus = Momen(
+            waktu: waktu(22), zonaWaktu: jakarta,
+            sesi: Sesi(aktivitas: .aturNapas, status: .terputus, durasi: 20))
+        #expect(ringkasan([terputus]).latihanSelesai == 0)
+        #expect(ringkasan([terputus]).totalDurasi == 20)
     }
 
     @Test func simulasiTidakDicampurDenganDataNyata() {
-        let simulasi = Momen(waktu: waktu(22), zonaWaktu: jakarta, asal: .simulasi)
-        #expect(ringkasan([simulasi, momen(22)]).hari[1].jumlah == 1)
-        #expect(ringkasan([simulasi]).hari[1].jumlah == 0)
-        #expect(
-            ringkasan([simulasi, momen(23)], asal: .simulasi).hari.map(\.jumlah) == [0, 1, 0, 0, 0, 0, 0])
+        let simulasi = Momen(
+            waktu: waktu(22), zonaWaktu: jakarta, asal: .simulasi,
+            sesi: Sesi(aktivitas: .aturNapas, durasi: 60))
+        #expect(ringkasan([simulasi, momen(22, .jurnal)]).totalDurasi == 60)
+        #expect(ringkasan([simulasi]).totalDurasi == 0)
+        #expect(ringkasan([simulasi, momen(23, .jurnal)], asal: .simulasi).totalDurasi == 60)
+    }
+
+    @Test func palingMembantuButuhTigaTanggapan() {
+        let dua = [
+            momen(21, .jurnal, .membantu), momen(22, .jurnal, .membantu), momen(23, .jurnal, .dilewati),
+        ]
+        #expect(Riwayat.palingMembantu(dua) == nil)
+        let tiga = dua + [momen(24, .jurnal, .membantu)]
+        #expect(Riwayat.palingMembantu(tiga)?.kali == 3)
+        #expect(Riwayat.palingMembantu(tiga, selain: [.jurnal]) == nil)
     }
 
     @Test func hariMengikutiZonaSaatKejadian() {
         // Rabu pukul 23 di Honolulu sudah Kamis di Jakarta.
         let honolulu = TimeZone(identifier: "Pacific/Honolulu")!
-        let hasil = ringkasan([Momen(waktu: waktu(23, 23, zona: honolulu), zonaWaktu: honolulu)])
-        #expect(hasil.hari.map(\.jumlah) == [0, 0, 1, 0, 0, 0, 0])
+        let hasil = ringkasan([
+            Momen(
+                waktu: waktu(23, 23, zona: honolulu), zonaWaktu: honolulu,
+                sesi: Sesi(aktivitas: .aturNapas, durasi: 60))
+        ])
+        #expect(hasil.hari.map(\.total) == [0, 0, 60, 0, 0, 0, 0])
     }
 
     @Test func pemilihMingguMencakupTigaPuluhHari() {

@@ -2,32 +2,34 @@ import Foundation
 
 /// Hitungan tujuh hari (R8). Tidak menilai dan tidak memuat angka tubuh.
 public struct RingkasanMinggu: Hashable, Sendable {
+    /// Tanggapan yang dilewati tidak dianggap sebagai jawaban (R8).
+    public enum Nilai: CaseIterable, Identifiable, Sendable {
+        case membantu, biasa, kurang, belumDinilai
+        public var id: Self { self }
+
+        init(_ respons: Respons?) {
+            switch respons {
+            case .membantu: self = .membantu
+            case .biasa: self = .biasa
+            case .kurangCocok: self = .kurang
+            case .dilewati, nil: self = .belumDinilai
+            }
+        }
+    }
+
     public struct Hari: Hashable, Identifiable, Sendable {
         public let tanggal: Date
         public let belumTiba: Bool
-        public fileprivate(set) var aturNapas = 0
-        public fileprivate(set) var amatiSekitar = 0
-        public fileprivate(set) var ditandaiSaja = 0
+        public fileprivate(set) var durasi: [Nilai: TimeInterval] = [:]
 
         public var id: Date { tanggal }
-        public var jumlah: Int { aturNapas + amatiSekitar + ditandaiSaja }
-    }
-
-    public struct PerAktivitas: Hashable, Identifiable, Sendable {
-        public let aktivitas: Aktivitas
-        public fileprivate(set) var sesi = 0
-        /// Hanya tanggapan eksplisit. Yang kosong dan dilewati tidak ikut.
-        public fileprivate(set) var tanggapan = 0
-        public fileprivate(set) var membantu = 0
-        public fileprivate(set) var dilewati = 0
-
-        public var id: Aktivitas { aktivitas }
+        public var total: TimeInterval { durasi.values.reduce(0, +) }
     }
 
     public private(set) var hari: [Hari]
-    public private(set) var aktivitas: [PerAktivitas]
-    public private(set) var jumlahSesi = 0
-    public private(set) var totalDurasi: TimeInterval = 0
+    /// Yang dijalani sampai akhir. Yang berhenti lebih awal hanya menambah waktu (R2).
+    public private(set) var latihanSelesai = 0
+    public var totalDurasi: TimeInterval { hari.map(\.total).reduce(0, +) }
 
     /// - Parameter asal: Data simulasi dan data nyata tidak pernah dihitung bersama.
     public init(
@@ -41,40 +43,14 @@ public struct RingkasanMinggu: Hashable, Sendable {
             kalender.dateInterval(of: .weekOfYear, for: acuan)?.start ?? kalender.startOfDay(for: acuan)
         hari = (0..<7).compactMap { kalender.date(byAdding: .day, value: $0, to: awal) }
             .map { Hari(tanggal: $0, belumTiba: $0 > sekarang) }
-        aktivitas = Aktivitas.allCases.map { PerAktivitas(aktivitas: $0) }
-
         let tanggalHari = hari.map { kalender.tanggal($0.tanggal) }
 
         for satu in momen where satu.asal == asal {
-            guard let indeks = tanggalHari.firstIndex(of: kalender.tanggal(satu)) else { continue }
-
-            guard let sesi = satu.sesi else {
-                hari[indeks].ditandaiSaja += 1
-                continue
-            }
-            switch sesi.aktivitas {
-            case .aturNapas: hari[indeks].aturNapas += 1
-            default: hari[indeks].amatiSekitar += 1
-            }
-            jumlahSesi += 1
-            totalDurasi += sesi.durasi
-            catat(sesi)
-        }
-    }
-
-    private mutating func catat(_ sesi: Sesi) {
-        guard let indeks = aktivitas.firstIndex(where: { $0.aktivitas == sesi.aktivitas }) else { return }
-        aktivitas[indeks].sesi += 1
-        switch sesi.respons {
-        case .membantu:
-            aktivitas[indeks].tanggapan += 1
-            aktivitas[indeks].membantu += 1
-        case .biasa, .kurangCocok:
-            aktivitas[indeks].tanggapan += 1
-        case .dilewati:
-            aktivitas[indeks].dilewati += 1
-        case nil:
-            break
+            guard let sesi = satu.sesi,
+                let indeks = tanggalHari.firstIndex(of: kalender.tanggal(satu))
+            else { continue }
+            hari[indeks].durasi[Nilai(sesi.respons), default: 0] += sesi.durasi
+            if sesi.status == .selesai { latihanSelesai += 1 }
         }
     }
 }

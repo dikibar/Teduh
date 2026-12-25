@@ -15,4 +15,18 @@ public enum Riwayat {
         guard let batas = kalender.date(byAdding: .day, value: -lama, to: sekarang) else { return momen }
         return momen.filter { $0.waktu >= batas }
     }
+
+    /// Latihan yang paling sering dinilai membantu, bila sudah cukup sering untuk ditawarkan.
+    public static func palingMembantu(_ momen: [Momen], selain: Set<Aktivitas> = []) -> (
+        aktivitas: Aktivitas, kali: Int
+    )? {
+        let kali = Dictionary(
+            grouping: momen.compactMap(\.sesi).filter { $0.respons == .membantu }, by: \.aktivitas
+        )
+        .mapValues(\.count)
+        return Aktivitas.allCases
+            .compactMap { satu in kali[satu].map { (aktivitas: satu, kali: $0) } }
+            .filter { $0.kali >= 3 && !selain.contains($0.aktivitas) }
+            .max { $0.kali < $1.kali }
+    }
 }
