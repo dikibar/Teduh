@@ -44,7 +44,10 @@ SF Pro lewat gaya teks bawaan supaya mengikuti Dynamic Type: judul layar `.title
 - `BarisPilihan`, `Kepingan`, `SusunanAlir`, `BilahKemajuan`: jawaban dan pilihan. Yang terpilih selalu punya tanda centang, bukan warna saja.
 - `LayarSesi` + `PanggungTokoh`: kepala tetap, isi bisa digulir, tombol di dasar. `silang` untuk layar yang ditutup, bukan dikembalikan.
 - Watch: `LayarJam`, `judulJam`, `.krem` (utama), `.lavender`, `.gelap`.
-- `LatarAwan`: latar sesi dan persiapan.
+- `LatarAwan` dan `LatarToska`: latar sesi, dan latar bekal.
+- `LayarAdegan` + `KartuAdegan`: adegan memenuhi layar, isinya di kartu bawah. Pada ukuran teks aksesibilitas menjadi layar gulir biasa.
+- `KolomTulis`: tulisan pendek dengan batas panjang. `KertasTitipan` dan `SusunBekal`: satu khawatir dan satu rencana.
+- `.pilTerang`, `.pilBahaya`, `.pilHapus`: di atas adegan, untuk menelepon 119, dan untuk menghapus.
 - Grafik mingguan: garis tipis berarti hari tanpa latihan, kotak putus-putus berarti hari belum tiba. Keduanya lebih pendek dari satu menit.
 - `BilahTab`: pengganti tampilan bilah tab; `TabView` tetap menyimpan keadaannya. Label tidak membesar, tetapi tahan lama menampilkan versi besar.
 

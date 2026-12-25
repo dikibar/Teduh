@@ -34,7 +34,12 @@ Teduh adalah aplikasi iPhone dan Apple Watch untuk menandai momen dan memulai la
 | Tanggapan | Penilaian pengguna sesudah latihan: membantu, biasa, atau kurang |
 | Ajakan | Notifikasi yang menawarkan latihan setelah `PenimbangAjakan` menilai sampel detak. Paling banyak sekali sehari, dan paling banyak empat hari dalam tujuh hari |
 | Penjelasan ajakan | Isi layar "Kenapa diajak?" yang dikirim iPhone ke Watch |
+| Jam pilihan | Pengingat berlatih di hari dan jam yang dipilih pengguna, tanpa data detak |
+| Undangan | Kartu di aplikasi untuk ajakan, jam pilihan, atau pengingat bekal yang baru dibuka |
 | Jeda | Waktu tanpa ajakan yang dipilih pengguna |
+| Titipan | Satu khawatir yang disimpan di stoples sampai jam yang dipilih, lalu dihapus sesudah dibahas |
+| Bekal | Satu rencana "kalau …, aku …" yang ditulis waktu tenang |
+| Tempat | Adegan di Beranda tempat satu karakter tinggal, misalnya pohon atau kolam |
 | Tawaran | Kartu di Tinjauan yang menawarkan latihan disarankan lebih sering |
 | Pemilik | Objek yang memegang data pengguna di satu perangkat |
 
@@ -67,7 +72,7 @@ Ketergantungan selalu menuju Domain.
 - Kompiler menjaga dua hal: Domain tidak bisa mengimpor Aplikasi, dan tampilan tidak bisa mengubah anggota yang tidak `public`. Karena itu keduanya menjadi dua target di paket `Packages/TeduhCore`.
 - `Alat/periksa-lapisan.sh` menjaga sisanya, yaitu impor dan nama yang dilarang di setiap folder. Skrip ini gagal bila ada pelanggaran.
 
-**Pengecualian yang disengaja.** Kemampuan sistem yang tidak memuat aturan produk dipakai langsung, tanpa protokol: suara, getaran, sesi panjang Watch, pemilih kontak, Pesan, telepon, dan `Koneksi`. Widget muka jam hanya berupa pintasan statis dan tidak memakai lapisan Aplikasi.
+**Pengecualian yang disengaja.** Kemampuan sistem yang tidak memuat aturan produk dipakai langsung, tanpa protokol: suara, getaran, sesi panjang Watch, pemilih kontak, Pesan, telepon, musik pengguna (`MusikPengguna`), dan `Koneksi`. Widget muka jam hanya berupa pintasan statis dan tidak memakai lapisan Aplikasi.
 
 ## 4. Protokol dan adaptor
 
@@ -76,7 +81,7 @@ Protokol dibuat hanya bila lapisan Aplikasi membutuhkan sistem luar. Semuanya `@
 | Protokol | Tugas | Adaptor |
 |---|---|---|
 | `PembacaDetak` | Izin, sampel dalam rentang, sampel terbaru, dan kabar sampel baru | `PembacaHealthKit` |
-| `PenyampaiAjakan` | Izin dan menampilkan notifikasi | `PenyampaiNotifikasi` |
+| `PenyampaiAjakan` | Izin, menampilkan notifikasi, dan menjadwalkan pengingat yang dipilih pengguna | `PenyampaiNotifikasi` |
 | `PenghubungPerangkat` | Keadaan terakhir, catatan, dan pengakuan antarperangkat | `PenghubungWatch` |
 
 - Tiruan untuk uji berada di `TeduhAplikasiTests`. Contoh untuk galeri berada di `Teduh/Galeri`.
@@ -128,6 +133,10 @@ keluarkan tanda dari antrean ◀────────── pengakuan
 
 **Ajakan.** Sampel baru membangunkan `LayananAjakan`, `PenimbangAjakan` memutuskan, dan ajakan dicatat sebelum notifikasinya dibuat. Bila notifikasinya gagal, catatannya dibatalkan. Urutan ini mencegah ajakan kedua bila aplikasi dihentikan di antaranya. Notifikasi tidak pernah memuat angka.
 
+**Jam pilihan dan pengingat bekal.** Pengguna sendiri yang memilih jamnya, jadi hanya perlu izin notifikasi, bukan 6 jawaban atau data detak. `LayananAjakan` menyusun ulang semua jadwal setiap kali pilihannya berubah. Keduanya dihitung sebagai ajakan hari itu, sehingga batas sekali sehari tetap berlaku untuk semuanya.
+
+**Titipan.** Titipan yang sudah dibahas langsung dihapus dari berkas. Tidak ada notifikasi untuk stoples yang siap dibuka; Beranda yang mengingatkan saat aplikasi dibuka.
+
 **Nilai dari dua perangkat.** Jeda dan ketepatan ajakan bisa diubah dari iPhone dan Watch. Keduanya membawa waktu perubahan, dan yang terbaru menang.
 
 ## 7. Penyimpanan dan galat
@@ -173,10 +182,12 @@ Data tubuh, isi jurnal, nama, dan nomor tidak pernah masuk log.
 **Pola layar**
 
 - `Alur…` memiliki enum `Langkah` dan berpindah di antaranya. Layar anak menerima nilai dan closure, dan tidak berpindah sendiri.
+- Langkahnya disimpan di `Rute` dan ditampilkan `PanggungAlur`: `maju` menggeser ke kiri, `mundur` ke kanan, dan `larut` memudar. Layar tidak membuat transisi antarlangkah sendiri.
 - Nama closure: `tutup`, `kembali`, `mulai`, `selesai`, `pilihLain`.
-- `LayarUtama` memiliki satu enum `Penutup` untuk layar penuh. `NavigationLink` memakai nilai bertipe.
+- `LayarUtama` memiliki satu enum `Penutup` untuk layar penuh. Penutup ditumpuk di `ZStack`, bukan `fullScreenCover`, karena di Figma ia memudar. Setiap pembukaan mendapat tanda baru, dan layar yang sedang memudar tidak menerima sentuhan. `NavigationLink` memakai nilai bertipe.
+- Layar dengan adegan memakai `LayarAdegan` dan `KartuAdegan`. Adegan yang gelap di atas melapor lewat `AtasGelap`, supaya jam dan baterai tetap terbaca.
 - Data yang dimuat memakai `KeadaanDetak<Isi>`: `mati`, `memuat`, `kosong`, `ada`, `gagal`.
-- `BilahTab` menempati ruangnya sendiri di bawah `TabView`. `safeAreaInset` di luar `NavigationStack` tidak sampai ke isinya di iOS 18.
+- `BilahTab` mengambang di atas isi tab. Setiap tab yang bisa digulir memakai `diAtasBilahTab()`, karena `safeAreaInset` di luar `NavigationStack` tidak sampai ke isinya di iOS 18.
 - `LayarSesi` memakai `bawahTergulir` bila isi layar harus terbaca sebelum pengguna memilih.
 - Latihan dicatat bila berlangsung sedikitnya `Sesi.durasiMinimal`. Statusnya `selesai` bila waktunya habis atau pengguna menyelesaikannya, dan `terputus` bila ditinggalkan. Suara tenang di Watch tidak punya akhir dan tidak punya tombol Selesai, jadi keluar darinya berarti selesai.
 - Izin yang ditolak selalu dijelaskan, dengan jalan ke Pengaturan.

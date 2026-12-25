@@ -25,6 +25,8 @@ Setiap perubahan mengikuti `Dokumen/Rancangan-Sistem.md` (clean architecture dan
 - Data simulasi (`AsalMomen.simulasi`) tidak dicampur dengan data nyata.
 - Ajakan (flow iPhone 6 dan Watch 3) mati sampai pengguna menjawab 6 pertanyaan dan menyalakan notifikasi serta data detak. Aturannya ada di `PenimbangAjakan`: paling banyak sekali sehari, dan bila datanya meragukan, tidak mengajak. PRD R9 masih menandainya riset; jangan dirilis sebelum klinisi dan peninjau privasi setuju.
 - Teduh tidak pernah mengirim pesan, menelepon, atau membagikan lokasi sendiri, dan tidak menyatakan sesuatu sudah terkirim. Lokasi dipilih di aplikasi Pesan; Teduh tidak meminta izin lokasi.
+- Layar "Lagi panik" selalu bisa dibuka dari Beranda, dan bantuan orang serta 119 terjangkau dari layar pertamanya. Isinya tidak dicatat sebagai momen.
+- Isi titipan dan bekal tidak pernah masuk notifikasi, log, atau kiriman ke AI. Titipan dihapus sesudah dibahas.
 - Jurnal hanya di memori sampai pengguna memilih menyimpannya. Isinya tidak dipakai untuk saran, tidak dikirim ke Watch, dan tidak dikirim ke AI. Persetujuan AI cloud di Figma belum dibuat karena penyedianya belum ditentukan.
 
 ## Tech stack
