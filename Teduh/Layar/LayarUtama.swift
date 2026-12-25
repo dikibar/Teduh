@@ -14,12 +14,14 @@ struct LayarUtama: View {
         case latihan(Aktivitas, ajakan: Ajakan.ID?)
         case personalisasi(AlurPersonalisasi.Langkah)
         case ajakan(Ajakan)
+        case jurnalTersimpan
 
         var id: String {
             switch self {
             case .latihan(let satu, _): satu.rawValue
             case .personalisasi: "personalisasi"
             case .ajakan(let satu): satu.id.uuidString
+            case .jurnalTersimpan: "jurnalTersimpan"
             }
         }
     }
@@ -47,8 +49,10 @@ struct LayarUtama: View {
                     .denganBilahTab($tab)
             }
             Tab(value: TabUtama.profil) {
-                ProfilView(lanjutkanPertanyaan: lanjutkanPertanyaan)
-                    .denganBilahTab($tab)
+                ProfilView(
+                    lanjutkanPertanyaan: lanjutkanPertanyaan, bukaJurnal: { penutup = .jurnalTersimpan }
+                )
+                .denganBilahTab($tab)
             }
         }
         .onChange(of: keadaanAplikasi) { _, baru in
@@ -69,6 +73,8 @@ struct LayarUtama: View {
             case .personalisasi(let awal):
                 AlurPersonalisasi(awal: awal, tutup: { penutup = nil }, mulai: latih, pilihLain: pilihLain)
                     .interactiveDismissDisabled()
+            case .jurnalTersimpan:
+                JurnalTersimpanView(tutup: { penutup = nil }, tulis: { latih(.jurnal) })
             case .ajakan(let ajakan):
                 KenapaDiajakView(
                     ajakan: ajakan, tutup: { penutup = nil },

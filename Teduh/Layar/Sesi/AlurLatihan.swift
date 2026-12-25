@@ -20,23 +20,28 @@ struct AlurLatihan: View {
     let tutup: () -> Void
     let pilihLain: () -> Void
     @State private var tercatat: Momen.ID?
+    /// Latihan lain yang dipilih sambil menunggu balasan.
+    @State private var pengganti: Aktivitas?
+
+    private var kini: Aktivitas { pengganti ?? aktivitas }
 
     var body: some View {
         if let tercatat {
-            TanggapanView(aktivitas: aktivitas, dariAjakan: ajakan != nil) { respons, ketepatan in
+            TanggapanView(aktivitas: kini, dariAjakan: ajakan != nil) { respons, ketepatan in
                 ruang.tanggapi(tercatat, respons)
                 if let ajakan, let ketepatan { ruang.nilaiWaktu(ajakan, ketepatan) }
                 tutup()
             }
         } else {
-            switch aktivitas {
+            switch kini {
             case .amatiSekitar: SesiSekitarView(tutup: tinggalkan, selesai: selesai)
             case .aturNapas: AlurNapas(tutup: tinggalkan, selesai: selesai)
             case .relaksasiOtot: SesiOtotView(tutup: tinggalkan, selesai: selesai)
             case .suaraTenang: SuaraView(tutup: tinggalkan, selesai: selesai)
             case .pesanDiri: PesanDiriView(tutup: tutup)
             case .getaranTenang: GetaranDiWatchView(tutup: tutup, pilihLain: pilihLain)
-            case .orangTepercaya, .jurnal: EmptyView()
+            case .orangTepercaya: AlurOrang(tutup: tutup) { pengganti = $0 }
+            case .jurnal: AlurJurnal(tutup: tinggalkan, selesai: selesai)
             }
         }
     }
@@ -44,13 +49,13 @@ struct AlurLatihan: View {
     private func selesai(_ hasil: HasilSesi) {
         guard hasil.layakDicatat else { return tutup() }
         tercatat = ruang.catat(
-            aktivitas, mulai: hasil.mulai, durasi: hasil.durasi, status: hasil.status)
+            kini, mulai: hasil.mulai, durasi: hasil.durasi, status: hasil.status)
     }
 
     /// Ditutup lewat tombol kembali: dicatat tanpa menanyakan apa pun.
     private func tinggalkan(_ hasil: HasilSesi?) {
         if let hasil, hasil.layakDicatat {
-            _ = ruang.catat(aktivitas, mulai: hasil.mulai, durasi: hasil.durasi, status: hasil.status)
+            _ = ruang.catat(kini, mulai: hasil.mulai, durasi: hasil.durasi, status: hasil.status)
         }
         tutup()
     }

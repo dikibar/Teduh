@@ -10,6 +10,7 @@ struct ProfilView: View {
     @Environment(RuangTeduh.self) private var ruang
     @Environment(LayananAjakan.self) private var layanan
     let lanjutkanPertanyaan: () -> Void
+    let bukaJurnal: () -> Void
     @State private var menjeda = false
     @State private var konfirmasiHapus = false
     @State private var perluPengaturan = false
@@ -22,6 +23,13 @@ struct ProfilView: View {
                         .padding(.leading, 8)
                         .padding(.bottom, 4)
                     barisJawaban
+                    Button(action: bukaJurnal) {
+                        BarisLencana(
+                            gambar: .ikonBook, judul: Text("Jurnal tersimpan"),
+                            keterangan: Text("Hanya di iPhone ini")
+                        ) { Panah() }
+                    }
+                    .buttonStyle(.plain)
                     JudulBagian(judul: "Ajakan").padding(.top, 10)
                     BarisSakelar(
                         gambar: .ikonBell, judul: "Notifikasi", keterangan: keteranganNotifikasi,
