@@ -169,4 +169,16 @@ struct SesiTerarahTests {
         sesi.tulis("  ")
         #expect(sesi.kosong)
     }
+
+    @Test func sisaAdalahYangDiLuarKendaliDanMuatDiSatuTitipan() {
+        var sesi = SesiTerarah()
+        #expect(sesi.sisa.isEmpty)
+        sesi.tulis("Takut lupa. Takut bosan. Hujan.")
+        #expect(sesi.sisa == "Takut lupa. Takut bosan. Hujan")
+        sesi.pindahkan(1)
+        sesi.pindahkan(2)
+        #expect(sesi.sisa == "Takut bosan. Hujan")
+        sesi.tulis(String(repeating: "a", count: Titipan.panjangMaksimum + 50))
+        #expect(sesi.sisa.count == Titipan.panjangMaksimum)
+    }
 }

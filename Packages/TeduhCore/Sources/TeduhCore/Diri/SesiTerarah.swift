@@ -8,6 +8,8 @@ public struct SesiTerarah: Hashable, Sendable {
         public fileprivate(set) var bisaDikerjakan: Bool
     }
 
+    public static let panjangMaksimum = 1000
+
     public private(set) var tulisan = ""
     public private(set) var kalimat: [Kalimat] = []
     public var langkah: LangkahKecil?
@@ -17,6 +19,12 @@ public struct SesiTerarah: Hashable, Sendable {
     public var kosong: Bool { kalimat.isEmpty }
     public var bisaDikerjakan: [Kalimat] { kalimat.filter(\.bisaDikerjakan) }
     public var diLuarKendali: [Kalimat] { kalimat.filter { !$0.bisaDikerjakan } }
+
+    /// Yang belum punya jalan keluar, untuk dititipkan. Muat di satu titipan.
+    public var sisa: String {
+        let kalimat = diLuarKendali.isEmpty ? bisaDikerjakan : diLuarKendali
+        return String(kalimat.map(\.isi).joined(separator: ". ").prefix(Titipan.panjangMaksimum))
+    }
 
     /// Kalimat yang isinya tidak berubah tetap di tempat yang sudah dipilih pengguna.
     public mutating func tulis(_ teks: String) {

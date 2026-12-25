@@ -44,7 +44,7 @@ struct AlurTitip: View {
         case .awal: langkah = .awal
         case .daftar: langkah = .daftar
         case .tulis(let teks):
-            isi = teks
+            isi = String(teks.prefix(Titipan.panjangMaksimum))
             langkah = .tulis
         case .buka:
             let siap = titipan.bisaDibuka(pada: kini)

@@ -7,6 +7,7 @@ struct PilihanBesar: View {
     let keterangan: LocalizedStringResource
     var warna = Color(.kartuTeduh)
     var lencana = Color(.latarTeduh)
+    var warnaKeterangan = Color(.teksKedua)
     let aksi: () -> Void
 
     var body: some View {
@@ -22,7 +23,7 @@ struct PilihanBesar: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(judul).font(.body.weight(.semibold)).foregroundStyle(Color(.teksUtama))
-                    Text(keterangan).gayaKeterangan()
+                    Text(keterangan).font(.subheadline).foregroundStyle(warnaKeterangan)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)

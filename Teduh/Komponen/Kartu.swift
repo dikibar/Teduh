@@ -2,10 +2,13 @@ import SwiftUI
 
 extension View {
     /// Kartu persik pucat dengan garis tepi tipis, dari komponen "Cards" di Figma.
-    func kartu(radius: CGFloat = Ukuran.radiusBaris, warna: Color = Color(.kartuTeduh)) -> some View {
+    func kartu(
+        radius: CGFloat = Ukuran.radiusBaris, warna: Color = Color(.kartuTeduh),
+        garis: Color = Color(.garisKartu)
+    ) -> some View {
         background(warna, in: .rect(cornerRadius: radius))
             .overlay {
-                RoundedRectangle(cornerRadius: radius).strokeBorder(Color(.garisKartu))
+                RoundedRectangle(cornerRadius: radius).strokeBorder(garis)
             }
     }
 

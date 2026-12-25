@@ -24,6 +24,8 @@ struct GayaPil: ButtonStyle {
         case tinta, garis, tenang
         /// Terang di atas adegan, siang maupun malam.
         case terang
+        /// Meneruskan ke tempat lain, di samping tindakan utama.
+        case lavender
         /// Menghapus, sesudah dan sebelum diyakinkan.
         case bahaya, hapus
     }
@@ -61,6 +63,7 @@ struct GayaPil: ButtonStyle {
         switch jenis {
         case .tinta: malam ? Color(.latarTeduh) : Color(.tinta)
         case .terang: Color(.latarTeduh)
+        case .lavender: Color(.lavender)
         case .bahaya: Color(.mawar)
         case .garis, .tenang, .hapus: .clear
         }
@@ -69,6 +72,7 @@ struct GayaPil: ButtonStyle {
     private var warnaTeks: Color {
         switch jenis {
         case .terang: Color(.teksUtama)
+        case .lavender: Color(.diAtasLavender)
         case .bahaya, .hapus: Color(.diAtasMawar)
         case .tinta: malam ? Color(.teksUtama) : Color(.diAtasTinta)
         case .garis: malam ? Color(.diAtasTinta) : Color(.teksUtama)
@@ -82,6 +86,7 @@ extension ButtonStyle where Self == GayaPil {
     static var pilGaris: GayaPil { GayaPil(jenis: .garis) }
     static var pilTenang: GayaPil { GayaPil(jenis: .tenang) }
     static var pilTerang: GayaPil { GayaPil(jenis: .terang) }
+    static var pilLavender: GayaPil { GayaPil(jenis: .lavender) }
     static var pilBahaya: GayaPil { GayaPil(jenis: .bahaya) }
     static var pilHapus: GayaPil { GayaPil(jenis: .hapus) }
 }

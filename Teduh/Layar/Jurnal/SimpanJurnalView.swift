@@ -23,12 +23,12 @@ struct SimpanJurnalView: View {
                     Text(tanggal, format: .hariTanggal)
                         .gayaKeterangan()
                     ForEach(Array(bagian.enumerated()), id: \.offset) { _, satu in
-                        Text(satu.jawaban).font(.callout).foregroundStyle(Color(.teksUtama))
+                        Text(satu.jawaban).font(.body).foregroundStyle(Color(.teksUtama))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
-                .kartu(radius: Ukuran.radiusKartu)
+                .kartu(radius: Ukuran.radiusSorotan)
                 VStack(alignment: .leading, spacing: 12) {
                     BarisInfo(
                         gambar: .ikonBook,

@@ -108,8 +108,7 @@ struct PanggungTokoh: View {
                 .background {
                     ZStack {
                         if ringkas {
-                            lingkaran(300, isi: 0.3)
-                            lingkaran(216, isi: 0.4)
+                            LingkaranSamar()
                         } else {
                             lingkaran(220, isi: 0.24, garis: 0.6, tebal: 2)
                             lingkaran(300, garis: 0.7, tebal: 1.5)
@@ -129,5 +128,16 @@ struct PanggungTokoh: View {
             .fill(.white.opacity(isi))
             .strokeBorder(.white.opacity(garis), lineWidth: tebal)
             .frame(width: garisTengah, height: garisTengah)
+    }
+}
+
+/// Dua lingkaran samar di belakang karakter atau kertas.
+struct LingkaranSamar: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(.white.opacity(0.3)).frame(width: 300, height: 300)
+            Circle().fill(.white.opacity(0.4)).frame(width: 216, height: 216)
+        }
+        .accessibilityHidden(true)
     }
 }

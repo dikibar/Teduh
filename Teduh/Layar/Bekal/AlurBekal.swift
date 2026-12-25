@@ -7,6 +7,7 @@ struct AlurBekal: View {
     @Environment(RuangTeduh.self) private var ruang
     @Environment(LayananAjakan.self) private var layanan
     let tutup: () -> Void
+    /// Hanya terpanggil dari daftar.
     let pakai: (Bekal) -> Void
     private let awal: Langkah
     @State private var rute: Rute<Langkah>
@@ -19,17 +20,19 @@ struct AlurBekal: View {
 
     enum Awal {
         case daftar
-        case kalau
+        case kalau(aku: Bekal.Tindakan? = nil)
         /// Rencananya sudah lengkap, tinggal diperiksa.
         case siap(Bekal)
     }
 
-    init(_ awal: Awal = .daftar, tutup: @escaping () -> Void, pakai: @escaping (Bekal) -> Void) {
+    init(_ awal: Awal = .daftar, tutup: @escaping () -> Void, pakai: @escaping (Bekal) -> Void = { _ in }) {
         let langkah: Langkah
         var draf = DrafBekal()
         switch awal {
         case .daftar: langkah = .daftar
-        case .kalau: langkah = .kalau
+        case .kalau(let aku):
+            langkah = .kalau
+            if let aku { draf.aku = aku }
         case .siap(let bekal):
             langkah = .siap
             draf = DrafBekal(bekal)

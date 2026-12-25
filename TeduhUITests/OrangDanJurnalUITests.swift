@@ -24,7 +24,7 @@ final class OrangDanJurnalUITests: XCTestCase {
         let app = buka("lokasiLuring")
         XCTAssertTrue(app.buttons["Lanjut ke Pesan"].waitForExistence(timeout: 10))
         app.buttons["Lanjut ke Pesan"].tap()
-        app.tunggu("Lokasimu belum bisa dibagikan")
+        app.tunggu("Lokasimu belum ketemu")
         app.buttons["Batal"].tap()
         app.tunggu("Hubungi Rani")
     }
@@ -78,8 +78,9 @@ final class OrangDanJurnalUITests: XCTestCase {
         XCTAssertTrue(kartu.waitForExistence(timeout: 10))
         for _ in 0..<4 where !kartu.isHittable { app.swipeUp() }
         kartu.tap()
+        app.ketukYangTerlihat(berawalan: "Tulis bebas")
+        app.ketukYangTerlihat("Mulai menulis")
         XCTAssertFalse(app.buttons["Lihat jurnal tersimpan"].exists)
-        app.buttons["Mulai menulis"].tap()
         tulis(app, "Rapat besok")
         app.buttons["Lanjut"].tap()
         app.tunggu("Bagian mana yang paling membuatmu khawatir?")
@@ -89,8 +90,9 @@ final class OrangDanJurnalUITests: XCTestCase {
         app.tunggu("Tulisannya mau disimpan?")
         app.tunggu("Tiga poin")
         app.buttons["Simpan di iPhone"].tap()
-        if app.buttons["Lewati"].waitForExistence(timeout: 5) { app.buttons["Lewati"].tap() }
-        app.buttons["Profil"].firstMatch.tap()
+        app.tunggu("Tersimpan di iPhone ini")
+        app.ketukYangTerlihat("Kembali")
+        app.ketukYangTerlihat("Profil")
         app.tombol(berawalan: "Jurnal tersimpan").tap()
         let baris = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rapat besok'")).firstMatch
         XCTAssertTrue(baris.waitForExistence(timeout: 5))
@@ -110,13 +112,13 @@ final class OrangDanJurnalUITests: XCTestCase {
         XCTAssertTrue(kartu.waitForExistence(timeout: 10))
         for _ in 0..<4 where !kartu.isHittable { app.swipeUp() }
         kartu.tap()
-        app.buttons["Mulai menulis"].tap()
+        app.ketukYangTerlihat(berawalan: "Tulis bebas")
+        app.ketukYangTerlihat("Mulai menulis")
         tulis(app, "Tidak untuk disimpan")
         app.buttons["Selesai dulu"].tap()
         XCTAssertTrue(app.buttons["Selesai tanpa menyimpan"].waitForExistence(timeout: 5))
         app.buttons["Selesai tanpa menyimpan"].tap()
-        if app.buttons["Lewati"].waitForExistence(timeout: 5) { app.buttons["Lewati"].tap() }
-        app.buttons["Profil"].firstMatch.tap()
+        app.ketukYangTerlihat("Profil")
         app.tombol(berawalan: "Jurnal tersimpan").tap()
         app.tunggu("Belum ada jurnal yang kamu simpan.")
     }
@@ -125,8 +127,8 @@ final class OrangDanJurnalUITests: XCTestCase {
     func testMenutupJurnalMemberiTahuTulisanHilang() {
         let app = buka("jurnalSimpan")
         XCTAssertTrue(app.buttons["Selesai tanpa menyimpan"].waitForExistence(timeout: 10))
-        app.buttons["Kembali"].tap()
-        app.buttons["Tutup"].tap()
+        app.ketukYangTerlihat("Kembali")
+        app.ketukYangTerlihat("Tutup")
         XCTAssertTrue(app.buttons["Keluar"].firstMatch.waitForExistence(timeout: 5))
         app.tunggu("Tulisan di sesi ini akan hilang.")
     }
@@ -135,6 +137,8 @@ final class OrangDanJurnalUITests: XCTestCase {
     @MainActor
     func testOrangTepercayaTetapTerbukaTanpaInternet() {
         let app = buka("berandaLuring")
+        XCTAssertTrue(app.buttons["Latihan"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Latihan"].firstMatch.tap()
         let orang = app.tombol(berawalan: "Orang tepercaya")
         XCTAssertTrue(orang.waitForExistence(timeout: 10))
         for _ in 0..<4 where !orang.isHittable { app.swipeUp() }
@@ -159,6 +163,34 @@ final class OrangDanJurnalUITests: XCTestCase {
         app.tunggu("Tulisannya mau disimpan?")
         XCTAssertTrue(
             app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tambahan baru'")).firstMatch
+                .waitForExistence(timeout: 5))
+    }
+
+    /// Dari khawatir ke satu hal kecil, lalu sisanya dititipkan tanpa kehilangan hasil jurnalnya.
+    @MainActor
+    func testJurnalTerarahSampaiHasilLaluDititipkan() {
+        let app = buka("jurnalPilih")
+        XCTAssertTrue(app.tombol(berawalan: "Dipandu tiga langkah").waitForExistence(timeout: 10))
+        app.tombol(berawalan: "Dipandu tiga langkah").tap()
+        app.tunggu("Apa yang lagi kamu khawatirkan?")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        app.typeText("Takut lupa. Takut bosan")
+        app.ketukYangTerlihat("Lanjut")
+        app.ketukYangTerlihat("Takut bosan")
+        app.ketukYangTerlihat("Lanjut")
+        app.tunggu("Buat “takut lupa”.")
+        tulis(app, "Tulis poin")
+        app.ketukYangTerlihat("Lihat hasilnya")
+        app.tunggu("Boleh dibiarkan dulu")
+        app.tunggu("Tulis poin")
+        app.ketukYangTerlihat("Titip sisanya")
+        XCTAssertTrue(app.buttons["Lanjut pilih jam"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.kolomTulis.value as? String, "Takut bosan")
+        app.ketukYangTerlihat("Kembali")
+        app.ketukYangTerlihat("Simpan di iPhone")
+        app.tunggu("Tersimpan di iPhone ini")
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'Takut lupa'")).firstMatch
                 .waitForExistence(timeout: 5))
     }
 }

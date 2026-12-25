@@ -141,7 +141,7 @@ struct LayarUtama: View {
         case .personalisasi(let awal):
             AlurPersonalisasi(awal: awal, tutup: tutup, mulai: latih, pilihLain: pilihLain)
         case .jurnalTersimpan:
-            JurnalTersimpanView(tutup: tutup, tulis: { latih(.jurnal) })
+            AlurJurnalTersimpan(tutup: tutup, tulis: { latih(.jurnal) }, mulai: latih)
         case .ajakan(let ajakan):
             KenapaDiajakView(
                 ajakan: ajakan, tutup: tutup, mulai: { penutup = .latihan($0, ajakan: ajakan.id) },

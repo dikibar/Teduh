@@ -15,6 +15,7 @@
             izin, saranPertama
         case diajak, diajakTerdahulu, diajakTanpaPola, jeda, dataDetak, tanggapanAjakan
         case orang, orangKosong, orangAtur, orangHubungi, lokasi, lokasiLangsung, lokasiLuring, setelahPesan
+        case jurnalPilih, jurnalKhawatir, jurnalPilah, jurnalKecil, jurnalHasil
         case jurnalAwal, jurnalTulis, jurnalSimpan, jurnalTersimpan, jurnalBaca, jurnalHapus
         case panik, panikMalam, panikLihat, panikLantai, panikBekal, panikRasanya, panikMendingan, panikBerat,
             cekBadan, cariBantuan, telepon119
@@ -108,6 +109,13 @@
             var sesi = SesiJurnal.baru
             sesi.jawab("Aku khawatir menghadapi presentasi besok.")
             sesi.jawab("Takut lupa urutan bahasannya di depan semua orang.")
+            return sesi
+        }()
+        static let sesiTerarah: SesiTerarah = {
+            var sesi = SesiTerarah()
+            sesi.tulis("Takut lupa urutan bahasannya, dan takut orang-orang bosan.")
+            sesi.pindahkan(1)
+            sesi.langkah = LangkahKecil(isi: "Tulis tiga poin utama di kartu", kapan: .malamIni)
             return sesi
         }()
         static let jurnal: [Jurnal] = [
@@ -275,13 +283,21 @@
             case .lokasi, .lokasiLuring: orang(.lokasi(Contoh.orang[0]))
             case .lokasiLangsung: orang(.lokasiLangsung(Contoh.orang[0]))
             case .setelahPesan: orang(.sesudah(Contoh.orang[0]))
+            case .jurnalPilih: jurnal(.pilih)
+            case .jurnalKhawatir: jurnal(.khawatir)
+            case .jurnalPilah: jurnal(.pilah)
+            case .jurnalKecil: jurnal(.kecil)
+            case .jurnalHasil: jurnal(.hasil)
             case .jurnalAwal: jurnal(.awal)
             case .jurnalTulis: jurnal(.menulis)
             case .jurnalSimpan: jurnal(.simpan)
-            case .jurnalTersimpan: jurnal(.tersimpan)
-            case .jurnalBaca: JurnalTersimpanView(tutup: {}, tulis: {}, terbuka: Contoh.jurnal[0])
+            case .jurnalTersimpan: jurnal(.tersimpan(kembali: .pilih))
+            case .jurnalBaca:
+                AlurJurnalTersimpan(awal: .baca(Contoh.jurnal[0]), tutup: {}, tulis: {}, mulai: { _ in })
             case .jurnalHapus:
-                Color.gray.sheet(isPresented: .constant(true)) { HapusJurnalView(tanggal: "22 Oktober") {} }
+                Color.gray.lembar(.constant(true)) {
+                    LembarHapusJurnal(tanggal: "22 Oktober", batal: {}, hapus: {})
+                }
             case .panik: panik(.awal)
             case .panikMalam: panik(.awal, malam: true)
             case .panikLihat: panik(.cara(.lihat))
@@ -373,7 +389,9 @@
         }
 
         private func jurnal(_ awal: AlurJurnal.Langkah) -> some View {
-            AlurJurnal(awal: awal, sesi: Contoh.sesiJurnal, tutup: { _ in }, selesai: { _ in })
+            AlurJurnal(
+                awal: awal, sesi: Contoh.sesiJurnal, terarah: Contoh.sesiTerarah, tutup: {}, catat: { _ in },
+                mulai: { _ in })
         }
 
         private func diajak(_ ajakan: Ajakan, _ sesudah: TimeInterval) -> some View {

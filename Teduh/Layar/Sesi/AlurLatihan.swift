@@ -85,7 +85,9 @@ struct AlurLatihan: View {
         case .pesanDiri: PesanDiriView(tutup: tutup)
         case .getaranTenang: GetaranDiWatchView(tutup: tutup, pilihLain: pilihLain)
         case .orangTepercaya: AlurOrang(tutup: tutup) { rute.maju(.latihan($0)) }
-        case .jurnal: AlurJurnal(tutup: tinggalkan, selesai: selesai)
+        case .jurnal:
+            AlurJurnal(
+                tutup: tutup, catat: { _ = catat(aktivitas, $0) }, mulai: { rute.maju(.latihan($0)) })
         }
     }
 

@@ -33,9 +33,9 @@ struct MenulisView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         ForEach(Array(sesi.bagian.enumerated()), id: \.offset) { _, satu in
-                            tanya(satu.pertanyaan, lama: true)
+                            tanya(satu.pertanyaan, lama: true).transition(.opacity)
                             Text(satu.jawaban)
-                                .font(.callout)
+                                .font(.body)
                                 .foregroundStyle(Color(.teksUtama))
                                 .padding(.horizontal, 18)
                                 .padding(.vertical, 14)
@@ -48,15 +48,16 @@ struct MenulisView: View {
                                 )
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                                 .padding(.leading, 60)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
-                        tanya(pertanyaan, lama: false).id(Self.akhir)
+                        tanya(pertanyaan, lama: false).contentTransition(.opacity).id(Self.akhir)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(20)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollDismissesKeyboard(.interactively)
-                .onChange(of: sesi) { withAnimation { gulir.scrollTo(Self.akhir, anchor: .bottom) } }
+                .onChange(of: sesi) { withAnimation(.geser) { gulir.scrollTo(Self.akhir, anchor: .bottom) } }
                 .onAppear { gulir.scrollTo(Self.akhir, anchor: .bottom) }
                 .onChange(of: fokus) { gulir.scrollTo(Self.akhir, anchor: .bottom) }
             }
@@ -65,7 +66,7 @@ struct MenulisView: View {
                     "Tulis di sini", text: $teks, prompt: contoh.foregroundStyle(Color(.teksKedua)),
                     axis: .vertical
                 )
-                .font(.callout)
+                .font(.body)
                 .foregroundStyle(Color(.teksUtama))
                 .lineLimit(ukuranTeks.isAccessibilitySize ? 2...3 : fokus ? 3...5 : 4...6)
                 .focused($fokus)
@@ -75,34 +76,25 @@ struct MenulisView: View {
                     terpilih: false, dasar: Color(.kartuTeduh), garis: Color(.violet),
                     radius: Ukuran.radiusSorotan)
                 Button("Lanjut") {
-                    sesi.jawab(teks)
+                    withAnimation(.geser) { sesi.jawab(teks) }
                     maju()
                 }
                 .buttonStyle(.pilTinta)
                 .disabled(!adaTulisan)
-                ViewThatFits(in: .horizontal) {
-                    HStack { tombolTenang.fixedSize().frame(maxWidth: .infinity) }
-                    VStack(spacing: 0) { tombolTenang }
-                }
-                .buttonStyle(.pilTenang)
+                PasanganPil { tombolTenang }.buttonStyle(.pilTenang)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 8)
         }
         .background(Color(.latarTeduh))
-        .confirmationDialog("Keluar tanpa menyimpan?", isPresented: $konfirmasi, titleVisibility: .visible) {
-            Button("Keluar", role: .destructive, action: tutup)
-            Button("Lanjut menulis", role: .cancel) {}
-        } message: {
-            Text("Tulisan di sesi ini akan hilang.")
-        }
+        .konfirmasiKeluarJurnal($konfirmasi, keluar: tutup)
     }
 
     @ViewBuilder private var tombolTenang: some View {
         if sesi.kini != nil {
             Button("Lewati pertanyaan") {
-                sesi.lewati()
+                withAnimation(.geser) { sesi.lewati() }
                 maju()
             }
         }
@@ -135,11 +127,11 @@ struct MenulisView: View {
     private func tanya(_ isi: String, lama: Bool) -> some View {
         HStack(alignment: .top, spacing: 10) {
             if !ukuranTeks.isAccessibilitySize {
-                Image(.tokohJurnal).resizable().scaledToFit().frame(width: 38, height: 34)
+                Image(.tokohJurnal).resizable().scaledToFit().frame(width: 48, height: 44)
                     .accessibilityHidden(true)
             }
             Text(isi)
-                .font(lama ? .callout : .title3)
+                .font(lama ? .body : .title2.weight(.medium))
                 .foregroundStyle(lama ? Color(.teksKedua) : Color(.teksUtama))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
