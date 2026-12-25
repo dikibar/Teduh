@@ -95,6 +95,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8E5F2F5D30DE7D75002E605C /* Exceptions for "Teduh" folder in "Teduh" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8E7F5B2630DE5A8E00262D34 /* Teduh */;
+		};
 		8E7F5B9530DE5A9D00262D34 /* Exceptions for "Teduh Watch Widget" folder in "Teduh Watch WidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -112,6 +119,9 @@
 		};
 		8E7F5B2930DE5A8E00262D34 /* Teduh */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8E5F2F5D30DE7D75002E605C /* Exceptions for "Teduh" folder in "Teduh" target */,
+			);
 			path = Teduh;
 			sourceTree = "<group>";
 		};
@@ -758,6 +768,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Teduh/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung, laju napas, dan waktu tidur untuk menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -794,6 +805,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Teduh/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung, laju napas, dan waktu tidur untuk menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
