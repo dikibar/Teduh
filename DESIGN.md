@@ -1,6 +1,6 @@
 # Sistem desain Teduh
 
-Sumber: file Figma pemilik produk (layar "Breathing space" dan "Your week", mode terang saja). Mode gelap, layar lain, dan Apple Watch diturunkan dari sana.
+Sumber: file Figma pemilik produk, tujuh flow iPhone (mode terang saja) dan tiga flow Apple Watch. Mode gelap diturunkan sendiri.
 
 ## Warna
 
@@ -14,9 +14,12 @@ Semua warna ada di `Teduh/Assets.xcassets` dan punya pasangan gelap. Jangan menu
 | `Tinta` + `DiAtasTinta` | 131313, FFFFFF | F6EEF9, 17131A | tombol utama, tab aktif |
 | `TeksUtama`, `TeksKedua` | 0F0E10, 6A6664 | F7F1FA, BDB2C2 | teks; `TeksKedua` menggantikan `.secondary` |
 | `AccentColor` | 4A2389 | DCC6FF | tombol teks dan tautan |
-| `Lavender`, `Aprikot` + `DiAtas…` | ECDFF7, FCE5D1 | 3B2C54, 4B3321 | lencana dan pil |
-| `Sakelar` | 7A45C9 | sama | sakelar aktif |
-| `BatangNapas`, `BatangSekitar`, `BatangPenanda` | BA7AFD, FBD140, 8FDC97 | sama | grafik mingguan saja |
+| `Lavender`, `Aprikot`, `MintLembut`, `Mawar`, `Mentega` + `DiAtas…` | ECDFF7, FCE5D1, DFF2E0, … | redup | lencana, avatar, pilihan, latar sesi |
+| `Violet` | 7A5CF0 | 9B84F5 | garis pilihan, kemajuan, hari dengan ajakan |
+| `Sakelar` | 7A5CF0 | sama | sakelar aktif |
+| `BatangMembantu`, `BatangBiasa`, `BatangKurang` | 8FDC97, FBD140, BA7AFD | sama | grafik menit berlatih, menurut tanggapan |
+| `BatangDetak`, `PolaPribadi` | CFB2FB, … | redup | grafik detak saat diam |
+| `Langit…` | satu per latihan | 14% | langit di balik karakter |
 
 Watch memakai latar hitam, `AccentColor` CDB0FF, dan `Aprikot` FFC08A.
 
@@ -31,17 +34,21 @@ SF Pro lewat gaya teks bawaan supaya mengikuti Dynamic Type: judul layar `.title
 - `kartu(radius:)`: 22 untuk baris, 24 untuk grafik, 26 untuk petunjuk.
 - `.pilTinta`, `.pilGaris`: tinggi minimum 56. Satu pil tinta per layar.
 - `TombolBulat` 52 pt, `Lencana` dan `TandaBuka` 42 pt.
-- `BarisBergambar`: langsung memulai latihan, jadi memakai tanda mulai, bukan panah. Gambar tetap seukuran aslinya; hanya langitnya mengikuti tinggi baris. Gambar pindah ke atas pada ukuran teks aksesibilitas.
+- `BarisBergambar`, `KartuLatihan`, `PetakLatihan`: latihan dengan karakternya. Gambar pindah ke atas atau hilang pada ukuran teks aksesibilitas.
+- `BarisLencana`, `BarisSakelar`, `BarisInfo`, `KartuCatatan`: baris dengan ikon atau karakter kecil.
+- `BarisPilihan`, `Kepingan`, `SusunanAlir`, `BilahKemajuan`: jawaban dan pilihan. Yang terpilih selalu punya tanda centang, bukan warna saja.
+- `LayarSesi` + `PanggungTokoh`: kepala tetap, isi bisa digulir, tombol di dasar. `silang` untuk layar yang ditutup, bukan dikembalikan.
+- Watch: `LayarJam`, `judulJam`, `.krem` (utama), `.lavender`, `.gelap`.
 - `LatarAwan`: latar sesi dan persiapan.
-- Grafik mingguan: garis tipis berarti hari tanpa momen, kotak putus-putus berarti hari belum tiba. Keduanya lebih pendek dari satu momen.
+- Grafik mingguan: garis tipis berarti hari tanpa latihan, kotak putus-putus berarti hari belum tiba. Keduanya lebih pendek dari satu menit.
 - `BilahTab`: pengganti tampilan bilah tab; `TabView` tetap menyimpan keadaannya. Label tidak membesar, tetapi tahan lama menampilkan versi besar.
 
 ## Gambar
 
-Karakter dan ikon diekspor dari Figma, dirender ulang 3x dengan latar transparan. Langit `KartuNapas` dan `KartuSekitar` dipisah menjadi warna `LangitNapas` dan `LangitSekitar`, yang redup di mode gelap. Ikon aplikasi memakai karakter yang sama. Jangan menggambar karakter baru di kode.
+Karakter, ikon, dan peta diekspor dari Figma. Jangan menggambar karakter baru di kode. Peta di "Bagikan lokasi" hanya ilustrasi, bukan lokasi pengguna.
 
-Lingkaran mangkuk ungu berarti Atur napas, matahari berarti Amati sekitar, bulan hanya untuk catatan jeda kecil.
+Satu karakter untuk satu latihan (`Aktivitas.tokoh`, `Bersama/Tokoh.xcassets`): hijau Amati sekitar, ungu Latihan napas, biru lembut Getaran tenang, jingga Relaksasi otot, merah muda Suara tenang, amplop Pesan untuk diri, berdua Orang tepercaya, buku Jurnal terpandu.
 
 ## Gerak
 
-Hanya karakter Atur napas yang bergerak, 4 detik per arah, mengikuti jam sesi sehingga ikut berhenti saat dijeda. Diam saat Kurangi Gerakan aktif. Pada ukuran teks aksesibilitas, gambar sesi disembunyikan supaya arahan dan waktu muat.
+Hanya karakter Latihan napas yang bergerak, mengikuti ritme pilihan pengguna dan jam sesi sehingga ikut berhenti saat dijeda. Diam saat Kurangi Gerakan aktif. Pada ukuran teks aksesibilitas, gambar sesi disembunyikan supaya arahan dan waktu muat.

@@ -24,10 +24,13 @@ Aksi dilakukan di Watch, sering saat tidak nyaman dan dengan satu tangan. iPhone
 
 ## Capabilities and Constraints
 
-- Dua latihan: Atur napas (60 detik) dan Amati sekitar. Ganti dan Selesai selalu terjangkau.
+- Delapan latihan di iPhone, enam di Watch. Semuanya bisa dipakai tanpa menjawab pertanyaan, akun, atau internet, kecuali menghubungi orang.
+- Saran muncul setelah enam pertanyaan dijawab, dari jawaban dan tanggapan eksplisit. Angka tubuh tidak dipakai untuk memilih latihan.
 - Tidak ada hitung mundur wajib, skor, diagnosis, atau pertanyaan yang menghalangi tindakan.
-- Angka tubuh tersembunyi sampai dibuka. Waktu momen dan waktu sampel selalu terpisah.
-- Ringkasan tujuh hari berisi jumlah per aktivitas dan tanggapan eksplisit; yang dilewati ditampilkan terpisah. Nilai energi 1–5 tidak ditanyakan (diputuskan 25 Desember 2026).
+- Ajakan mati sejak awal, paling banyak sekali sehari, netral di layar terkunci, dan menjelaskan alasannya setelah dibuka.
+- Waktu momen dan waktu sampel selalu terpisah.
+- Tinjauan berisi menit berlatih per tanggapan (Figma, 25 Desember 2026). Nilai energi 1–5 tidak ditanyakan.
+- Jurnal dan pesan tetap di iPhone, kecuali pesan untuk diri yang juga tampil di Watch. Belum ada AI.
 - Data simulasi tidak dicampur dengan data nyata.
 
 ## Brand Commitments
