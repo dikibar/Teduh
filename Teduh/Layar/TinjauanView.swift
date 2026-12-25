@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 enum TujuanTinjauan: Hashable {
@@ -30,9 +31,9 @@ struct TinjauanView: View {
                     AngkaMinggu(latihanSelesai: ringkasan.latihanSelesai, totalDurasi: ringkasan.totalDurasi)
                     if let tawaran = ruang.tawaran {
                         KartuTawaran(aktivitas: tawaran.aktivitas, kali: tawaran.kali) {
-                            ruang.seringkan(tawaran.aktivitas)
+                            ruang.terima(tawaran)
                         } tolak: {
-                            ruang.tolakTawaran(tawaran.aktivitas, kali: tawaran.kali)
+                            ruang.tolak(tawaran)
                         }
                     }
                     NavigationLink(value: TujuanTinjauan.dataDetak) {
@@ -248,37 +249,5 @@ private struct KartuTawaran: View {
     @ViewBuilder private var tombol: some View {
         Button("Ya, boleh", action: terima).buttonStyle(.pilTinta)
         Button("Jangan dulu", action: tolak).buttonStyle(.pilGaris)
-    }
-}
-
-/// Mengambil sampel di sekitar momen dari Apple Health, hanya bila pengguna sudah menyalakannya.
-private struct MemuatDetail: View {
-    @Environment(RuangTeduh.self) private var ruang
-    let momen: Momen
-    @State private var detak = KeadaanDetak.memuat
-
-    var body: some View {
-        DetailMomenView(momen: momen, detak: detak) { Task { await muat() } }
-            .toolbarVisibility(.visible, for: .navigationBar)
-            .task { await muat() }
-    }
-
-    private func muat() async {
-        guard ruang.pengaturanAjakan.detak else {
-            detak = .mati
-            return
-        }
-        guard let rentang = JendelaTinjauan.rentang(untuk: momen.waktu, sekarang: .now)
-        else {
-            detak = .kosong
-            return
-        }
-        detak = .memuat
-        do {
-            let sampel = try await PembacaHealthKit().sampel(dalam: rentang)
-            detak = sampel.isEmpty ? .kosong : .ada(sampel)
-        } catch {
-            detak = .gagal
-        }
     }
 }

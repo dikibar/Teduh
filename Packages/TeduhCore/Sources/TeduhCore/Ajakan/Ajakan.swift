@@ -18,6 +18,7 @@ public struct Ajakan: Codable, Hashable, Identifiable, Sendable {
     public var dibuka: Bool
     /// Terpisah dari manfaat latihan. `nil` berarti belum dijawab.
     public var ketepatan: KetepatanWaktu?
+    public var dinilaiPada: Date?
 
     public init(
         id: UUID = UUID(), waktu: Date, waktuUkur: Date, bpm: Int, pola: PolaPribadi?, aktivitas: Aktivitas,
@@ -66,9 +67,9 @@ public struct PengaturanAjakan: Codable, Hashable, Sendable {
     public private(set) var jeda: Jeda?
     /// Pilihan jeda terbaru yang menang, dari iPhone maupun Watch, walau kabarnya tiba terlambat.
     public private(set) var jedaDiubah: Date?
-    /// Hanya waktu, tanpa angka. Bertahan saat riwayat dihapus, supaya batas sekali sehari tetap berlaku.
-    public var ajakanTerakhir: Date?
-    public var latihanTerakhir: Date?
+    /// Waktu ajakan dan latihan terakhir, tanpa angka. Bertahan saat riwayat dihapus, supaya batas ajakan tetap berlaku.
+    public private(set) var ajakanSepekan: [Date]?
+    public private(set) var latihanTerakhir: Date?
 
     public init() {}
 
@@ -89,6 +90,23 @@ public struct PengaturanAjakan: Codable, Hashable, Sendable {
     public mutating func akhiriJeda(pada kini: Date) {
         jeda = nil
         jedaDiubah = kini
+    }
+
+    public mutating func ingat(ajakan: [Date], pada kini: Date, kalender: Calendar = .teduh) {
+        let batas = kalender.hari(-7, dari: kini)
+        ajakanSepekan = Set((ajakanSepekan ?? []) + ajakan).filter { $0 > batas }.sorted()
+    }
+
+    public mutating func lupakan(ajakan: Date) {
+        ajakanSepekan?.removeAll { $0 == ajakan }
+    }
+
+    /// Latihan yang sudah tidak memengaruhi ajakan tidak ikut disimpan.
+    public mutating func ingat(latihan: Date?, pada kini: Date) {
+        let terakhir = [latihanTerakhir, latihan].compactMap { $0 }.max()
+        latihanTerakhir = terakhir.flatMap {
+            kini.timeIntervalSince($0) < PenimbangAjakan.jedaSetelahLatihan ? $0 : nil
+        }
     }
 }
 

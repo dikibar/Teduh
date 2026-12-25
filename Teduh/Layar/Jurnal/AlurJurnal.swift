@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Menulis dengan pertanyaan yang tersimpan di iPhone. Isinya hanya di memori sampai pengguna memilih menyimpannya.

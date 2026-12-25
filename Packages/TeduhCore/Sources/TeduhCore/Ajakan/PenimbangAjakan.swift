@@ -13,6 +13,11 @@ public struct PenimbangAjakan: Sendable {
     /// Paling banyak empat hari dengan ajakan dalam tujuh hari, supaya selalu ada hari tanpa ajakan.
     public static let hariPerMinggu = 4
 
+    /// Detak biasanya masih berubah sesudah latihan.
+    public static let jedaSetelahLatihan: TimeInterval = 3600
+
+    /// Ajakan mati sampai semua pertanyaan dijawab.
+    public var jawabanLengkap: Bool
     public var pengaturan: PengaturanAjakan
     public var kesediaan: KesediaanAjakan
     public var waktuTenang: WaktuTenang?
@@ -22,12 +27,13 @@ public struct PenimbangAjakan: Sendable {
     public var kalender: Calendar
 
     public init(
-        pengaturan: PengaturanAjakan, kesediaan: KesediaanAjakan?, waktuTenang: WaktuTenang?,
-        pola: PolaPribadi?, ajakan: [Ajakan], latihanTerakhir: Date?, kalender: Calendar = .teduh
+        pengaturan: PengaturanAjakan, jawaban: Jawaban, pola: PolaPribadi?, ajakan: [Ajakan],
+        latihanTerakhir: Date?, kalender: Calendar = .teduh
     ) {
+        jawabanLengkap = jawaban.lengkap
         self.pengaturan = pengaturan
-        self.kesediaan = kesediaan ?? .jangan
-        self.waktuTenang = waktuTenang
+        kesediaan = jawaban.ajakan ?? .jangan
+        waktuTenang = jawaban.waktuTenang
         self.pola = pola
         self.ajakan = ajakan
         self.latihanTerakhir = latihanTerakhir
@@ -35,15 +41,15 @@ public struct PenimbangAjakan: Sendable {
     }
 
     public func timbang(_ sampel: SampelDetak, pada kini: Date) -> Keputusan {
-        guard pengaturan.notifikasi, pengaturan.detak, kesediaan != .jangan else { return .lewati(.mati) }
+        guard jawabanLengkap, pengaturan.notifikasi, pengaturan.detak, kesediaan != .jangan
+        else { return .lewati(.mati) }
         if pengaturan.dijeda(pada: kini) { return .lewati(.dijeda) }
         if waktuTenang?.berlaku(padaJam: kalender.component(.hour, from: kini)) == true {
             return .lewati(.waktuTenang)
         }
         if let alasan = alasanFrekuensi(kini) { return .lewati(alasan) }
-        // Detak biasanya masih berubah sesudah latihan.
         let latihan = [latihanTerakhir, pengaturan.latihanTerakhir].compactMap { $0 }.max()
-        if let latihan, kini.timeIntervalSince(latihan) < 3600 {
+        if let latihan, kini.timeIntervalSince(latihan) < Self.jedaSetelahLatihan {
             return .lewati(.baruBerlatih)
         }
 
@@ -64,7 +70,7 @@ public struct PenimbangAjakan: Sendable {
         let hariIni = kalender.startOfDay(for: kini)
         // Tanpa ganda: ajakan terakhir biasanya juga ada di riwayat.
         let hariAjakan = Set(
-            (ajakan.map(\.waktu) + [pengaturan.ajakanTerakhir].compactMap { $0 }).map(kalender.startOfDay))
+            (ajakan.map(\.waktu) + (pengaturan.ajakanSepekan ?? [])).map(kalender.startOfDay))
         let selisih = hariAjakan.compactMap { kalender.dateComponents([.day], from: $0, to: hariIni).day }
         if selisih.contains(where: { $0 <= 0 }) { return .sudahAda }
 

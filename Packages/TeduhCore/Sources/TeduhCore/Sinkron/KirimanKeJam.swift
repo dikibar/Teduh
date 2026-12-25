@@ -30,6 +30,8 @@ public struct KirimanKeJam: Codable, Hashable, Sendable {
         var hasil = self
         hasil.pesan = pesan ?? lama.pesan
         hasil.orang = orang ?? lama.orang
+        // Riwayat yang sudah dihapus tidak boleh kembali.
+        hasil.hapusSebelum = [hapusSebelum, lama.hapusSebelum].compactMap { $0 }.max()
         return hasil
     }
 
@@ -41,7 +43,7 @@ public struct KirimanKeJam: Codable, Hashable, Sendable {
 public enum KirimanKePonsel: Codable, Hashable, Sendable {
     case momen(Momen)
     /// Dikirim saat ajakan dibuka, lalu sekali lagi bila ketepatan waktunya dijawab.
-    case ajakan(id: UUID, ketepatan: KetepatanWaktu?)
+    case ajakan(id: UUID, ketepatan: KetepatanWaktu?, pada: Date)
     case jeda(LamaJeda, sejak: Date)
 
     public func data() throws -> Data { try JSONEncoder().encode(self) }

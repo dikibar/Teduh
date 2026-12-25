@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Mencatat waktu ini saja (R3). Tersimpan begitu layar terbuka dan bisa diurungkan.
@@ -16,7 +17,7 @@ struct PenandaView: View {
                 .foregroundStyle(Color(.lila))
                 .accessibilityHidden(true)
             Text("Ditandai pukul \(waktu, format: .dateTime.hour().minute())").font(.headline)
-            if ruang.laci?.gagalMenyimpan == true {
+            if ruang.gagalMenyimpan {
                 Text("Belum tersimpan. Kosongkan ruang di jam, lalu coba lagi.")
                     .font(.footnote)
                     .foregroundStyle(Color(.teksLembut))

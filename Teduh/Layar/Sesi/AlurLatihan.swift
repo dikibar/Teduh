@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Yang dicatat dari satu latihan. Sesi yang diakhiri lebih awal tidak pernah dianggap selesai (R2).

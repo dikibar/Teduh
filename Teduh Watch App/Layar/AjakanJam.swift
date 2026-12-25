@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 import UserNotifications
 import WatchKit
@@ -32,7 +33,7 @@ struct KenapaView: View {
 
     /// Jurnal dan relaksasi otot hanya ada di iPhone, jadi di sini diganti yang bisa langsung dimulai.
     private var aktivitas: Aktivitas {
-        Aktivitas.pilihanJam.contains(ajakan.aktivitas) ? ajakan.aktivitas : ruang.saran ?? .amatiSekitar
+        Aktivitas.diWatch.contains(ajakan.aktivitas) ? ajakan.aktivitas : ruang.saran ?? .amatiSekitar
     }
 
     var body: some View {
@@ -59,14 +60,7 @@ struct KenapaView: View {
                 .font(.footnote)
                 .foregroundStyle(Color(.teksLembut))
                 .padding(.bottom, 6)
-                NavigationLink(value: Tujuan.dariAjakan(ajakan.id, aktivitas)) {
-                    HStack(spacing: 6) {
-                        Image(.ikonPlay).resizable().frame(width: 16, height: 16).accessibilityHidden(true)
-                        Text(aktivitas.nama)
-                    }
-                }
-                .buttonStyle(.krem)
-                .accessibilityLabel("Mulai \(String(localized: aktivitas.nama))")
+                TombolMulaiAjakan(ajakan: ajakan.id, aktivitas: aktivitas)
                 NavigationLink("Pilih yang lain", value: Tujuan.daftar).buttonStyle(.gelap)
                 NavigationLink("Jeda ajakan", value: Tujuan.jeda).buttonStyle(.gelap)
                 Text("Penyebabnya bisa macam-macam. Ini bukan diagnosis.")
@@ -77,6 +71,45 @@ struct KenapaView: View {
             .multilineTextAlignment(.center)
         }
         .judulJam("Kenapa?")
+    }
+}
+
+/// iPhone sedang jauh atau belum sempat mengirim alasannya. Latihan tidak perlu menunggu (R1).
+struct MenungguPenjelasanView: View {
+    @Environment(RuangJam.self) private var ruang
+    let ajakan: Ajakan.ID
+
+    var body: some View {
+        let aktivitas = ruang.saran ?? .amatiSekitar
+        ScrollView {
+            VStack(spacing: 6) {
+                Text("Penjelasannya belum sampai dari iPhone").font(.headline)
+                Text("Kamu tetap bisa mulai sekarang.")
+                    .font(.footnote)
+                    .foregroundStyle(Color(.teksLembut))
+                    .padding(.bottom, 6)
+                TombolMulaiAjakan(ajakan: ajakan, aktivitas: aktivitas)
+                NavigationLink("Pilih yang lain", value: Tujuan.daftar).buttonStyle(.gelap)
+            }
+            .multilineTextAlignment(.center)
+        }
+        .judulJam("Kenapa?")
+    }
+}
+
+private struct TombolMulaiAjakan: View {
+    let ajakan: Ajakan.ID
+    let aktivitas: Aktivitas
+
+    var body: some View {
+        NavigationLink(value: Tujuan.dariAjakan(ajakan, aktivitas)) {
+            HStack(spacing: 6) {
+                Image(.ikonPlay).resizable().frame(width: 16, height: 16).accessibilityHidden(true)
+                Text(aktivitas.nama)
+            }
+        }
+        .buttonStyle(.krem)
+        .accessibilityLabel("Mulai \(String(localized: aktivitas.nama))")
     }
 }
 

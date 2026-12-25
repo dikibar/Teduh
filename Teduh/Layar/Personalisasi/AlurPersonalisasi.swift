@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Sambutan, enam pertanyaan, izin, lalu saran pertama. Setiap jawaban langsung tersimpan, jadi alur ini bisa dilanjutkan kapan saja.
@@ -30,14 +31,13 @@ struct AlurPersonalisasi: View {
         switch langkah {
         case .sambutan:
             SambutanView {
-                ruang.sudahDisambut = true
+                ruang.tandaiDisambut()
                 langkah = .tanya(ruang.jawaban.pertanyaanBerikutnya ?? .situasi)
             } langsung: {
-                ruang.sudahDisambut = true
+                ruang.tandaiDisambut()
                 pilihLain()
             }
         case .tanya(let pertanyaan):
-            @Bindable var ruang = ruang
             VStack(spacing: 0) {
                 KepalaPertanyaan(nomor: pertanyaan.nomor) {
                     if let sebelumnya = pertanyaan.sebelumnya {
@@ -46,7 +46,7 @@ struct AlurPersonalisasi: View {
                         tutup()
                     }
                 }
-                LembarPertanyaan(pertanyaan: pertanyaan, jawaban: $ruang.jawaban) {
+                LembarPertanyaan(pertanyaan: pertanyaan, jawaban: jawaban) {
                     Button("Lanjut") { lanjut(dari: pertanyaan) }
                         .buttonStyle(.pilTinta)
                         .disabled(!ruang.jawaban.terjawab(pertanyaan))
@@ -64,6 +64,14 @@ struct AlurPersonalisasi: View {
                     mulai: { mulai(saran) },
                     pilihLain: pilihLain)
             }
+        }
+    }
+
+    private var jawaban: Binding<Jawaban> {
+        Binding {
+            ruang.jawaban
+        } set: {
+            ruang.simpan($0)
         }
     }
 
@@ -226,6 +234,7 @@ struct IzinView: View {
     @State private var notifikasi = false
     @State private var detak = false
     @State private var menyimpan = false
+    @State private var detakGagal = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -280,9 +289,13 @@ struct IzinView: View {
                 Button("Simpan pilihan") {
                     menyimpan = true
                     Task {
-                        if notifikasi { _ = await layanan.ubahNotifikasi(true) }
-                        if detak { _ = await layanan.ubahDetak(true) }
-                        lanjut()
+                        // Penolakan baru saja dipilih pengguna di dialog sistem, jadi tidak ditanyakan lagi.
+                        if notifikasi { await layanan.ubahNotifikasi(true) }
+                        if detak, await !layanan.ubahDetak(true) {
+                            detakGagal = true
+                        } else {
+                            lanjut()
+                        }
                     }
                 }
                 .buttonStyle(.pilTinta)
@@ -293,33 +306,6 @@ struct IzinView: View {
             .padding(.vertical, 8)
         }
         .background(Color(.latarTeduh))
-    }
-}
-
-struct BarisSakelar: View {
-    let gambar: ImageResource
-    let judul: LocalizedStringKey
-    let keterangan: Text
-    @Binding var menyala: Bool
-
-    var body: some View {
-        Toggle(isOn: $menyala) {
-            HStack(spacing: 14) {
-                Lencana(gambar: Image(gambar), gaya: .lavender)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(judul)
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(Color(.teksUtama))
-                    keterangan
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
-                }
-            }
-        }
-        .tint(Color(.sakelar))
-        .padding(.leading, 14)
-        .padding(.trailing, 16)
-        .padding(.vertical, 12)
-        .kartu()
+        .peringatanDetakGagal($detakGagal, sesudah: lanjut)
     }
 }

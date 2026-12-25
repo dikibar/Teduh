@@ -1,5 +1,6 @@
 #if DEBUG
     import SwiftUI
+    import TeduhAplikasi
     import TeduhCore
 
     /// Daftar semua layar rancangan dengan data contoh. Tidak ikut dalam versi rilis.
@@ -147,11 +148,16 @@
             _ruang = State(initialValue: Self.ruang(layar))
         }
 
+        private var tinjauan: TinjauanDetak { TinjauanDetak(ruang: ruang, pembaca: PembacaContoh()) }
+
         var body: some View {
             isi.environment(ruang).environment(
                 Koneksi(tersambung: layar != .berandaLuring && layar != .lokasiLuring)
             )
-            .environment(LayananAjakan(ruang: ruang))
+            .environment(tinjauan)
+            .environment(
+                LayananAjakan(
+                    ruang: ruang, tinjauan: tinjauan, pembaca: PembacaContoh(), penyampai: PenyampaiContoh()))
         }
 
         private static func ruang(_ layar: LayarContoh) -> RuangTeduh {
@@ -161,7 +167,8 @@
             default:
                 RuangTeduh(
                     contoh: Contoh.momen, pesan: Contoh.pesan, jawaban: Contoh.jawaban, ajakan: Contoh.ajakan,
-                    hariTanpaAjakan: Contoh.hariTanpa, orang: Contoh.orang, jurnal: Contoh.jurnal)
+                    hariTanpaAjakan: Contoh.hariTanpa, orang: Contoh.orang, jurnal: Contoh.jurnal,
+                    detakMenyala: layar == .dataDetak)
             }
         }
 
@@ -210,7 +217,7 @@
                 Color.gray.sheet(isPresented: .constant(true)) { HapusJurnalView(tanggal: "22 Oktober") {} }
             case .jeda: Color.gray.sheet(isPresented: .constant(true)) { JedaAjakanView() }
             case .dataDetak:
-                NavigationStack { DataDetakView(contoh: (Contoh.rentang, Contoh.ajakan[0].pola)) }
+                NavigationStack { DataDetakView() }
             case .riwayat: NavigationStack { RiwayatView(momen: Contoh.momen) }
             case .persiapan: PersiapanView(izinkan: {}, lanjutTanpaData: {})
             case .detailTertutup: detail(.ada(Contoh.detak), terbuka: false)
@@ -245,7 +252,7 @@
             AlurLatihan(aktivitas: aktivitas, tutup: {}, pilihLain: {})
         }
 
-        private func detail(_ detak: KeadaanDetak, terbuka: Bool) -> some View {
+        private func detail(_ detak: KeadaanDetak<[SampelDetak]>, terbuka: Bool) -> some View {
             NavigationStack {
                 DetailMomenView(momen: Contoh.momen[0], detak: detak, angkaAwalnyaTerbuka: terbuka)
             }

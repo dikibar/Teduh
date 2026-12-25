@@ -73,7 +73,16 @@
         }
       }
     },
-    "%lld dari 6 pertanyaan sudah dijawab" : {},
+    "%lld dari %lld pertanyaan sudah dijawab" : {
+      "localizations" : {
+        "id" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld dari %2$lld pertanyaan sudah dijawab"
+          }
+        }
+      }
+    },
     "%lld detak per menit" : {},
     "%lld menit" : {},
     "%lld minggu lalu" : {},
@@ -104,7 +113,6 @@
     "1 jam" : {},
     "21.00 sampai 05.00" : {},
     "3 menit" : {},
-    "6 menit" : {},
     "Ada ajakan" : {},
     "Ada hari yang sengaja tanpa ajakan." : {},
     "Ada lagi yang ingin kamu tulis?" : {},
@@ -130,6 +138,7 @@
     "Api unggun" : {},
     "Aplikasi Telepon akan terbuka." : {},
     "Aplikasinya tidak bisa dibuka" : {},
+    "Apple Health belum bisa dibuka. Kamu bisa mencobanya lagi nanti di Profil." : {},
     "Atas" : {},
     "Atau pilih sendiri" : {},
     "Atur waktu berhenti" : {},
@@ -172,7 +181,7 @@
     "Biasanya saat diam %@ bpm." : {},
     "Biasanya, apa yang bikin kamu cemas?" : {},
     "Bingung mulai dari mana? Coba ini" : {},
-    "Bisa dinyalakan setelah 6 pertanyaan dijawab" : {},
+    "Bisa dinyalakan setelah %lld pertanyaan dijawab" : {},
     "Bisa telepon?" : {},
     "Boleh" : {},
     "Boleh cerita sedikit? Nggak wajib, kok." : {},
@@ -200,6 +209,7 @@
     "Dari kamu, %@" : {},
     "Dari sini, Teduh bisa menyiapkan contoh yang dekat dengan keseharianmu." : {},
     "Data belum bisa dibaca." : {},
+    "Data detak belum bisa dinyalakan" : {},
     "Data detak jantung" : {},
     "Data detak jantung belum dinyalakan. Kamu bisa menyalakannya di Profil." : {},
     "Datanya terlambat sampai." : {},

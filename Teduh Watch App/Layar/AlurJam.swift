@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 import WatchKit
 
@@ -21,7 +22,7 @@ struct AlurJam: View {
             if sudahDitanggapi, let ajakan {
                 WaktuAjakanView { ketepatan in
                     if let ketepatan { ruang.nilaiWaktu(ajakan, ketepatan) }
-                    ruang.ajakanTerbuka = nil
+                    ruang.tutupAjakan()
                 }
             } else if let tercatat {
                 TanggapanJam { respons in
@@ -41,7 +42,6 @@ struct AlurJam: View {
             }
         }
         .onAppear {
-            ruang.latihanDimulai()
             if perluSesiPanjang { sesiPanjang.mulai() }
         }
         .onDisappear {

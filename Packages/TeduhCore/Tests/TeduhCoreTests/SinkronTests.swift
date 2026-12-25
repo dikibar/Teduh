@@ -16,4 +16,12 @@ struct SinkronTests {
         let kiriman = KirimanKeJam(pesan: [pesan], saran: [.amatiSekitar], hapusSebelum: .now)
         #expect(try KirimanKeJam(data: kiriman.data()) == kiriman)
     }
+
+    @Test func waktuPenghapusanHanyaMaju() {
+        let kini = Date.now
+        let lama = KirimanKeJam(hapusSebelum: kini)
+        #expect(KirimanKeJam(hapusSebelum: nil).melengkapi(lama).hapusSebelum == kini)
+        #expect(KirimanKeJam(hapusSebelum: kini - 60).melengkapi(lama).hapusSebelum == kini)
+        #expect(KirimanKeJam(hapusSebelum: kini + 60).melengkapi(lama).hapusSebelum == kini + 60)
+    }
 }

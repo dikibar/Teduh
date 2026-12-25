@@ -49,6 +49,18 @@ public final class Laci {
         }
     }
 
+    /// `false` berarti berkasnya ada tetapi belum bisa dibuka, jadi isinya belum diketahui.
+    public func siap(_ nama: String) -> Bool { berkas != nil && !terkunci.contains(nama) }
+
+    /// Isi terakhir sudah berada di berkas, bukan hanya di memori.
+    public func tersimpan(_ nama: String) -> Bool { siap(nama) && tertunda[nama] == nil }
+
+    /// Salinan berkas rusak ikut dibuang saat pengguna menghapus datanya.
+    public func buangSisihan(_ nama: String) {
+        // Biasanya memang tidak ada. Bila gagal, dicoba lagi pada penghapusan berikutnya.
+        try? berkas?.buangSisihan(nama)
+    }
+
     public func terbaca(_ nama: String) -> Bool { !tidakTerbaca.contains(nama) }
 
     /// Dipanggil saat aplikasi dibuka lagi.

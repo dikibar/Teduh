@@ -1,14 +1,12 @@
 import Charts
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 struct DataDetakView: View {
     @Environment(RuangTeduh.self) private var ruang
-    @Environment(LayananAjakan.self) private var layanan
-    var contoh: (hari: [RentangHari], pola: PolaPribadi?)?
-    @State private var hari: [RentangHari]?
-    @State private var pola: PolaPribadi?
-    @State private var gagal = false
+    @Environment(TinjauanDetak.self) private var tinjauan
+    @State private var detak = KeadaanDetak<DetakSepekan>.memuat
 
     var body: some View {
         ScrollView {
@@ -31,7 +29,7 @@ struct DataDetakView: View {
                 JudulBagian(judul: "Riwayat ajakan").padding(.top, 6)
                 RiwayatAjakan(
                     ajakan: ruang.ajakan, tanpa: ruang.hariTanpaAjakan,
-                    denganAngka: contoh != nil || ruang.pengaturanAjakan.detak)
+                    denganAngka: ruang.pengaturanAjakan.detak)
                 BarisInfo(gambar: .ikonInfo, teks: Text("Ini kebiasaanmu saat diam, bukan batas aman."))
             }
             .padding(.horizontal, 20)
@@ -45,44 +43,30 @@ struct DataDetakView: View {
     }
 
     @ViewBuilder private var isi: some View {
-        if contoh == nil, !ruang.pengaturanAjakan.detak {
+        switch detak {
+        case .memuat:
+            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+        case .ada(let sepekan):
+            GrafikRentang(hari: sepekan.hari, pola: sepekan.pola, hariAjakan: hariAjakan)
+        case .kosong:
+            Text("Belum ada pengukuran saat diam dalam tujuh hari terakhir.")
+                .font(.subheadline)
+                .foregroundStyle(Color(.teksKedua))
+        case .gagal:
+            Text("Data belum bisa dibaca.").font(.subheadline)
+            Button("Coba lagi") { Task { await muat() } }.frame(minHeight: 44)
+        case .mati:
             Text("Data detak jantung belum dinyalakan. Kamu bisa menyalakannya di Profil.")
                 .font(.subheadline)
                 .foregroundStyle(Color(.teksKedua))
-        } else if gagal {
-            Text("Data belum bisa dibaca.").font(.subheadline)
-            Button("Coba lagi") { Task { await muat() } }.frame(minHeight: 44)
-        } else if let hari {
-            if hari.isEmpty {
-                Text("Belum ada pengukuran saat diam dalam tujuh hari terakhir.")
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.teksKedua))
-            } else {
-                GrafikRentang(hari: hari, pola: pola, hariAjakan: hariAjakan)
-            }
-        } else {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
         }
     }
 
     private var hariAjakan: Set<Date> { Set(ruang.ajakan.map { Calendar.teduh.startOfDay(for: $0.waktu) }) }
 
     private func muat() async {
-        if let contoh {
-            hari = contoh.hari
-            pola = contoh.pola
-            return
-        }
-        guard ruang.pengaturanAjakan.detak else { return }
-        gagal = false
-        do {
-            let awal = Calendar.teduh.tujuhHari(sampai: .now)[0]
-            hari = RentangHari.dari(
-                try await PembacaHealthKit().sampel(dalam: DateInterval(start: awal, end: .now)))
-            pola = try await layanan.pola()
-        } catch {
-            gagal = true
-        }
+        detak = .memuat
+        detak = await tinjauan.sepekan()
     }
 }
 

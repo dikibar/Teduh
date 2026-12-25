@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 struct LayarUtama: View {
@@ -103,7 +104,7 @@ struct LayarUtama: View {
     private func bukaAjakan() {
         guard let ajakan = ruang.ajakanTerbuka else { return }
         if case .latihan = penutup { return }
-        ruang.ajakanTerbuka = nil
+        ruang.tutupAjakan()
         penutup = .ajakan(ajakan)
     }
 }

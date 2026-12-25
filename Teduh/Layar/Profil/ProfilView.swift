@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 enum TujuanProfil: Hashable {
@@ -9,11 +10,13 @@ enum TujuanProfil: Hashable {
 struct ProfilView: View {
     @Environment(RuangTeduh.self) private var ruang
     @Environment(LayananAjakan.self) private var layanan
+    @Environment(\.openURL) private var bukaAlamat
     let lanjutkanPertanyaan: () -> Void
     let bukaJurnal: () -> Void
     @State private var menjeda = false
     @State private var konfirmasiHapus = false
     @State private var perluPengaturan = false
+    @State private var detakGagal = false
 
     var body: some View {
         NavigationStack {
@@ -77,10 +80,11 @@ struct ProfilView: View {
                     "Latihan, momen, dan ajakan di iPhone dan Apple Watch akan dihapus dan tidak bisa dikembalikan."
                 )
             }
+            .peringatanDetakGagal($detakGagal)
             .alert("Notifikasi dimatikan di iPhone", isPresented: $perluPengaturan) {
                 Button("Buka Pengaturan") {
                     if let alamat = URL(string: UIApplication.openNotificationSettingsURLString) {
-                        UIApplication.shared.open(alamat)
+                        bukaAlamat(alamat)
                     }
                 }
                 Button("Nanti saja", role: .cancel) {}
@@ -103,7 +107,9 @@ struct ProfilView: View {
             Button(action: lanjutkanPertanyaan) {
                 BarisLencana(
                     gambar: .ikonSliders, judul: Text("Jawabanmu"),
-                    keterangan: Text("\(ruang.jawaban.jumlahTerjawab) dari 6 pertanyaan sudah dijawab")
+                    keterangan: Text(
+                        "\(ruang.jawaban.jumlahTerjawab) dari \(Jawaban.Pertanyaan.allCases.count) pertanyaan sudah dijawab"
+                    )
                 ) { Panah() }
             }
             .buttonStyle(.plain)
@@ -113,7 +119,7 @@ struct ProfilView: View {
     @ViewBuilder private var barisJeda: some View {
         let dijeda = ruang.pengaturanAjakan.dijeda(pada: .now)
         Button {
-            if dijeda { ruang.pengaturanAjakan.akhiriJeda(pada: .now) } else { menjeda = true }
+            if dijeda { ruang.akhiriJeda() } else { menjeda = true }
         } label: {
             BarisLencana(
                 gambar: .ikonBellOff, judul: Text("Jeda ajakan"),
@@ -131,7 +137,9 @@ struct ProfilView: View {
     }
 
     private var keteranganNotifikasi: Text {
-        if !ruang.jawaban.lengkap { return Text("Bisa dinyalakan setelah 6 pertanyaan dijawab") }
+        if !ruang.jawaban.lengkap {
+            return Text("Bisa dinyalakan setelah \(Jawaban.Pertanyaan.allCases.count) pertanyaan dijawab")
+        }
         if ruang.jawaban.ajakan == .jangan { return Text("Mati, karena kamu memilih Jangan dulu") }
         return ruang.jawaban.ajakan == .jarang
             ? Text("Lebih jarang dari sekali sehari") : Text("Paling banyak sekali sehari")
@@ -142,7 +150,7 @@ struct ProfilView: View {
             ruang.pengaturanAjakan.notifikasi
         } set: { baru in
             guard ruang.jawaban.lengkap || !baru else { return lanjutkanPertanyaan() }
-            Task { if await !layanan.ubahNotifikasi(baru) { perluPengaturan = true } }
+            Task { perluPengaturan = await layanan.ubahNotifikasi(baru) == .ditolakSistem }
         }
     }
 
@@ -150,7 +158,7 @@ struct ProfilView: View {
         Binding {
             ruang.pengaturanAjakan.detak
         } set: { baru in
-            Task { _ = await layanan.ubahDetak(baru) }
+            Task { detakGagal = await !layanan.ubahDetak(baru) }
         }
     }
 }
@@ -195,7 +203,6 @@ private struct JawabanmuView: View {
 
 private struct UbahJawabanView: View {
     @Environment(RuangTeduh.self) private var ruang
-    @Environment(LayananAjakan.self) private var layanan
     @Environment(\.dismiss) private var tutup
     let pertanyaan: Jawaban.Pertanyaan
     /// Baru berlaku setelah disimpan, jadi jawaban lama tidak hilang di tengah jalan.
@@ -204,8 +211,7 @@ private struct UbahJawabanView: View {
     var body: some View {
         LembarPertanyaan(pertanyaan: pertanyaan, jawaban: $jawaban, diProfil: true) {
             Button("Simpan") {
-                ruang.jawaban = jawaban
-                Task { await layanan.cocokkanIzin() }
+                ruang.simpan(jawaban)
                 tutup()
             }
             .buttonStyle(.pilTinta)

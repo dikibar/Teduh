@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Dibuka dari notifikasi. Angkanya langsung terlihat karena pengguna baru saja membukanya, lengkap dengan waktu ukur.

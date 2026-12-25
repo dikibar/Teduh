@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Dari daftar orang sampai aplikasi Pesan atau Telepon. Teduh tidak pernah mengirim sendiri dan tidak membaca lokasi.
@@ -354,7 +355,6 @@ private struct AturOrangView: View {
             Spacer(minLength: 0)
         } bawah: {
             Button("Simpan pesan") {
-                orang.pesan = orang.pesan.trimmingCharacters(in: .whitespacesAndNewlines)
                 ruang.simpan(orang)
                 kembali()
             }

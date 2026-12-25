@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 struct LatihanView: View {
@@ -12,7 +13,7 @@ struct LatihanView: View {
                     .padding(.leading, 8)
                     .padding(.bottom, 2)
                 PetakLatihan(
-                    aktivitas: Aktivitas.tersedia, keterangan: { $0.keterangan(ruang) }, buka: mulai)
+                    aktivitas: Aktivitas.allCases, keterangan: { $0.keterangan(ruang) }, buka: mulai)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 8)

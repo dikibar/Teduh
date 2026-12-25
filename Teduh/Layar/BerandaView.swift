@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Saran utama setelah semua pertanyaan dijawab; sebelum itu, latihan dipilih sendiri.
@@ -19,7 +20,7 @@ struct BerandaView: View {
                 )
                 .padding(.leading, 8)
                 .padding(.bottom, 4)
-                if let laci = ruang.laci { CatatanPenyimpanan(laci: laci) }
+                CatatanPenyimpanan(gagal: ruang.gagalMenyimpan, adaRusak: ruang.adaBerkasRusak)
                 if !koneksi.tersambung {
                     BerandaLuring(mulai: mulai)
                 } else if let utama = ruang.saran.first {
@@ -67,9 +68,10 @@ extension Aktivitas {
     @MainActor
     func keterangan(_ ruang: RuangTeduh) -> Text {
         switch self {
-        case .amatiSekitar, .aturNapas: Text("3 menit")
+        case .amatiSekitar: Text("3 menit")
+        case .aturNapas: Text("\(ruang.pengaturanNapas.menit) menit")
         case .getaranTenang: Text("Di Apple Watch")
-        case .relaksasiOtot: Text("6 menit")
+        case .relaksasiOtot: Text("\(Int(SesiOtot.durasi / 60)) menit")
         case .suaraTenang: Text("Selama yang kamu mau")
         case .pesanDiri:
             ruang.pesan.isEmpty ? Text("Tulis pesan pertamamu") : Text("\(ruang.pesan.count) pesan")
@@ -198,15 +200,16 @@ private struct BerandaLuring: View {
 }
 
 private struct CatatanPenyimpanan: View {
-    let laci: Laci
+    let gagal: Bool
+    let adaRusak: Bool
 
     var body: some View {
-        if laci.gagalMenyimpan {
+        if gagal {
             BarisLencana(
                 gambar: .ikonInfo, gaya: .mentega, judul: Text("Catatanmu belum tersimpan"),
                 keterangan: Text(
                     "Latihan tetap bisa dipakai. Coba buka ulang Teduh atau kosongkan ruang di iPhone."))
-        } else if laci.adaBerkasRusak {
+        } else if adaRusak {
             BarisLencana(
                 gambar: .ikonInfo, gaya: .mentega, judul: Text("Sebagian catatan lama tidak bisa dibuka"),
                 keterangan: Text("Catatan baru tetap tersimpan seperti biasa."))

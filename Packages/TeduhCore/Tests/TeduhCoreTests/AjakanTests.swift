@@ -22,8 +22,19 @@ struct AjakanTests {
         pengaturan.notifikasi = true
         pengaturan.detak = true
         return PenimbangAjakan(
-            pengaturan: pengaturan, kesediaan: kesediaan, waktuTenang: .malam, pola: pola, ajakan: ajakan,
+            pengaturan: pengaturan, jawaban: jawaban(kesediaan), pola: pola, ajakan: ajakan,
             latihanTerakhir: nil, kalender: kalender)
+    }
+
+    private func jawaban(_ kesediaan: KesediaanAjakan) -> Jawaban {
+        var hasil = Jawaban()
+        hasil.situasi = [.kerjaan]
+        hasil.pengalaman = [.berdebar]
+        hasil.napas = .nyaman
+        hasil.bantuan = [.amati]
+        hasil.waktuTenang = .malam
+        hasil.ajakan = kesediaan
+        return hasil
     }
 
     private func sampel(_ bpm: Double = 92, _ gerak: KonteksGerak = .diam, umur: TimeInterval = 120)
@@ -50,6 +61,9 @@ struct AjakanTests {
         mati.pengaturan = PengaturanAjakan()
         #expect(mati.timbang(sampel(), pada: waktu(24)) == .lewati(.mati))
         #expect(penimbang(kesediaan: .jangan).timbang(sampel(), pada: waktu(24)) == .lewati(.mati))
+        var belumLengkap = penimbang()
+        belumLengkap.jawabanLengkap = false
+        #expect(belumLengkap.timbang(sampel(), pada: waktu(24)) == .lewati(.mati))
     }
 
     @Test func dataRaguTidakMenjadiAlasan() {
@@ -101,7 +115,7 @@ struct AjakanTests {
 
     @Test func kirimanDariJamUtuh() throws {
         let semua: [KirimanKePonsel] = [
-            .momen(Momen(waktu: waktu(24))), .ajakan(id: UUID(), ketepatan: .pas),
+            .momen(Momen(waktu: waktu(24))), .ajakan(id: UUID(), ketepatan: .pas, pada: waktu(24)),
             .jeda(.tigaHari, sejak: waktu(24)),
         ]
         #expect(try semua.map { try KirimanKePonsel(data: $0.data()) } == semua)
@@ -109,10 +123,10 @@ struct AjakanTests {
 
     @Test func menghapusRiwayatTidakMembukaAjakanKedua() {
         var p = penimbang()
-        p.pengaturan.ajakanTerakhir = waktu(24, 10)
+        p.pengaturan.ingat(ajakan: [waktu(24, 10)], pada: waktu(24), kalender: kalender)
         #expect(p.timbang(sampel(), pada: waktu(24)) == .lewati(.sudahAda))
-        p.pengaturan.ajakanTerakhir = waktu(20)
-        p.pengaturan.latihanTerakhir = waktu(24, 13, 30)
+        p.pengaturan = penimbang().pengaturan
+        p.pengaturan.ingat(latihan: waktu(24, 13, 30), pada: waktu(24))
         #expect(p.timbang(sampel(), pada: waktu(24)) == .lewati(.baruBerlatih))
     }
 
@@ -135,6 +149,46 @@ struct AjakanTests {
     @Test func pengaturanLamaTetapTerbaca() throws {
         let lama = Data(#"{"notifikasi":true,"detak":true}"#.utf8)
         let satu = try JSONDecoder().decode(PengaturanAjakan.self, from: lama)
-        #expect(satu.notifikasi && satu.jedaDiubah == nil && satu.ajakanTerakhir == nil)
+        #expect(satu.notifikasi && satu.jedaDiubah == nil && satu.ajakanSepekan == nil)
+    }
+
+    @Test func batasEmpatHariBertahanSetelahRiwayatDihapus() {
+        var p = penimbang()
+        p.pengaturan.ingat(ajakan: [18, 19, 20, 21].map { waktu($0) }, pada: waktu(21), kalender: kalender)
+        p.pengaturan.ingat(ajakan: [], pada: waktu(24), kalender: kalender)
+        #expect(p.timbang(sampel(), pada: waktu(24)) == .lewati(.hariTanpaAjakan))
+        p.pengaturan.ingat(ajakan: [], pada: waktu(26), kalender: kalender)
+        #expect(p.pengaturan.ajakanSepekan?.count == 2)
+    }
+
+    @Test func latihanLamaTidakIkutDiingat() {
+        var satu = PengaturanAjakan()
+        satu.ingat(latihan: waktu(24, 13, 30), pada: waktu(24))
+        satu.ingat(latihan: nil, pada: waktu(24))
+        #expect(satu.latihanTerakhir == waktu(24, 13, 30))
+        satu.ingat(latihan: nil, pada: waktu(24, 16))
+        #expect(satu.latihanTerakhir == nil)
+    }
+
+    @Test func penilaianTerbaruYangMenang() {
+        let satu = ajakan(24)
+        var catatan = CatatanAjakan(ajakan: [satu])
+        catatan.nilai(satu.id, .kurangPas, pada: waktu(24, 12))
+        catatan.nilai(satu.id, .pas, pada: waktu(24, 11))
+        #expect(catatan.ajakan.first?.ketepatan == .kurangPas)
+    }
+
+    @Test func hariDenganAjakanTidakDitulisTanpaAjakan() {
+        var catatan = CatatanAjakan()
+        catatan.lewat(.sedangBergerak, pada: waktu(24, 9), kalender: kalender)
+        catatan.lewat(.sepertiBiasa, pada: waktu(24, 10), kalender: kalender)
+        #expect(catatan.tanpaAjakan.map(\.alasan) == [.sepertiBiasa])
+        catatan.catat(ajakan(24, 11), kalender: kalender)
+        catatan.lewat(.sepertiBiasa, pada: waktu(24, 12), kalender: kalender)
+        #expect(catatan.tanpaAjakan.isEmpty)
+        catatan.lewat(.mati, pada: waktu(25), kalender: kalender)
+        #expect(catatan.tanpaAjakan.isEmpty)
+        catatan.pangkas(sekarang: kalender.hari(31, dari: waktu(24)), kalender: kalender)
+        #expect(catatan.ajakan.isEmpty)
     }
 }

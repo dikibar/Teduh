@@ -1,11 +1,11 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 struct AlurNapas: View {
     let tutup: (HasilSesi?) -> Void
     let selesai: (HasilSesi) -> Void
-    @AppStorage("ritmeNapas") private var ritme = RitmeNapas.lembut
-    @AppStorage("menitNapas") private var menit = 3
+    @Environment(RuangTeduh.self) private var ruang
     @State private var jam: PenghitungSesi?
 
     var body: some View {
@@ -13,24 +13,34 @@ struct AlurNapas: View {
             SesiNapasView(jam: jam, tutup: tutup, selesai: selesai)
         } else {
             PilihRitmeView(
-                ritme: $ritme, menit: $menit, tutup: { tutup(nil) },
-                mulai: { jam = PenghitungSesi(durasi: Self.durasi(menit), ritme: ritme, mulai: .now) })
+                pilihan: pilihan, tutup: { tutup(nil) },
+                mulai: {
+                    let pilihan = ruang.pengaturanNapas
+                    jam = PenghitungSesi(durasi: Self.durasi(pilihan), ritme: pilihan.ritme, mulai: .now)
+                })
         }
     }
 
-    private static func durasi(_ menit: Int) -> TimeInterval {
+    private var pilihan: Binding<PengaturanNapas> {
+        Binding {
+            ruang.pengaturanNapas
+        } set: {
+            ruang.simpan($0)
+        }
+    }
+
+    private static func durasi(_ pilihan: PengaturanNapas) -> TimeInterval {
         #if DEBUG
             // Memendekkan sesi untuk uji: `-durasiSesi 5`.
             let uji = UserDefaults.standard.double(forKey: "durasiSesi")
             if uji > 0 { return uji }
         #endif
-        return Double(menit) * 60
+        return pilihan.durasi
     }
 }
 
 private struct PilihRitmeView: View {
-    @Binding var ritme: RitmeNapas
-    @Binding var menit: Int
+    @Binding var pilihan: PengaturanNapas
     let tutup: () -> Void
     let mulai: () -> Void
 
@@ -46,13 +56,16 @@ private struct PilihRitmeView: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                 ForEach(RitmeNapas.allCases) { satu in
-                    BarisPilihan(judul: satu.nama, keterangan: satu.rincian, terpilih: satu == ritme) {
-                        ritme = satu
+                    BarisPilihan(judul: satu.nama, keterangan: satu.rincian, terpilih: satu == pilihan.ritme)
+                    {
+                        pilihan.ritme = satu
                     }
                 }
                 SusunanAlir {
-                    ForEach([1, 3, 5], id: \.self) { satu in
-                        Kepingan(judul: "\(satu) menit", terpilih: satu == menit) { menit = satu }
+                    ForEach(PengaturanNapas.pilihanMenit, id: \.self) { satu in
+                        Kepingan(judul: "\(satu) menit", terpilih: satu == pilihan.menit) {
+                            pilihan.menit = satu
+                        }
                     }
                 }
                 .padding(.top, 6)

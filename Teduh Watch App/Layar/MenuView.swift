@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 /// Layar pertama dari ikon maupun pintasan muka jam. Latihan berjarak satu ketukan (R1).
@@ -6,7 +7,6 @@ struct MenuView: View {
     @Environment(RuangJam.self) private var ruang
 
     var body: some View {
-        @Bindable var ruang = ruang
         NavigationStack {
             Group {
                 if let saran = ruang.saran {
@@ -26,8 +26,26 @@ struct MenuView: View {
             }
             .tujuanJam()
         }
-        .fullScreenCover(item: $ruang.ajakanTerbuka) { ajakan in
-            NavigationStack { KenapaView(ajakan: ajakan).tujuanJam() }.environment(ruang)
+        .fullScreenCover(item: ajakanDibuka) { satu in
+            NavigationStack {
+                Group {
+                    // Isinya berganti sendiri saat penjelasan tiba, tanpa menyela latihan yang sudah dimulai.
+                    switch satu {
+                    case .ada(let ajakan): KenapaView(ajakan: ajakan)
+                    case .menunggu(let id): MenungguPenjelasanView(ajakan: id)
+                    }
+                }
+                .tujuanJam()
+            }
+            .environment(ruang)
+        }
+    }
+
+    private var ajakanDibuka: Binding<RuangJam.AjakanDibuka?> {
+        Binding {
+            ruang.ajakanDibuka
+        } set: { baru in
+            if baru == nil { ruang.tutupAjakan() }
         }
     }
 }
@@ -70,9 +88,9 @@ struct DaftarJam: View {
     private var pilihan: [Aktivitas] {
         let urutan: [Aktivitas] =
             awal
-            ? Aktivitas.pilihanJam
+            ? Aktivitas.diWatch
             : [.getaranTenang, .suaraTenang, .aturNapas, .amatiSekitar, .pesanDiri, .orangTepercaya]
-        return urutan.filter { Aktivitas.pilihanJam.contains($0) && (awal || $0 != ruang.saran) }
+        return urutan.filter { Aktivitas.diWatch.contains($0) && (awal || $0 != ruang.saran) }
     }
 
     var body: some View {

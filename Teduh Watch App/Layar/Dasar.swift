@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 
 /// Isi di tengah dan tombol di dasar. Bisa digulir bila teks membesar.
 struct LayarJam<Isi: View, Bawah: View>: View {

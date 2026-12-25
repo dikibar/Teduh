@@ -1,20 +1,29 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
-enum KeadaanDetak: Equatable {
-    case memuat
-    case ada([SampelDetak])
-    /// Bisa berarti tidak ada sampel atau akses tidak tersedia. Apple tidak memberi tahu bedanya.
-    case kosong
-    case gagal
-    /// Pengguna belum menyalakan data detak di Teduh.
-    case mati
+/// Mengambil sampel di sekitar momen, hanya bila pengguna sudah menyalakannya.
+struct MemuatDetail: View {
+    @Environment(TinjauanDetak.self) private var tinjauan
+    let momen: Momen
+    @State private var detak = KeadaanDetak<[SampelDetak]>.memuat
+
+    var body: some View {
+        DetailMomenView(momen: momen, detak: detak) { Task { await muat() } }
+            .toolbarVisibility(.visible, for: .navigationBar)
+            .task { await muat() }
+    }
+
+    private func muat() async {
+        detak = .memuat
+        detak = await tinjauan.sekitar(momen)
+    }
 }
 
 /// Memisahkan tiga hal: catatan pengguna, aktivitas, dan pengukuran Apple Watch.
 struct DetailMomenView: View {
     let momen: Momen
-    let detak: KeadaanDetak
+    let detak: KeadaanDetak<[SampelDetak]>
     var angkaAwalnyaTerbuka = false
     var cobaLagi: () -> Void = {}
 
@@ -94,7 +103,7 @@ private struct BagianAktivitas: View {
 private struct BagianTubuh: View {
     let penanda: Date
     let zona: TimeZone
-    let detak: KeadaanDetak
+    let detak: KeadaanDetak<[SampelDetak]>
     @Binding var terbuka: Bool
     let cobaLagi: () -> Void
 
@@ -123,7 +132,7 @@ private struct BagianTubuh: View {
 private struct IsiDetak: View {
     let penanda: Date
     let zona: TimeZone
-    let detak: KeadaanDetak
+    let detak: KeadaanDetak<[SampelDetak]>
     let cobaLagi: () -> Void
 
     var body: some View {

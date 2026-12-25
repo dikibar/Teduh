@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 import TeduhCore
 
 struct JedaAjakanView: View {
@@ -30,7 +31,7 @@ struct JedaAjakanView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             Button {
-                ruang.pengaturanAjakan.jeda(lama, dari: .now)
+                ruang.jedaAjakan(lama)
                 tutup()
             } label: {
                 Text(lama.tombol)

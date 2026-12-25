@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 
 @main
 struct TeduhApp: App {
@@ -29,6 +30,7 @@ private struct AkarTeduh: View {
         LayarUtama()
             .environment(Inti.bersama.ruang)
             .environment(Inti.bersama.layanan)
+            .environment(Inti.bersama.tinjauan)
             .environment(koneksi)
             .onChange(of: keadaanAplikasi) { _, baru in
                 guard baru == .active else { return }
@@ -38,21 +40,7 @@ private struct AkarTeduh: View {
     }
 }
 
-/// Satu untuk seluruh umur aplikasi, juga saat sistem membangunkannya tanpa layar.
-@MainActor
-struct Inti {
-    static let bersama = Inti()
-    let ruang: RuangTeduh
-    let layanan: LayananAjakan
-
-    private init() {
-        ruang = .utama()
-        layanan = LayananAjakan(ruang: ruang)
-    }
-}
-
 private final class Peluncur: NSObject, UIApplicationDelegate {
-    /// Pengamat HealthKit dan penerima notifikasi harus terpasang sebelum peluncuran selesai.
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -60,12 +48,7 @@ private final class Peluncur: NSObject, UIApplicationDelegate {
         #if DEBUG
             guard UserDefaults.standard.string(forKey: "layar") == nil else { return true }
         #endif
-        Inti.bersama.layanan.mulai()
-        #if DEBUG
-            if UserDefaults.standard.bool(forKey: "kirimAjakan") {
-                Task { await Inti.bersama.layanan.kirimContoh() }
-            }
-        #endif
+        Inti.bersama.mulai()
         return true
     }
 }

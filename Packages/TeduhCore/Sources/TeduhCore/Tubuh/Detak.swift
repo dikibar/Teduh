@@ -18,11 +18,6 @@ public struct SampelDetak: Hashable, Sendable {
     }
 }
 
-/// Batas antara Teduh dan HealthKit, supaya tinjauan bisa diuji tanpa perangkat.
-public protocol PembacaDetak: Sendable {
-    func sampel(dalam rentang: DateInterval) async throws -> [SampelDetak]
-}
-
 public enum JendelaTinjauan {
     public static let jarak: TimeInterval = 10 * 60
     /// Sampel dalam jarak ini dianggap terukur tepat di penanda.

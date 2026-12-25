@@ -1,4 +1,5 @@
 import SwiftUI
+import TeduhAplikasi
 
 /// Rangka layar sesi: kepala tetap, isi bisa digulir pada teks besar, dan tombol selalu terjangkau.
 struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
