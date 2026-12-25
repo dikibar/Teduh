@@ -65,7 +65,7 @@ struct AturOrangView: View {
             }
             .buttonStyle(.pilTinta)
             if !baru {
-                Button("Hapus dari daftar") { konfirmasiHapus = true }.buttonStyle(.pilTenang)
+                Button("Hapus dari daftar") { konfirmasiHapus = true }.buttonStyle(.pilHapus)
             }
         }
         .confirmationDialog(

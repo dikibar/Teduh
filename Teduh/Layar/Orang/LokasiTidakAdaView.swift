@@ -11,9 +11,8 @@ struct LokasiTidakAdaView: View {
             PanggungTokoh(tokoh: .orang, lebar: 192).padding(.vertical, 20)
             VStack(spacing: 14) {
                 JudulTengah(
-                    judul: Text("Lokasimu belum bisa dibagikan"),
-                    keterangan: Text(
-                        "iPhone ini sedang tidak terhubung. Pesanmu tetap bisa dikirim tanpa lokasi."))
+                    judul: Text("Lokasimu belum ketemu"),
+                    keterangan: Text("Pesanmu tetap bisa dikirim tanpa lokasi."))
                 VStack(alignment: .leading, spacing: 12) {
                     BarisInfo(
                         gambar: .ikonOffline,

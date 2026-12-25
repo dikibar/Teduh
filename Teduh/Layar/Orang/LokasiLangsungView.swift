@@ -50,7 +50,7 @@ struct LokasiLangsungView: View {
             Text(judul).gayaKeterangan()
             Spacer(minLength: 0)
             nilai
-                .font(.callout.weight(.semibold))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(Color(.teksUtama))
                 .multilineTextAlignment(.trailing)
         }

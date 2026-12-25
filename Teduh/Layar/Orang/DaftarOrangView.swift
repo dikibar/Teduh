@@ -98,7 +98,7 @@ private struct KartuOrangTepercaya: View {
         HStack(spacing: 12) {
             Avatar(orang: orang, gaya: gaya)
             VStack(alignment: .leading, spacing: 2) {
-                Text(orang.nama).font(.callout.weight(.semibold)).foregroundStyle(Color(.teksUtama))
+                Text(orang.nama).font(.body.weight(.semibold)).foregroundStyle(Color(.teksUtama))
                 if !orang.hubungan.isEmpty {
                     Text(orang.hubungan).gayaKeterangan()
                 }

@@ -9,7 +9,7 @@ struct Avatar: View {
 
     var body: some View {
         Text(orang.inisial)
-            .font(.system(size: ukuran * 0.36, weight: .semibold))
+            .font(.body.weight(.semibold))
             .foregroundStyle(gaya.warnaDepan)
             .frame(width: ukuran, height: ukuran)
             .background(gaya.warnaLatar, in: .circle)
@@ -56,7 +56,7 @@ struct KolomPesan: View {
                 "Tulis pesanmu", text: $teks,
                 prompt: Text("Tulis pesanmu").foregroundStyle(Color(.teksKedua)), axis: .vertical
             )
-            .font(.callout)
+            .font(.body)
             .lineLimit(1...6)
             .foregroundStyle(Color(.teksUtama))
             .padding(.horizontal, 21)

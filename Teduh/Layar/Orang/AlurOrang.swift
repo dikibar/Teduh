@@ -7,7 +7,7 @@ struct AlurOrang: View {
     @Environment(RuangTeduh.self) private var ruang
     @Environment(Koneksi.self) private var koneksi
     @Environment(\.openURL) private var bukaAlamat
-    @State private var langkah: Langkah
+    @State private var rute: Rute<Langkah>
     @State private var isiPesan: String
     @State private var draf: OrangTepercaya?
     @State private var gagal = false
@@ -16,7 +16,7 @@ struct AlurOrang: View {
 
     enum Cara { case pesan, telepon }
 
-    enum Langkah {
+    enum Langkah: Hashable {
         case daftar
         case atur(OrangTepercaya, baru: Bool)
         case hubungi(OrangTepercaya, Cara)
@@ -27,7 +27,7 @@ struct AlurOrang: View {
     }
 
     init(awal: Langkah = .daftar, tutup: @escaping () -> Void, mulai: @escaping (Aktivitas) -> Void) {
-        _langkah = State(initialValue: awal)
+        _rute = State(initialValue: Rute(awal))
         _isiPesan = State(
             initialValue: { if case .hubungi(let orang, _) = awal { orang.pesan } else { "" } }())
         self.tutup = tutup
@@ -35,11 +35,11 @@ struct AlurOrang: View {
     }
 
     var body: some View {
-        isi
+        PanggungAlur(rute: rute) { langkah in layar(langkah) }
             .sheet(item: $draf) { orang in
                 DrafPesan(nomor: orang.nomor, isi: isiPesan) { lanjut in
                     draf = nil
-                    if lanjut { langkah = .sesudah(orang) }
+                    if lanjut { rute.maju(.sesudah(orang)) }
                 }
                 .ignoresSafeArea()
             }
@@ -50,33 +50,33 @@ struct AlurOrang: View {
             }
     }
 
-    @ViewBuilder private var isi: some View {
+    @ViewBuilder private func layar(_ langkah: Langkah) -> some View {
         switch langkah {
         case .daftar:
             DaftarOrangView(
-                tutup: tutup, atur: { langkah = .atur($0, baru: $1) },
+                tutup: tutup, atur: { rute.maju(.atur($0, baru: $1)) },
                 hubungi: { orang, cara in
                     isiPesan = orang.pesan
-                    langkah = .hubungi(orang, cara)
+                    rute.maju(.hubungi(orang, cara))
                 })
         case .atur(let orang, let baru):
-            AturOrangView(orang: orang, baru: baru) { langkah = .daftar }
+            AturOrangView(orang: orang, baru: baru, kembali: { rute.mundur(.daftar) })
         case .hubungi(let orang, let cara):
             HubungiView(
-                orang: orang, cara: cara, pesan: $isiPesan, kembali: { langkah = .daftar },
-                lokasi: { langkah = .lokasi(orang) }, kirim: { tulis(kepada: orang) },
+                orang: orang, cara: cara, pesan: $isiPesan, kembali: { rute.mundur(.daftar) },
+                lokasi: { rute.maju(.lokasi(orang)) }, kirim: { tulis(kepada: orang) },
                 telepon: { buka(orang.alamatTelepon) })
         case .lokasi(let orang):
             PilihLokasiView(
-                orang: orang, kembali: { langkah = .hubungi(orang, .pesan) },
-                pin: { bukaPesanBerlokasi(orang) }, langsung: { langkah = .lokasiLangsung(orang) },
+                orang: orang, kembali: { rute.mundur(.hubungi(orang, .pesan)) },
+                pin: { bukaPesanBerlokasi(orang) }, langsung: { rute.maju(.lokasiLangsung(orang)) },
                 tanpa: { tulis(kepada: orang) })
         case .lokasiLangsung(let orang):
             LokasiLangsungView(
-                orang: orang, kembali: { langkah = .lokasi(orang) }, lanjut: { bukaPesanBerlokasi(orang) })
+                orang: orang, kembali: { rute.mundur(.lokasi(orang)) }, lanjut: { bukaPesanBerlokasi(orang) })
         case .tanpaLokasi(let orang):
             LokasiTidakAdaView(
-                tutup: { langkah = .hubungi(orang, .pesan) }, lanjut: { tulis(kepada: orang) })
+                tutup: { rute.mundur(.hubungi(orang, .pesan)) }, lanjut: { tulis(kepada: orang) })
         case .sesudah(let orang):
             SetelahPesanView(
                 orang: orang, aktivitas: ruang.saran.first(where: \.bisaDiPonsel) ?? .amatiSekitar,
@@ -88,17 +88,17 @@ struct AlurOrang: View {
         if DrafPesan.tersedia {
             draf = orang
         } else {
-            buka(orang.alamatPesan(isi: isiPesan)) { langkah = .sesudah(orang) }
+            buka(orang.alamatPesan(isi: isiPesan)) { rute.maju(.sesudah(orang)) }
         }
     }
 
     /// Pin atau satu jam dipilih sendiri di Pesan, karena sistem tidak mengizinkan aplikasi lain memilihkannya.
     private func bukaPesanBerlokasi(_ orang: OrangTepercaya) {
         guard koneksi.tersambung else {
-            langkah = .tanpaLokasi(orang)
+            rute.maju(.tanpaLokasi(orang))
             return
         }
-        buka(orang.alamatPesan(isi: isiPesan)) { langkah = .sesudah(orang) }
+        buka(orang.alamatPesan(isi: isiPesan)) { rute.maju(.sesudah(orang)) }
     }
 
     private func buka(_ alamat: URL?, berhasil: @escaping () -> Void = {}) {
