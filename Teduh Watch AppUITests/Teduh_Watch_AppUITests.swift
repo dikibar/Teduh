@@ -117,4 +117,13 @@ final class TeduhWatchUITests: XCTestCase {
         ketuk(app.buttons["Mulai Amati sekitar"], di: app)
         XCTAssertTrue(app.buttons["Berikutnya"].waitForExistence(timeout: 10))
     }
+
+    /// R1: penjelasan yang belum tiba dari iPhone tidak menghalangi latihan.
+    @MainActor
+    func testAjakanTanpaPenjelasanTetapBisaDimulai() {
+        let app = buka("kenapaMenunggu")
+        XCTAssertTrue(app.staticTexts["Penjelasannya belum sampai dari iPhone"].waitForExistence(timeout: 20))
+        ketuk(app.buttons["Mulai Amati sekitar"], di: app)
+        XCTAssertTrue(app.buttons["Berikutnya"].waitForExistence(timeout: 10))
+    }
 }

@@ -105,10 +105,13 @@ final class AlurJawabanUITests: XCTestCase {
         app.launch()
         let papan = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let izin = papan.alerts.firstMatch
-        if izin.waitForExistence(timeout: 5) { izin.buttons.element(boundBy: izin.buttons.count - 1).tap() }
         let spanduk = papan.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS 'Mau jeda sebentar?'")
         ).firstMatch
+        // Izin hanya ditanyakan sekali per simulator, dan spanduk hilang dalam beberapa detik.
+        let batas = Date.now + 10
+        while !spanduk.exists, !izin.exists, .now < batas { Thread.sleep(forTimeInterval: 0.2) }
+        if izin.exists { izin.buttons.element(boundBy: izin.buttons.count - 1).tap() }
         XCTAssertTrue(spanduk.waitForExistence(timeout: 10))
         XCTAssertFalse(spanduk.label.contains("92"))
         XCTAssertFalse(spanduk.label.contains("bpm"))

@@ -104,6 +104,25 @@ final class OrangDanJurnalUITests: XCTestCase {
 
     @MainActor
     func testJurnalTanpaMenyimpanTidakTertinggal() {
+        let app = buka()
+        app.buttons["Latihan"].firstMatch.tap()
+        let kartu = app.tombol(berawalan: "Jurnal terpandu")
+        XCTAssertTrue(kartu.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !kartu.isHittable { app.swipeUp() }
+        kartu.tap()
+        app.buttons["Mulai menulis"].tap()
+        tulis(app, "Tidak untuk disimpan")
+        app.buttons["Selesai dulu"].tap()
+        XCTAssertTrue(app.buttons["Selesai tanpa menyimpan"].waitForExistence(timeout: 5))
+        app.buttons["Selesai tanpa menyimpan"].tap()
+        if app.buttons["Lewati"].waitForExistence(timeout: 5) { app.buttons["Lewati"].tap() }
+        app.buttons["Profil"].firstMatch.tap()
+        app.tombol(berawalan: "Jurnal tersimpan").tap()
+        app.tunggu("Belum ada jurnal yang kamu simpan.")
+    }
+
+    @MainActor
+    func testMenutupJurnalMemberiTahuTulisanHilang() {
         let app = buka("jurnalSimpan")
         XCTAssertTrue(app.buttons["Selesai tanpa menyimpan"].waitForExistence(timeout: 10))
         app.buttons["Kembali"].tap()
