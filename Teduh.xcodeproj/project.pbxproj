@@ -770,7 +770,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Teduh/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung, laju napas, dan waktu tidur untuk menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung untuk mengenal polamu saat diam dan menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -807,7 +807,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Teduh/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Teduh;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung, laju napas, dan waktu tidur untuk menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Teduh membaca detak jantung untuk mengenal polamu saat diam dan menampilkan data yang tercatat di sekitar momenmu. Teduh tidak mengubah data di Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

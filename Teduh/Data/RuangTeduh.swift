@@ -11,6 +11,14 @@ final class RuangTeduh {
     var jawaban = Jawaban() { didSet { simpan(jawaban, ke: .jawaban) } }
     private(set) var lebihSering: Set<Aktivitas> = []
     let laci: Laci?
+    private(set) var ajakan: [Ajakan] = []
+    private(set) var hariTanpaAjakan: [HariTanpaAjakan] = []
+    var pengaturanAjakan = PengaturanAjakan() { didSet { simpan(pengaturanAjakan, ke: .pengaturanAjakan) } }
+    var sudahDisambut = false { didSet { simpan(sudahDisambut, ke: .sudahDisambut) } }
+    /// Banyaknya tanggapan "membantu" saat tawaran terakhir ditolak.
+    private(set) var tawaranDitolak: [Aktivitas: Int] = [:]
+    /// Ajakan yang baru dibuka dari notifikasi.
+    var ajakanTerbuka: Ajakan?
 
     /// Data simulasi tidak pernah disimpan atau dicampur dengan data nyata.
     let asal: AsalMomen
@@ -19,7 +27,9 @@ final class RuangTeduh {
     @ObservationIgnored private var hapusSebelum: Date?
 
     private enum Berkas: String {
-        case momen, pesan, jawaban, lebihSering, hapusSebelum
+        case momen, pesan, jawaban, lebihSering, hapusSebelum, ajakan, hariTanpaAjakan, pengaturanAjakan,
+            sudahDisambut
+        case tawaranDitolak
     }
 
     init(laci: Laci) {
@@ -31,22 +41,32 @@ final class RuangTeduh {
         jawaban = baca(Jawaban.self, dari: .jawaban) ?? Jawaban()
         lebihSering = baca(Set<Aktivitas>.self, dari: .lebihSering) ?? []
         hapusSebelum = baca(Date.self, dari: .hapusSebelum)
+        ajakan = baca([Ajakan].self, dari: .ajakan) ?? []
+        hariTanpaAjakan = baca([HariTanpaAjakan].self, dari: .hariTanpaAjakan) ?? []
+        pengaturanAjakan = baca(PengaturanAjakan.self, dari: .pengaturanAjakan) ?? PengaturanAjakan()
+        sudahDisambut = baca(Bool.self, dari: .sudahDisambut) ?? false
+        tawaranDitolak = baca([Aktivitas: Int].self, dari: .tawaranDitolak) ?? [:]
         penghubung?.saatAktif = { [weak self] in self?.kabariJam() }
         penghubung?.saatCatatan = { [weak self] data in
-            guard let satu = try? JSONDecoder().decode(Momen.self, from: data) else { return }
-            self?.gabung([satu])
+            if let kiriman = try? KirimanKePonsel(data: data) { self?.terima(kiriman) }
         }
         penghubung?.mulai()
     }
 
     /// Hanya di memori, untuk galeri dan pratinjau.
-    init(contoh momen: [Momen], pesan: [PesanDiri] = [], jawaban: Jawaban = Jawaban()) {
+    init(
+        contoh momen: [Momen], pesan: [PesanDiri] = [], jawaban: Jawaban = Jawaban(), ajakan: [Ajakan] = [],
+        hariTanpaAjakan: [HariTanpaAjakan] = []
+    ) {
         asal = .simulasi
         laci = nil
         penghubung = nil
         self.momen = momen.filter { $0.asal == .simulasi }
         self.pesan = pesan
         self.jawaban = jawaban
+        self.ajakan = ajakan
+        self.hariTanpaAjakan = hariTanpaAjakan
+        sudahDisambut = true
     }
 
     static func utama() -> RuangTeduh {
@@ -57,7 +77,11 @@ final class RuangTeduh {
                 folder = .temporaryDirectory.appending(path: UUID().uuidString)
             }
         #endif
-        return RuangTeduh(laci: Laci(folder: folder))
+        let ruang = RuangTeduh(laci: Laci(folder: folder))
+        #if DEBUG
+            if UserDefaults.standard.bool(forKey: "lewatiSambutan") { ruang.sudahDisambut = true }
+        #endif
+        return ruang
     }
 
     // MARK: Saran
@@ -69,6 +93,74 @@ final class RuangTeduh {
     func seringkan(_ aktivitas: Aktivitas) {
         lebihSering.insert(aktivitas)
         simpan(lebihSering, ke: .lebihSering)
+    }
+
+    /// Latihan yang layak ditawarkan lebih sering. Setelah ditolak, baru ditawarkan lagi sesudah tiga tanggapan baru.
+    var tawaran: (aktivitas: Aktivitas, kali: Int)? {
+        let ditolak = Set(
+            tawaranDitolak.filter { satu, saat in
+                momen.count { $0.sesi?.aktivitas == satu && $0.sesi?.respons == .membantu } < saat + 3
+            }.keys)
+        return Riwayat.palingMembantu(momen, selain: lebihSering.union(ditolak))
+    }
+
+    func tolakTawaran(_ aktivitas: Aktivitas, kali: Int) {
+        tawaranDitolak[aktivitas] = kali
+        simpan(tawaranDitolak, ke: .tawaranDitolak)
+    }
+
+    // MARK: Ajakan
+
+    var penimbang: PenimbangAjakan {
+        PenimbangAjakan(
+            pengaturan: pengaturanAjakan, kesediaan: jawaban.ajakan, waktuTenang: jawaban.waktuTenang,
+            pola: nil,
+            ajakan: ajakan, latihanTerakhir: momen.first?.waktu)
+    }
+
+    func catat(_ baru: Ajakan) {
+        ajakan = ([baru] + ajakan).filter { $0.waktu > .now.addingTimeInterval(-30 * 86400) }
+        hariTanpaAjakan.removeAll { Calendar.teduh.isDate($0.waktu, inSameDayAs: baru.waktu) }
+        simpan(hariTanpaAjakan, ke: .hariTanpaAjakan)
+        simpan(ajakan, ke: .ajakan)
+    }
+
+    /// Hanya alasan terakhir di setiap hari yang disimpan, tanpa angkanya.
+    func catatLewat(_ alasan: AlasanLewat, pada kini: Date = .now) {
+        guard alasan != .mati, alasan != .sudahAda else { return }
+        hariTanpaAjakan.removeAll {
+            Calendar.teduh.isDate($0.waktu, inSameDayAs: kini)
+                || $0.waktu < kini.addingTimeInterval(-30 * 86400)
+        }
+        hariTanpaAjakan.insert(HariTanpaAjakan(waktu: kini, alasan: alasan), at: 0)
+        simpan(hariTanpaAjakan, ke: .hariTanpaAjakan)
+    }
+
+    func bukaAjakan(_ id: Ajakan.ID) {
+        ubahAjakan(id) { $0.dibuka = true }
+        ajakanTerbuka = ajakan.first { $0.id == id }
+    }
+
+    func nilaiWaktu(_ id: Ajakan.ID, _ ketepatan: KetepatanWaktu) {
+        ubahAjakan(id) { $0.ketepatan = ketepatan }
+    }
+
+    private func ubahAjakan(_ id: Ajakan.ID, _ ubah: (inout Ajakan) -> Void) {
+        guard let letak = ajakan.firstIndex(where: { $0.id == id }) else { return }
+        ubah(&ajakan[letak])
+        simpan(ajakan, ke: .ajakan)
+    }
+
+    private func terima(_ kiriman: KirimanKePonsel) {
+        switch kiriman {
+        case .momen(let satu): gabung([satu])
+        case .ajakan(let id, let ketepatan):
+            ubahAjakan(id) {
+                $0.dibuka = true
+                if let ketepatan { $0.ketepatan = ketepatan }
+            }
+        case .jeda(let lama, let sejak): pengaturanAjakan.jeda(lama, dari: sejak)
+        }
     }
 
     // MARK: Momen
@@ -101,7 +193,11 @@ final class RuangTeduh {
     func hapusRiwayat() {
         hapusSebelum = .now
         momen = []
+        ajakan = []
+        hariTanpaAjakan = []
         simpan(hapusSebelum, ke: .hapusSebelum)
+        simpan(ajakan, ke: .ajakan)
+        simpan(hariTanpaAjakan, ke: .hariTanpaAjakan)
         simpan(momen, ke: .momen)
     }
 
@@ -132,7 +228,7 @@ final class RuangTeduh {
             pesan: pesan,
             saran: Penyaran(jawaban: jawaban, momen: momen, lebihSering: lebihSering).urutan(
                 di: Aktivitas.diWatch),
-            hapusSebelum: hapusSebelum)
+            hapusSebelum: hapusSebelum, ajakan: ajakan.first)
         if let data = try? kiriman.data() { penghubung?.kirimKonteks(data) }
     }
 
