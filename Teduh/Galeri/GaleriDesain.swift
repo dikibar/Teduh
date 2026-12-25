@@ -9,6 +9,8 @@
         case sambutan, tanyaSituasi, tanyaPengalaman, tanyaNapas, tanyaBantuan, tanyaTenang, tanyaAjakan,
             izin, saranPertama
         case diajak, diajakTerdahulu, diajakTanpaPola, jeda, dataDetak, tanggapanAjakan
+        case orang, orangKosong, orangAtur, orangHubungi, lokasi, lokasiLangsung, lokasiLuring, setelahPesan
+        case jurnalAwal, jurnalTulis, jurnalSimpan, jurnalTersimpan, jurnalBaca, jurnalHapus
         case riwayat, detailTertutup, detailTerbuka, detailKosong, detailGagal, persiapan, tidur, tidurKosong
 
         var id: Self { self }
@@ -79,6 +81,41 @@
                         for: penanda.addingTimeInterval(Double(hari - 6) * 86400)),
                     bawah: nilai.0, atas: nilai.1)
             }
+        /// Nomor fiktif.
+        static let orang = [
+            OrangTepercaya(
+                nama: "Rani", hubungan: "Kakak", nomor: "+62 555 0101",
+                pesan: "Aku butuh teman bicara. Kamu bisa telepon sebentar?"),
+            OrangTepercaya(
+                nama: "Dimas", hubungan: "Teman dekat", nomor: "+62 555 0102",
+                pesan: "Lagi berat nih. Temani ngobrol sebentar, ya?"),
+            OrangTepercaya(
+                nama: "Ibu", hubungan: "Keluarga", nomor: "+62 555 0103",
+                pesan: "Bu, nanti telepon aku kalau sudah longgar, ya."),
+        ].compactMap { $0 }
+        static let sesiJurnal: SesiJurnal = {
+            var sesi = SesiJurnal.baru
+            sesi.jawab("Aku khawatir menghadapi presentasi besok.")
+            sesi.jawab("Takut lupa urutan bahasannya di depan semua orang.")
+            return sesi
+        }()
+        static let jurnal: [Jurnal] = [
+            Jurnal(dibuat: penanda.addingTimeInterval(-86400), bagian: sesiJurnal.bagian),
+            Jurnal(
+                dibuat: penanda.addingTimeInterval(-4 * 86400),
+                bagian: [
+                    .init(
+                        pertanyaan: "Apa yang lagi kamu pikirkan?",
+                        jawaban: "Rapat tadi lebih lancar dari yang kubayangkan.")
+                ]),
+            Jurnal(
+                dibuat: penanda.addingTimeInterval(-32 * 86400),
+                bagian: [
+                    .init(
+                        pertanyaan: "Apa yang lagi kamu pikirkan?",
+                        jawaban: "Ingin belajar bilang tidak tanpa merasa bersalah.")
+                ]),
+        ]
         static let pesan = [
             "Perasaan ini boleh ada. Aku tetap bisa memilih langkah kecil.",
             "Kamu sudah pernah melewati hari seperti ini.", "Pelan-pelan saja, satu hal dulu.",
@@ -111,18 +148,20 @@
         }
 
         var body: some View {
-            isi.environment(ruang).environment(Koneksi(tersambung: layar != .berandaLuring))
-                .environment(LayananAjakan(ruang: ruang))
+            isi.environment(ruang).environment(
+                Koneksi(tersambung: layar != .berandaLuring && layar != .lokasiLuring)
+            )
+            .environment(LayananAjakan(ruang: ruang))
         }
 
         private static func ruang(_ layar: LayarContoh) -> RuangTeduh {
             switch layar {
-            case .tinjauanKosong, .pesanKosong: RuangTeduh(contoh: [])
+            case .tinjauanKosong, .pesanKosong, .orangKosong: RuangTeduh(contoh: [])
             case .berandaPertanyaan: RuangTeduh(contoh: [], jawaban: Contoh.jawabanSebagian)
             default:
                 RuangTeduh(
                     contoh: Contoh.momen, pesan: Contoh.pesan, jawaban: Contoh.jawaban, ajakan: Contoh.ajakan,
-                    hariTanpaAjakan: Contoh.hariTanpa)
+                    hariTanpaAjakan: Contoh.hariTanpa, orang: Contoh.orang, jurnal: Contoh.jurnal)
             }
         }
 
@@ -156,6 +195,19 @@
             case .diajak: diajak(Contoh.ajakan[0], 120)
             case .diajakTerdahulu: diajak(Contoh.ajakan[0], 9240)
             case .diajakTanpaPola: diajak(Contoh.ajakanTanpaPola, 120)
+            case .orang, .orangKosong: orang(.daftar)
+            case .orangAtur: orang(.atur(Contoh.orang[1], baru: false))
+            case .orangHubungi: orang(.hubungi(Contoh.orang[0], .pesan))
+            case .lokasi, .lokasiLuring: orang(.lokasi(Contoh.orang[0]))
+            case .lokasiLangsung: orang(.lokasiLangsung(Contoh.orang[0]))
+            case .setelahPesan: orang(.sesudah(Contoh.orang[0]))
+            case .jurnalAwal: jurnal(.awal)
+            case .jurnalTulis: jurnal(.menulis)
+            case .jurnalSimpan: jurnal(.simpan)
+            case .jurnalTersimpan: jurnal(.tersimpan)
+            case .jurnalBaca: JurnalTersimpanView(tutup: {}, tulis: {}, terbuka: Contoh.jurnal[0])
+            case .jurnalHapus:
+                Color.gray.sheet(isPresented: .constant(true)) { HapusJurnalView(tanggal: "22 Oktober") {} }
             case .jeda: Color.gray.sheet(isPresented: .constant(true)) { JedaAjakanView() }
             case .dataDetak:
                 NavigationStack { DataDetakView(contoh: (Contoh.rentang, Contoh.ajakan[0].pola)) }
@@ -172,6 +224,14 @@
 
         private func personalisasi(_ awal: AlurPersonalisasi.Langkah) -> some View {
             AlurPersonalisasi(awal: awal, tutup: {}, mulai: { _ in }, pilihLain: {})
+        }
+
+        private func orang(_ awal: AlurOrang.Langkah) -> some View {
+            AlurOrang(awal: awal, tutup: {}, mulai: { _ in })
+        }
+
+        private func jurnal(_ awal: AlurJurnal.Langkah) -> some View {
+            AlurJurnal(awal: awal, sesi: Contoh.sesiJurnal, tutup: { _ in }, selesai: { _ in })
         }
 
         private func diajak(_ ajakan: Ajakan, _ sesudah: TimeInterval) -> some View {
