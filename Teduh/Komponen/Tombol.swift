@@ -22,6 +22,10 @@ extension ButtonStyle where Self == GayaTekan {
 struct GayaPil: ButtonStyle {
     enum Jenis {
         case tinta, garis, tenang
+        /// Terang di atas adegan, siang maupun malam.
+        case terang
+        /// Menghapus, sesudah dan sebelum diyakinkan.
+        case bahaya, hapus
     }
 
     let jenis: Jenis
@@ -36,10 +40,10 @@ struct GayaPil: ButtonStyle {
             .foregroundStyle(warnaTeks)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: jenis == .tenang ? 44 : tinggi)
+            .frame(maxWidth: .infinity, minHeight: jenis == .tenang || jenis == .hapus ? 44 : tinggi)
             .background {
                 RoundedRectangle(cornerRadius: Ukuran.radiusBesar)
-                    .fill(jenis == .tinta ? (malam ? Color(.latarTeduh) : Color(.tinta)) : .clear)
+                    .fill(warnaLatar)
             }
             .overlay {
                 if jenis == .garis {
@@ -53,8 +57,19 @@ struct GayaPil: ButtonStyle {
             .animation(.pilih, value: aktif)
     }
 
+    private var warnaLatar: Color {
+        switch jenis {
+        case .tinta: malam ? Color(.latarTeduh) : Color(.tinta)
+        case .terang: Color(.latarTeduh)
+        case .bahaya: Color(.mawar)
+        case .garis, .tenang, .hapus: .clear
+        }
+    }
+
     private var warnaTeks: Color {
         switch jenis {
+        case .terang: Color(.teksUtama)
+        case .bahaya, .hapus: Color(.diAtasMawar)
         case .tinta: malam ? Color(.teksUtama) : Color(.diAtasTinta)
         case .garis: malam ? Color(.diAtasTinta) : Color(.teksUtama)
         case .tenang: malam ? Color(.teksMalam) : Color(.teksKedua)
@@ -66,6 +81,9 @@ extension ButtonStyle where Self == GayaPil {
     static var pilTinta: GayaPil { GayaPil(jenis: .tinta) }
     static var pilGaris: GayaPil { GayaPil(jenis: .garis) }
     static var pilTenang: GayaPil { GayaPil(jenis: .tenang) }
+    static var pilTerang: GayaPil { GayaPil(jenis: .terang) }
+    static var pilBahaya: GayaPil { GayaPil(jenis: .bahaya) }
+    static var pilHapus: GayaPil { GayaPil(jenis: .hapus) }
 }
 
 /// Ikon 20 pt di dalam pil.

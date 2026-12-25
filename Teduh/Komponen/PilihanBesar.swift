@@ -6,6 +6,7 @@ struct PilihanBesar: View {
     let judul: LocalizedStringResource
     let keterangan: LocalizedStringResource
     var warna = Color(.kartuTeduh)
+    var lencana = Color(.latarTeduh)
     let aksi: () -> Void
 
     var body: some View {
@@ -17,7 +18,7 @@ struct PilihanBesar: View {
                     .frame(width: 24, height: 24)
                     .foregroundStyle(Color(.diAtasLavender))
                     .frame(width: 48, height: 48)
-                    .background(Color(.latarTeduh), in: .circle)
+                    .background(lencana, in: .circle)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(judul).font(.body.weight(.semibold)).foregroundStyle(Color(.teksUtama))

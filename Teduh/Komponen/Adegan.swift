@@ -45,7 +45,8 @@ enum Adegan: Hashable {
         switch self {
         case .tempat(.meja, let waktu): waktu != .malam
         case .rak: true
-        case .tempat, .bukit: false
+        case .bukit(let malam): !malam
+        case .tempat: false
         }
     }
 }
@@ -68,6 +69,7 @@ struct PanggungAdegan<Isi: View>: View {
                     .accessibilityHidden(true)
                 ForEach(adegan.suasana, id: \.self) { GambarGerak(lukisan: $0.lukisan) }
                     .allowsHitTesting(false)
+                if adegan == .rak { JarumJam().offset(x: 288, y: 192) }
                 isi
             }
             .frame(width: Self.ukuran.width, height: Self.ukuran.height, alignment: .topLeading)
@@ -77,6 +79,33 @@ struct PanggungAdegan<Isi: View>: View {
             .clipped()
         }
         .ignoresSafeArea()
+    }
+}
+
+/// Jam dinding di atas rak menunjukkan waktu sekarang, menutupi jarum yang ada di gambarnya.
+private struct JarumJam: View {
+    var body: some View {
+        TimelineView(.everyMinute) { konteks in
+            let bagian = Calendar.teduh.dateComponents([.hour, .minute], from: konteks.date)
+            let menit = Double(bagian.minute ?? 0)
+            let jam = Double((bagian.hour ?? 0) % 12) + menit / 60
+            ZStack {
+                Circle().fill(Color(.mukaJam)).frame(width: 40, height: 40)
+                jarum(panjang: 12.5, tebal: 4, sudut: jam * 30)
+                jarum(panjang: 17, tebal: 3.5, sudut: menit * 6)
+                Circle().fill(Color(.titikJam)).frame(width: 6, height: 6)
+            }
+            .frame(width: 60, height: 60)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func jarum(panjang: CGFloat, tebal: CGFloat, sudut: Double) -> some View {
+        Capsule()
+            .fill(Color(.jarumJam))
+            .frame(width: tebal, height: panjang + tebal)
+            .offset(y: -panjang / 2)
+            .rotationEffect(.degrees(sudut))
     }
 }
 

@@ -11,7 +11,7 @@ struct SesiNapasView: View {
     @State private var nggakNyaman = false
 
     var body: some View {
-        LayarSesi(judul: "Latihan napas", awan: true, tutup: { tutup(hasil(.terputus)) }) {
+        LayarSesi(judul: "Latihan napas", latar: .awan, tutup: { tutup(hasil(.terputus)) }) {
             if jam.berhitung { TombolPanduanSuara(panduan: panduan) }
         } isi: {
             Text(jam.ritme.label)

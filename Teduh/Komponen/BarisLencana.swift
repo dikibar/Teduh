@@ -13,7 +13,7 @@ struct BarisLencana<Kanan: View>: View {
             Lencana(gambar: Image(gambar), gaya: gaya)
             VStack(alignment: .leading, spacing: 2) {
                 judul
-                    .font(.callout.weight(.semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(Color(.teksUtama))
                 keterangan?
                     .gayaKeterangan()

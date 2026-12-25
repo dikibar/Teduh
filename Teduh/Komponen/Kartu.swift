@@ -25,9 +25,50 @@ struct LatarAwan: View {
     }
 }
 
+/// Latar bekal: toska yang memudar, dua lingkaran samar, dan gelombang putih di dasar.
+struct LatarToska: View {
+    var body: some View {
+        GeometryReader { ruang in
+            ZStack(alignment: .top) {
+                LinearGradient(
+                    stops: [
+                        .init(color: Color(.toskaAtas), location: 0),
+                        .init(color: Color(.toskaTengah), location: 0.55),
+                        .init(color: Color(.toskaBawah), location: 1),
+                    ], startPoint: .top, endPoint: .bottom)
+                Circle().fill(.white.opacity(0.35)).frame(width: 460, height: 460).offset(y: 190)
+                Circle().fill(.white.opacity(0.4)).frame(width: 320, height: 320).offset(y: 260)
+                Gelombang()
+                    .fill(.white.opacity(0.45))
+                    .frame(height: ruang.size.height * 0.275)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
+            .frame(width: ruang.size.width, height: ruang.size.height, alignment: .top)
+            .clipped()
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    private nonisolated struct Gelombang: Shape {
+        func path(in kotak: CGRect) -> Path {
+            Path { jalur in
+                jalur.move(to: CGPoint(x: 0, y: 22))
+                jalur.addCurve(
+                    to: CGPoint(x: kotak.width, y: 8),
+                    control1: CGPoint(x: kotak.width * 0.35, y: -20),
+                    control2: CGPoint(x: kotak.width * 0.65, y: 40))
+                jalur.addLine(to: CGPoint(x: kotak.width, y: kotak.height))
+                jalur.addLine(to: CGPoint(x: 0, y: kotak.height))
+                jalur.closeSubpath()
+            }
+        }
+    }
+}
+
 struct Lencana: View {
     enum Gaya {
-        case lavender, aprikot, mint, mawar, mentega, lembut
+        case lavender, aprikot, mint, mawar, mentega, lembut, toska
 
         var warnaLatar: Color {
             switch self {
@@ -37,6 +78,7 @@ struct Lencana: View {
             case .mawar: Color(.mawar)
             case .mentega: Color(.mentega)
             case .lembut: Color(.lembut)
+            case .toska: Color(.toska)
             }
         }
 
@@ -48,6 +90,7 @@ struct Lencana: View {
             case .mawar: Color(.diAtasMawar)
             case .mentega: Color(.diAtasMentega)
             case .lembut: Color(.teksKedua)
+            case .toska: Color(.diAtasToska)
             }
         }
     }

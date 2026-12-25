@@ -4,15 +4,16 @@ struct BarisSakelar: View {
     let gambar: ImageResource
     let judul: LocalizedStringKey
     let keterangan: Text
+    var gaya = Lencana.Gaya.lavender
     @Binding var menyala: Bool
 
     var body: some View {
         Toggle(isOn: $menyala) {
             HStack(spacing: 14) {
-                Lencana(gambar: Image(gambar), gaya: .lavender)
+                Lencana(gambar: Image(gambar), gaya: gaya)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(judul)
-                        .font(.callout.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Color(.teksUtama))
                     keterangan
                         .gayaKeterangan()

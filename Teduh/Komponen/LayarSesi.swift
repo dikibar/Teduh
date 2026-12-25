@@ -1,5 +1,13 @@
 import SwiftUI
 
+enum Latar {
+    case polos
+    /// Untuk sesi napas.
+    case awan
+    /// Untuk bekal.
+    case toska
+}
+
 /// Rangka layar sesi: kepala tetap, isi bisa digulir pada teks besar, dan tombol selalu terjangkau.
 struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
     var judul: LocalizedStringResource?
@@ -7,8 +15,7 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
     var silang = false
     var warna: Color?
     var tinggiWarna: CGFloat = 560
-    /// Latar awan, untuk sesi napas.
-    var awan = false
+    var latar = Latar.polos
     /// Pada teks sangat besar, bagian bawah ikut tergulir. Dipakai bila isinya harus terbaca sebelum memilih.
     var bawahTergulir = false
     @Environment(\.dynamicTypeSize) private var ukuranTeks
@@ -47,7 +54,7 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
                 .scrollClipDisabled(!terpotong)
                 .onScrollGeometryChange(for: Bool.self) { letak in
                     let panjang = letak.contentSize.height > letak.containerSize.height + 1
-                    return letak.contentOffset.y + letak.contentInsets.top > 1 || (awan && panjang)
+                    return letak.contentOffset.y + letak.contentInsets.top > 1 || (latar != .polos && panjang)
                 } action: { _, baru in
                     terpotong = baru
                 }
@@ -55,7 +62,7 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
             .zIndex(-1)
             if !menyatu {
                 // Isi yang panjang tergulir di balik tombol, bukan menembusnya.
-                bagianBawah.background { if !awan { Color(.latarTeduh).ignoresSafeArea() } }
+                bagianBawah.background { if latar == .polos { Color(.latarTeduh).ignoresSafeArea() } }
             }
         }
         .background(alignment: .top) {
@@ -66,7 +73,11 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
             }
         }
         .background {
-            if awan { LatarAwan() } else { Color(.latarTeduh).ignoresSafeArea() }
+            switch latar {
+            case .polos: Color(.latarTeduh).ignoresSafeArea()
+            case .awan: LatarAwan()
+            case .toska: LatarToska()
+            }
         }
     }
 

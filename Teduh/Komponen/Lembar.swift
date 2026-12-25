@@ -5,6 +5,13 @@ extension View {
     func lembar<Isi: View>(_ tampil: Binding<Bool>, @ViewBuilder isi: @escaping () -> Isi) -> some View {
         sheet(isPresented: tampil) { IsiLembar(isi: isi) }
     }
+
+    /// Untuk lembar tentang satu data. Isinya selalu data yang baru dipilih.
+    func lembar<Data: Identifiable, Isi: View>(
+        _ data: Binding<Data?>, @ViewBuilder isi: @escaping (Data) -> Isi
+    ) -> some View {
+        sheet(item: data) { satu in IsiLembar { isi(satu) } }
+    }
 }
 
 private struct IsiLembar<Isi: View>: View {
