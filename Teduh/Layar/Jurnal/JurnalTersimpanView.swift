@@ -50,7 +50,7 @@ struct JurnalTersimpanView: View {
                             } label: {
                                 BarisJurnal(jurnal: satu)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.tekan)
                         }
                     }
                 }

@@ -15,7 +15,7 @@ struct DaftarMomen: View {
                     ) { Panah() }
                     .accessibilityElement(children: .combine)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tekan)
             }
         }
     }

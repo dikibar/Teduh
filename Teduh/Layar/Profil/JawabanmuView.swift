@@ -24,7 +24,7 @@ struct JawabanmuView: View {
                                 ?? Text("Belum dijawab")
                         ) { Panah() }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tekan)
                 }
             }
             .padding(.horizontal, 20)

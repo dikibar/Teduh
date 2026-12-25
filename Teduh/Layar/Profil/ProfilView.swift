@@ -32,7 +32,7 @@ struct ProfilView: View {
                             keterangan: Text("Hanya di iPhone ini")
                         ) { Panah() }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tekan)
                     JudulBagian(judul: "Ajakan").padding(.top, 10)
                     BarisSakelar(
                         gambar: .ikonBell, judul: "Notifikasi", keterangan: keteranganNotifikasi,
@@ -102,7 +102,7 @@ struct ProfilView: View {
                     keterangan: Text("Semua pertanyaan sudah dijawab")
                 ) { Panah() }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tekan)
         } else {
             Button(action: lanjutkanPertanyaan) {
                 BarisLencana(
@@ -112,7 +112,7 @@ struct ProfilView: View {
                     )
                 ) { Panah() }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.tekan)
         }
     }
 
@@ -133,7 +133,7 @@ struct ProfilView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tekan)
     }
 
     private var keteranganNotifikasi: Text {

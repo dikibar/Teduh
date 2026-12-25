@@ -35,7 +35,7 @@ struct KenapaDiajakView: View {
                         BarisBergambar(
                             aktivitas: ajakan.aktivitas, keterangan: ajakan.aktivitas.keterangan(ruang))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.tekan)
                     .accessibilityHidden(true)
                 }
                 .padding(20)
