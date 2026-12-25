@@ -13,7 +13,7 @@ final class RuangJam {
     /// Kabar tentang ajakan yang belum sampai ke iPhone, menurut tandanya.
     @ObservationIgnored private var kabar: [String: KirimanKePonsel] = [:]
     /// Dibuka dari notifikasi sebelum penjelasannya tiba dari iPhone.
-    @ObservationIgnored private var menungguAjakan: Ajakan.ID?
+    @ObservationIgnored private var menungguAjakan: (id: Ajakan.ID, sejak: Date)?
     /// Ajakan yang baru dibuka dari notifikasi.
     var ajakanTerbuka: Ajakan?
     /// Hanya mengubah keterangan di layar. Semua latihan tetap jalan tanpa iPhone.
@@ -41,8 +41,10 @@ final class RuangJam {
         penghubung.mulai()
     }
 
-    /// Hanya di memori, untuk pratinjau dan uji.
     var orang: [OrangTepercaya] { kiriman.orang ?? [] }
+    var pesan: [PesanDiri] { kiriman.pesan ?? [] }
+
+    /// Hanya di memori, untuk pratinjau dan uji.
 
     init(contoh kiriman: KirimanKeJam, ponselTerjangkau: Bool = true) {
         self.ponselTerjangkau = ponselTerjangkau
@@ -108,9 +110,12 @@ final class RuangJam {
         if let ajakan = kiriman.ajakan, ajakan.id == id {
             ajakanTerbuka = ajakan
         } else {
-            menungguAjakan = id
+            menungguAjakan = (id, .now)
         }
     }
+
+    /// Latihan yang sudah dimulai tidak disela oleh penjelasan yang tiba belakangan.
+    func latihanDimulai() { menungguAjakan = nil }
 
     func nilaiWaktu(_ id: Ajakan.ID, _ ketepatan: KetepatanWaktu) {
         kabari(.ajakan(id: id, ketepatan: ketepatan), tanda: "\(id.uuidString)#waktu")
@@ -130,12 +135,12 @@ final class RuangJam {
     // MARK: Sinkronisasi
 
     private func terima(_ data: Data) {
-        guard let baru = try? KirimanKeJam(data: data) else { return }
+        guard let baru = (try? KirimanKeJam(data: data))?.melengkapi(kiriman) else { return }
         kiriman = baru
         laci?.simpan(baru, ke: "kiriman")
-        if let ajakan = baru.ajakan, ajakan.id == menungguAjakan {
+        if let menunggu = menungguAjakan, let ajakan = baru.ajakan, ajakan.id == menunggu.id {
             menungguAjakan = nil
-            ajakanTerbuka = ajakan
+            if menunggu.sejak.timeIntervalSinceNow > -180 { ajakanTerbuka = ajakan }
         }
         guard let batas = baru.hapusSebelum, momen.contains(where: { $0.waktu <= batas }) else { return }
         momen.removeAll { $0.waktu <= batas }

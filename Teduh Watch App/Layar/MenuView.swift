@@ -37,7 +37,7 @@ extension View {
         navigationDestination(for: Tujuan.self) { tujuan in
             switch tujuan {
             case .latihan(let aktivitas): AlurJam(aktivitas: aktivitas)
-            case .dariAjakan(let ajakan): AlurJam(aktivitas: ajakan.aktivitas, ajakan: ajakan.id)
+            case .dariAjakan(let id, let aktivitas): AlurJam(aktivitas: aktivitas, ajakan: id)
             case .jeda: JedaJam()
             case .daftar: DaftarJam()
             case .penanda: PenandaView()
@@ -52,7 +52,7 @@ extension View {
 
 enum Tujuan: Hashable {
     case latihan(Aktivitas)
-    case dariAjakan(Ajakan)
+    case dariAjakan(Ajakan.ID, Aktivitas)
     case jeda
     case daftar
     case penanda
@@ -96,7 +96,7 @@ struct DaftarJam: View {
                 ForEach(pilihan) { satu in
                     NavigationLink(value: Tujuan.latihan(satu)) {
                         BarisJam(
-                            aktivitas: satu, pesan: ruang.kiriman.pesan.count, orang: ruang.orang.count,
+                            aktivitas: satu, pesan: ruang.pesan.count, orang: ruang.orang.count,
                             tanpaPonsel: !ruang.ponselTerjangkau)
                     }
                     .buttonStyle(.plain)
@@ -151,8 +151,7 @@ private struct BarisJam: View {
 
     private var ciri: Text {
         switch aktivitas {
-        case .amatiSekitar: Text("3 menit")
-        case .aturNapas: Text("Ikuti ritmemu")
+        case .amatiSekitar, .aturNapas: Text("3 menit")
         default: Text("Tanpa ritme")
         }
     }

@@ -108,4 +108,13 @@ final class TeduhWatchUITests: XCTestCase {
         ketuk(app.buttons["3 hari"], di: app)
         XCTAssertTrue(app.buttons["Jeda ajakan"].waitForExistence(timeout: 10))
     }
+
+    /// Jurnal hanya ada di iPhone. Ajakannya di Watch tetap harus membuka latihan yang bisa dimulai.
+    @MainActor
+    func testAjakanJurnalMenawarkanLatihanYangAdaDiWatch() {
+        let app = buka("kenapaJurnal")
+        XCTAssertTrue(app.buttons["Mulai Amati sekitar"].waitForExistence(timeout: 20))
+        ketuk(app.buttons["Mulai Amati sekitar"], di: app)
+        XCTAssertTrue(app.buttons["Berikutnya"].waitForExistence(timeout: 10))
+    }
 }

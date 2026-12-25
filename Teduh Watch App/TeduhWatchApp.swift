@@ -40,11 +40,16 @@ final class PeluncurJam: NSObject, WKApplicationDelegate, UNUserNotificationCent
     func applicationDidFinishLaunching() { UNUserNotificationCenter.current().delegate = self }
 
     nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-    ) async {
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler selesai: @escaping () -> Void
+    ) {
         let id = (response.notification.request.content.userInfo["ajakan"] as? String).flatMap(UUID.init)
-        guard let id, response.actionIdentifier != UNNotificationDismissActionIdentifier else { return }
-        await MainActor.run { IntiJam.ruang.bukaAjakan(id) }
+        let dibuka = response.actionIdentifier != UNNotificationDismissActionIdentifier
+        nonisolated(unsafe) let selesai = selesai
+        Task { @MainActor in
+            if let id, dibuka { IntiJam.ruang.bukaAjakan(id) }
+            selesai()
+        }
     }
 }
 
@@ -72,10 +77,11 @@ final class PeluncurJam: NSObject, WKApplicationDelegate, UNUserNotificationCent
         }
 
         private static func ajakan(
-            umur: TimeInterval = 120, pola: PolaPribadi? = PolaPribadi(bawah: 68, atas: 80)
+            umur: TimeInterval = 120, pola: PolaPribadi? = PolaPribadi(bawah: 68, atas: 80),
+            aktivitas: Aktivitas = .amatiSekitar
         ) -> Ajakan {
             let ukur = Date.now.addingTimeInterval(-umur)
-            return Ajakan(waktu: ukur, waktuUkur: ukur, bpm: 92, pola: pola, aktivitas: .amatiSekitar)
+            return Ajakan(waktu: ukur, waktuUkur: ukur, bpm: 92, pola: pola, aktivitas: aktivitas)
         }
 
         /// Nomor fiktif.
@@ -95,6 +101,7 @@ final class PeluncurJam: NSObject, WKApplicationDelegate, UNUserNotificationCent
                     case "penanda": NavigationStack { PenandaView() }
                     case "ajakan": NotifikasiAjakan()
                     case "kenapa": kenapa(Self.ajakan())
+                    case "kenapaJurnal": kenapa(Self.ajakan(aktivitas: .jurnal))
                     case "kenapaTerdahulu": kenapa(Self.ajakan(umur: 9000))
                     case "kenapaTanpaPola": kenapa(Self.ajakan(pola: nil))
                     case "waktuAjakan": NavigationStack { WaktuAjakanView { _ in } }

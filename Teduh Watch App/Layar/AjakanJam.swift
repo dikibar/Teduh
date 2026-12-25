@@ -27,7 +27,13 @@ struct NotifikasiAjakan: View {
 
 /// Dibuka dari notifikasi, jadi angkanya langsung terlihat bersama waktu ukurnya.
 struct KenapaView: View {
+    @Environment(RuangJam.self) private var ruang
     let ajakan: Ajakan
+
+    /// Jurnal dan relaksasi otot hanya ada di iPhone, jadi di sini diganti yang bisa langsung dimulai.
+    private var aktivitas: Aktivitas {
+        Aktivitas.pilihanJam.contains(ajakan.aktivitas) ? ajakan.aktivitas : ruang.saran ?? .amatiSekitar
+    }
 
     var body: some View {
         let terdahulu = ajakan.terdahulu(pada: .now)
@@ -45,7 +51,7 @@ struct KenapaView: View {
                     .font(.footnote.weight(.medium))
                 Group {
                     if let pola = ajakan.pola {
-                        Text("Biasanya saat diam \(pola.bawah)–\(pola.atas) bpm")
+                        Text("Biasanya saat diam \(pola.rentang) bpm")
                     } else {
                         Text("Pola pribadi belum tersedia")
                     }
@@ -53,14 +59,14 @@ struct KenapaView: View {
                 .font(.footnote)
                 .foregroundStyle(Color(.teksLembut))
                 .padding(.bottom, 6)
-                NavigationLink(value: Tujuan.dariAjakan(ajakan)) {
+                NavigationLink(value: Tujuan.dariAjakan(ajakan.id, aktivitas)) {
                     HStack(spacing: 6) {
                         Image(.ikonPlay).resizable().frame(width: 16, height: 16).accessibilityHidden(true)
-                        Text(ajakan.aktivitas.nama)
+                        Text(aktivitas.nama)
                     }
                 }
                 .buttonStyle(.krem)
-                .accessibilityLabel("Mulai \(String(localized: ajakan.aktivitas.nama))")
+                .accessibilityLabel("Mulai \(String(localized: aktivitas.nama))")
                 NavigationLink("Pilih yang lain", value: Tujuan.daftar).buttonStyle(.gelap)
                 NavigationLink("Jeda ajakan", value: Tujuan.jeda).buttonStyle(.gelap)
                 Text("Penyebabnya bisa macam-macam. Ini bukan diagnosis.")

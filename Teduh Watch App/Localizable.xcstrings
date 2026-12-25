@@ -23,16 +23,7 @@
     "Berhenti" : {},
     "Berikutnya" : {},
     "Biasa" : {},
-    "Biasanya saat diam %lld–%lld bpm" : {
-      "localizations" : {
-        "id" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Biasanya saat diam %1$lld–%2$lld bpm"
-          }
-        }
-      }
-    },
+    "Biasanya saat diam %@ bpm" : {},
     "Bisa tanpa iPhone" : {},
     "Buka Telepon" : {},
     "Cari 1 hal yang bisa kamu kecap" : {},
@@ -55,7 +46,6 @@
     "Hembuskan pelan-pelan" : {},
     "Hubungi" : {},
     "Hujan di atap" : {},
-    "Ikuti ritmemu" : {},
     "Jeda" : {},
     "Jeda ajakan" : {},
     "Jurnal terpandu" : {},

@@ -14,6 +14,7 @@ struct AlurJam: View {
     @State private var jam = PenghitungSesi(durasi: 3600, mulai: .now)
     @State private var tercatat: Momen.ID?
     @State private var sesiPanjang = SesiPanjang()
+    @State private var pemutar = PemutarSuara()
 
     var body: some View {
         Group {
@@ -31,15 +32,18 @@ struct AlurJam: View {
                 switch aktivitas {
                 case .aturNapas: NapasJam { selesai(.selesai) }
                 case .amatiSekitar: SekitarJam { selesai($0) }
-                case .getaranTenang: GetaranJam { selesai(.selesai) }
-                case .suaraTenang: SuaraJam { selesai(.selesai) }
+                case .getaranTenang: GetaranJam { selesai($0) }
+                case .suaraTenang: SuaraJam(pemutar: pemutar) { selesai(.selesai) }
                 case .pesanDiri: PesanJam()
                 case .orangTepercaya: DaftarOrangJam()
                 case .relaksasiOtot, .jurnal: EmptyView()
                 }
             }
         }
-        .onAppear { if perluSesiPanjang { sesiPanjang.mulai() } }
+        .onAppear {
+            ruang.latihanDimulai()
+            if perluSesiPanjang { sesiPanjang.mulai() }
+        }
         .onDisappear {
             sesiPanjang.berhenti()
             // Keluar lewat tombol kembali: dicatat berhenti lebih awal (R2).
@@ -54,7 +58,10 @@ struct AlurJam: View {
     /// Membaca pesan atau membuka daftar orang bukan latihan yang dihitung.
     private var dicatat: Bool { aktivitas != .pesanDiri && aktivitas != .orangTepercaya }
     private var perluSesiPanjang: Bool { aktivitas == .aturNapas || aktivitas == .getaranTenang }
-    private var terpakai: TimeInterval { jam.terpakai(pada: .now) }
+    /// Suara yang dijeda tidak dihitung.
+    private var terpakai: TimeInterval {
+        aktivitas == .suaraTenang ? pemutar.terpakai : jam.terpakai(pada: .now)
+    }
 
     private func selesai(_ status: StatusSesi) {
         guard tercatat == nil else { return }
@@ -165,7 +172,7 @@ private struct SekitarJam: View {
 }
 
 private struct GetaranJam: View {
-    let selesai: () -> Void
+    let selesai: (StatusSesi) -> Void
     @State private var jam = PenghitungSesi(durasi: durasiLatihan, mulai: .now)
 
     var body: some View {
@@ -173,7 +180,12 @@ private struct GetaranJam: View {
             Tokoh(gambar: .tokohGetaran, tinggi: 66)
             Text("Rasakan getarannya").font(.body.weight(.medium))
         } bawah: {
-            Button(action: selesai) { LabelIkon(judul: "Berhenti", gambar: .ikonStop) }.buttonStyle(.gelap)
+            Button {
+                selesai(.terputus)
+            } label: {
+                LabelIkon(judul: "Berhenti", gambar: .ikonStop)
+            }
+            .buttonStyle(.gelap)
         }
         .task {
             // Jarak tetap dan pelan; tidak perlu diikuti dengan napas.
@@ -181,14 +193,14 @@ private struct GetaranJam: View {
                 WKInterfaceDevice.current().play(.click)
                 try? await Task.sleep(for: .seconds(1.6))
             }
-            if !Task.isCancelled { selesai() }
+            if !Task.isCancelled { selesai(.selesai) }
         }
     }
 }
 
 private struct SuaraJam: View {
+    let pemutar: PemutarSuara
     let selesai: () -> Void
-    @State private var pemutar = PemutarSuara()
 
     var body: some View {
         LayarJam(judul: "Suara") {
@@ -233,7 +245,7 @@ private struct PesanJam: View {
     @State private var nomor = 0
 
     var body: some View {
-        let pesan = ruang.kiriman.pesan
+        let pesan = ruang.pesan
         LayarJam(judul: "Pesan") {
             Tokoh(gambar: .tokohPesan, tinggi: 32)
             if pesan.isEmpty {
