@@ -6,8 +6,26 @@
         "components": {
           "alpha": "1.000",
           "red": "0x7A",
-          "green": "0x45",
-          "blue": "0xC9"
+          "green": "0x5C",
+          "blue": "0xF0"
+        }
+      },
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "color": {
+        "color-space": "srgb",
+        "components": {
+          "alpha": "1.000",
+          "red": "0x7A",
+          "green": "0x5C",
+          "blue": "0xF0"
         }
       },
       "idiom": "universal"
