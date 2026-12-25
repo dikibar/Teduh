@@ -1,0 +1,98 @@
+import XCTest
+
+final class AlurJawabanUITests: XCTestCase {
+    @MainActor
+    private func jawab(_ app: XCUIApplication, _ pilihan: String, nomor: Int) {
+        XCTAssertTrue(app.staticTexts["\(nomor) dari 6"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Lanjut"].isEnabled)
+        app.tombol(berawalan: pilihan).tap()
+        app.buttons["Lanjut"].tap()
+    }
+
+    @MainActor
+    func testEnamJawabanMenghasilkanSaranTanpaIzin() {
+        let app = buka(sambutan: true)
+        XCTAssertTrue(app.buttons["Jawab 6 pertanyaan"].waitForExistence(timeout: 10))
+        app.buttons["Jawab 6 pertanyaan"].tap()
+        jawab(app, "Presentasi", nomor: 1)
+        jawab(app, "Jantung berdebar", nomor: 2)
+        jawab(app, "Kurang nyaman", nomor: 3)
+        jawab(app, "Amati sekitar", nomor: 4)
+        jawab(app, "Malam", nomor: 5)
+        jawab(app, "Boleh", nomor: 6)
+        app.tunggu("Dua izin, semuanya terserah kamu")
+        for sakelar in app.switches.allElementsBoundByIndex { XCTAssertEqual(sakelar.value as? String, "0") }
+        app.buttons["Nanti saja"].tap()
+        app.tunggu("Kita mulai dari")
+        app.ketukYangTerlihat("Pilih yang lain")
+        app.buttons["Beranda"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Mulai Amati sekitar"].waitForExistence(timeout: 5))
+    }
+
+    /// Jawaban sebagian tersimpan, tetapi belum menghasilkan saran.
+    @MainActor
+    func testLangsungBerlatihLaluMelanjutkanPertanyaan() {
+        let app = buka(sambutan: true)
+        XCTAssertTrue(app.buttons["Langsung berlatih"].waitForExistence(timeout: 10))
+        app.buttons["Langsung berlatih"].tap()
+        app.tunggu("Pilih yang paling pas buatmu sekarang.")
+        app.buttons["Beranda"].firstMatch.tap()
+        app.buttons["Mulai"].tap()
+        jawab(app, "Presentasi", nomor: 1)
+        XCTAssertTrue(app.staticTexts["2 dari 6"].waitForExistence(timeout: 5))
+        app.buttons["Kembali"].tap()
+        XCTAssertTrue(app.staticTexts["1 dari 6"].waitForExistence(timeout: 5))
+        app.buttons["Kembali"].tap()
+        app.tunggu("Tinggal 5 pertanyaan lagi")
+    }
+
+    @MainActor
+    func testJawabanBisaDiubahDariProfil() {
+        let app = buka("profil")
+        XCTAssertTrue(app.tombol(berawalan: "Jawabanmu").waitForExistence(timeout: 10))
+        app.tombol(berawalan: "Jawabanmu").tap()
+        app.tunggu("Saran Teduh mengikuti jawabanmu")
+        app.tombol(berawalan: "Napas").tap()
+        XCTAssertTrue(app.tombol(berawalan: "Nyaman").waitForExistence(timeout: 5))
+        app.tombol(berawalan: "Nyaman").tap()
+        app.buttons["Simpan"].tap()
+        XCTAssertTrue(app.buttons["Napas, Nyaman"].waitForExistence(timeout: 5))
+    }
+
+    /// Setelah dibuka dari ajakan, angka dan waktu ukurnya langsung terlihat.
+    @MainActor
+    func testAjakanMenjelaskanAlasannyaDanBisaDijeda() {
+        let app = buka("diajak")
+        app.tunggu("Diukur pukul", 10)
+        app.tunggu("Biasanya saat diam 68–80 bpm.")
+        app.tunggu("Ini bukan diagnosis.")
+        app.buttons["Jeda ajakan"].tap()
+        XCTAssertTrue(app.buttons["Jeda selama 3 hari"].waitForExistence(timeout: 5))
+        app.buttons["Selama 1 minggu"].tap()
+        app.buttons["Jeda selama 1 minggu"].tap()
+        XCTAssertTrue(app.buttons["Mulai Amati sekitar"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testTawaranLebihSeringHilangSetelahDijawab() {
+        let app = buka("tinjauan")
+        let ya = app.buttons["Ya, boleh"]
+        XCTAssertTrue(ya.waitForExistence(timeout: 10))
+        for _ in 0..<3 where !ya.isHittable { app.swipeUp() }
+        ya.tap()
+        XCTAssertTrue(ya.waitForNonExistence(timeout: 5))
+    }
+
+    /// Ringkasan tidak memuat angka tubuh sebelum halaman detak dibuka.
+    @MainActor
+    func testRiwayatDanAngkaTubuhTerpisah() {
+        let app = buka("tinjauan")
+        XCTAssertTrue(app.tombol(berawalan: "Data detak jantung").waitForExistence(timeout: 10))
+        XCTAssertEqual(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'bpm'")).count, 0)
+        let riwayat = app.tombol(berawalan: "Riwayat")
+        for _ in 0..<4 where !riwayat.isHittable { app.swipeUp() }
+        riwayat.tap()
+        XCTAssertTrue(app.navigationBars["Riwayat"].waitForExistence(timeout: 5))
+    }
+}
