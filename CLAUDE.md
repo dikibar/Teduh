@@ -57,6 +57,7 @@ Simulator tidak mendukung `transferUserInfo`, background delivery, atau getaran 
 
 - Setelah satu perubahan selesai dan ujinya lulus, commit lalu push ke `main`. Pemilik produk meminta ini untuk setiap perubahan.
 - Satu commit untuk satu perubahan, dengan pesan berbahasa Indonesia yang menjelaskan alasannya.
+- Repo `dikibar/Teduh` publik, sesuai keputusan pemilik produk. Semua yang di-push bisa dibaca siapa saja.
 - Jangan commit kunci rahasia, data tubuh asli, atau file `xcuserdata`. Jangan force push.
 
 ## Gaya
