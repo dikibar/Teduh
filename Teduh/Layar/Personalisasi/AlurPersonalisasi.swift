@@ -259,9 +259,15 @@ struct IzinView: View {
                             .font(.callout.weight(.semibold))
                             .foregroundStyle(Color(.teksUtama))
                             .accessibilityAddTraits(.isHeader)
-                        info(.ikonInfo, "Detak jantung saja tidak bisa memastikan kamu sedang cemas.")
-                        info(.ikonLock, "Izin ini terpisah dari lokasi, jurnal, dan AI cloud.")
-                        info(.ikonClock, "Teduh butuh beberapa hari untuk mengenal pola pribadimu.")
+                        BarisInfo(
+                            gambar: .ikonInfo,
+                            teks: Text("Detak jantung saja tidak bisa memastikan kamu sedang cemas."))
+                        BarisInfo(
+                            gambar: .ikonLock,
+                            teks: Text("Izin ini terpisah dari lokasi, jurnal, dan AI cloud."))
+                        BarisInfo(
+                            gambar: .ikonClock,
+                            teks: Text("Teduh butuh beberapa hari untuk mengenal pola pribadimu."))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(20)
@@ -287,17 +293,6 @@ struct IzinView: View {
             .padding(.vertical, 8)
         }
         .background(Color(.latarTeduh))
-    }
-
-    private func info(_ gambar: ImageResource, _ teks: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(gambar)
-                .resizable()
-                .frame(width: 20, height: 20)
-                .foregroundStyle(Color(.diAtasLavender))
-                .accessibilityHidden(true)
-            Text(teks).font(.subheadline).foregroundStyle(Color(.teksKedua))
-        }
     }
 }
 

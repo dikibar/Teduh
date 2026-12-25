@@ -31,6 +31,28 @@ struct LatarAwan: View {
 struct Lencana: View {
     enum Gaya {
         case lavender, aprikot, mint, mawar, mentega, lembut
+
+        var warnaLatar: Color {
+            switch self {
+            case .lavender: Color(.lavender)
+            case .aprikot: Color(.aprikot)
+            case .mint: Color(.mintLembut)
+            case .mawar: Color(.mawar)
+            case .mentega: Color(.mentega)
+            case .lembut: Color(.lembut)
+            }
+        }
+
+        var warnaDepan: Color {
+            switch self {
+            case .lavender: Color(.diAtasLavender)
+            case .aprikot: Color(.diAtasAprikot)
+            case .mint: Color(.diAtasMint)
+            case .mawar: Color(.diAtasMawar)
+            case .mentega: Color(.diAtasMentega)
+            case .lembut: Color(.teksKedua)
+            }
+        }
     }
 
     let gambar: Image
@@ -41,32 +63,10 @@ struct Lencana: View {
             .resizable()
             .scaledToFit()
             .frame(width: 22, height: 22)
-            .foregroundStyle(warnaDepan)
+            .foregroundStyle(gaya.warnaDepan)
             .frame(width: 42, height: 42)
-            .background(warnaLatar, in: .circle)
+            .background(gaya.warnaLatar, in: .circle)
             .accessibilityHidden(true)
-    }
-
-    private var warnaLatar: Color {
-        switch gaya {
-        case .lavender: Color(.lavender)
-        case .aprikot: Color(.aprikot)
-        case .mint: Color(.mintLembut)
-        case .mawar: Color(.mawar)
-        case .mentega: Color(.mentega)
-        case .lembut: Color(.lembut)
-        }
-    }
-
-    private var warnaDepan: Color {
-        switch gaya {
-        case .lavender: Color(.diAtasLavender)
-        case .aprikot: Color(.diAtasAprikot)
-        case .mint: Color(.diAtasMint)
-        case .mawar: Color(.diAtasMawar)
-        case .mentega: Color(.diAtasMentega)
-        case .lembut: Color(.teksKedua)
-        }
     }
 }
 
@@ -97,5 +97,26 @@ struct JudulBagian: View {
             .foregroundStyle(Color(.teksUtama))
             .accessibilityAddTraits(.isHeader)
             .padding(.leading, 4)
+    }
+}
+
+/// Keterangan singkat dengan ikon kecil di kiri.
+struct BarisInfo: View {
+    let gambar: ImageResource
+    let teks: Text
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(gambar)
+                .resizable()
+                .frame(width: 20, height: 20)
+                .foregroundStyle(Color(.diAtasLavender))
+                .accessibilityHidden(true)
+            teks
+                .font(.subheadline)
+                .foregroundStyle(Color(.teksKedua))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

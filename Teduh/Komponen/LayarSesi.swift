@@ -2,7 +2,9 @@ import SwiftUI
 
 /// Rangka layar sesi: kepala tetap, isi bisa digulir pada teks besar, dan tombol selalu terjangkau.
 struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
-    let judul: LocalizedStringResource
+    var judul: LocalizedStringResource?
+    /// Tanda silang untuk menutup, bukan panah kembali.
+    var silang = false
     var warna: Color?
     /// Latar awan, untuk sesi napas.
     var awan = false
@@ -14,13 +16,16 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                TombolBulat(judul: "Kembali", gambar: Image(.ikonArrowLeft), aksi: tutup)
-                Text(judul)
+                TombolBulat(
+                    judul: silang ? "Tutup" : "Kembali", gambar: Image(silang ? .ikonX : .ikonArrowLeft),
+                    aksi: tutup)
+                Text(judul ?? "")
                     .font(.title3.bold())
                     .foregroundStyle(Color(.teksUtama))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityHidden(judul == nil)
                 ZStack { kanan }.frame(width: 52, height: 52)
             }
             .padding(.horizontal, 20)

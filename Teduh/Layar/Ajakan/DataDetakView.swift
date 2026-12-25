@@ -47,16 +47,7 @@ struct DataDetakView: View {
                 .kartu(radius: 24)
                 JudulBagian(judul: "Riwayat ajakan").padding(.top, 6)
                 RiwayatAjakan(ajakan: ruang.ajakan, tanpa: ruang.hariTanpaAjakan)
-                HStack(alignment: .top, spacing: 12) {
-                    Image(.ikonInfo)
-                        .resizable()
-                        .frame(width: 20, height: 20)
-                        .foregroundStyle(Color(.diAtasLavender))
-                        .accessibilityHidden(true)
-                    Text("Ini kebiasaanmu saat diam, bukan batas aman.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
-                }
+                BarisInfo(gambar: .ikonInfo, teks: Text("Ini kebiasaanmu saat diam, bukan batas aman."))
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
