@@ -65,15 +65,21 @@ extension View {
     func ruangBilahTab() -> some View { modifier(RuangBilahTab()) }
 
     /// Melayangkan bilah tab 22 pt dari tepi layar, atau 10 pt pada iPhone dengan tombol Home.
-    func bilahTab(_ bilah: BilahTab) -> some View {
+    /// Di halaman dalam bilahnya turun, supaya tidak menutupi tombol di dasar.
+    func bilahTab(_ bilah: BilahTab, tampil: Bool) -> some View {
         overlay {
             GeometryReader { ruang in
                 bilah
+                    .offset(y: tampil ? 0 : BilahTab.tinggi * 2)
+                    .opacity(tampil ? 1 : 0)
+                    .animation(.geser, value: tampil)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, BilahTab.jarakTepi(ruang.safeAreaInsets.bottom))
                     .ignoresSafeArea(edges: .bottom)
             }
             .ignoresSafeArea(.keyboard)
+            .allowsHitTesting(tampil)
+            .accessibilityHidden(!tampil)
         }
     }
 }
