@@ -161,13 +161,13 @@ private struct BerandaLuring: View {
     let mulai: (Aktivitas) -> Void
 
     private var siap: [Aktivitas] {
-        [.amatiSekitar, .jurnal, .suaraTenang].filter(Aktivitas.tersedia.contains)
+        [.amatiSekitar, .jurnal, .suaraTenang]
     }
 
     var body: some View {
         HStack(spacing: 14) {
             Image(.ikonOffline).resizable().frame(width: 24, height: 24).accessibilityHidden(true)
-            Text("Lagi nggak ada internet. Latihan di iPhone tetap bisa dipakai, kok.")
+            Text("Lagi nggak ada internet. Latihan dan jurnal di iPhone tetap bisa dipakai, kok.")
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -179,10 +179,16 @@ private struct BerandaLuring: View {
             Button {
                 mulai(satu)
             } label: {
-                BarisBergambar(aktivitas: satu, keterangan: Text("Siap dipakai"))
+                BarisBergambar(
+                    aktivitas: satu,
+                    keterangan: satu == .jurnal ? Text("Pertanyaan tersimpan") : Text("Siap dipakai"))
             }
             .buttonStyle(.plain)
         }
+        JudulBagian(judul: "Butuh koneksi").padding(.top, 6)
+        BarisLencana(
+            gambar: .ikonUsers, gaya: .lembut, judul: Text("Orang tepercaya"),
+            keterangan: Text("Bisa dipakai lagi setelah kamu terhubung. Tidak ada yang terkirim otomatis."))
     }
 }
 
