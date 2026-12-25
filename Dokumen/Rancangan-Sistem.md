@@ -182,7 +182,7 @@ Data tubuh, isi jurnal, nama, dan nomor tidak pernah masuk log.
 **Pola layar**
 
 - `Alur…` memiliki enum `Langkah` dan berpindah di antaranya. Layar anak menerima nilai dan closure, dan tidak berpindah sendiri.
-- Langkahnya disimpan di `Rute` dan ditampilkan `PanggungAlur`: `maju` menggeser ke kiri, `mundur` ke kanan, dan `larut` memudar. Layar tidak membuat transisi antarlangkah sendiri.
+- Langkahnya disimpan di `Rute` dan ditampilkan `PanggungAlur`: `maju` menggeser ke kiri, `mundur` ke kanan, dan `larut` memudar. Layar tidak membuat transisi antarlangkah sendiri. Isi langkah dibuat di `body` alurnya, supaya selalu membaca keadaan terbaru.
 - Nama closure: `tutup`, `kembali`, `mulai`, `selesai`, `pilihLain`.
 - `LayarUtama` memiliki satu enum `Penutup` untuk layar penuh. Penutup ditumpuk di `ZStack`, bukan `fullScreenCover`, karena di Figma ia memudar. Setiap pembukaan mendapat tanda baru, dan layar yang sedang memudar tidak menerima sentuhan. `NavigationLink` memakai nilai bertipe.
 - Layar dengan adegan memakai `LayarAdegan` dan `KartuAdegan`. Adegan yang gelap di atas melapor lewat `AtasGelap`, supaya jam dan baterai tetap terbaca.

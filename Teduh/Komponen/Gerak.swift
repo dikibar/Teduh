@@ -38,13 +38,22 @@ private enum CaraPindah { case maju, mundur, larut }
 
 /// Menampilkan satu langkah dari `Rute`, bergeser atau melarut saat langkahnya berganti.
 struct PanggungAlur<Langkah: Hashable, Isi: View>: View {
-    let rute: Rute<Langkah>
-    @ViewBuilder let isi: (Langkah) -> Isi
+    private let rute: Rute<Langkah>
+    private let langkah: Langkah
+    private let isi: Isi
+
+    /// Isinya dibuat saat itu juga, di body milik alur. Bila closure-nya disimpan dan dijalankan nanti,
+    /// layar baru membaca `@State` alur yang sudah usang.
+    init(rute: Rute<Langkah>, @ViewBuilder isi: (Langkah) -> Isi) {
+        self.rute = rute
+        langkah = rute.kini
+        self.isi = isi(rute.kini)
+    }
 
     var body: some View {
         ZStack {
-            isi(rute.kini)
-                .id(rute.kini)
+            isi
+                .id(langkah)
                 .transition(PindahLayar(rute: rute))
         }
     }
