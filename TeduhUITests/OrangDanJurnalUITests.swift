@@ -111,4 +111,35 @@ final class OrangDanJurnalUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Keluar"].firstMatch.waitForExistence(timeout: 5))
         app.tunggu("Tulisan di sesi ini akan hilang.")
     }
+
+    /// Tanpa internet, telepon dan SMS sering tetap jalan.
+    @MainActor
+    func testOrangTepercayaTetapTerbukaTanpaInternet() {
+        let app = buka("berandaLuring")
+        let orang = app.tombol(berawalan: "Orang tepercaya")
+        XCTAssertTrue(orang.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !orang.isHittable { app.swipeUp() }
+        orang.tap()
+        app.tunggu("Mau ngobrol sama siapa?")
+    }
+
+    /// Kembali menulis dari layar simpan tidak boleh membuang tulisan baru.
+    @MainActor
+    func testTulisanTambahanSetelahKembaliTidakHilang() {
+        let app = buka("jurnalSimpan")
+        app.tunggu("Tulisannya mau disimpan?")
+        app.ketukYangTerlihat("Kembali")
+        let kolom = app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "elementType IN %@", [XCUIElement.ElementType.textView, .textField].map(\.rawValue))
+        ).firstMatch
+        XCTAssertTrue(kolom.waitForExistence(timeout: 5))
+        kolom.tap()
+        kolom.typeText("Tambahan baru")
+        app.ketukYangTerlihat("Selesai dulu")
+        app.tunggu("Tulisannya mau disimpan?")
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tambahan baru'")).firstMatch
+                .waitForExistence(timeout: 5))
+    }
 }
