@@ -30,6 +30,36 @@ struct BerkasTeduhTests {
         #expect(throws: (any Error).self) { try berkas.baca([PesanDiri].self, dari: "pesan") }
     }
 
+    @MainActor
+    @Test func berkasRusakDisisihkanDanCatatanBaruTersimpan() throws {
+        let (berkas, folder) = try berkas()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try Data("bukan json".utf8).write(to: folder.appending(path: "pesan.json"))
+        let laci = Laci(folder: folder)
+        #expect(laci.baca([PesanDiri].self, dari: "pesan") == nil)
+        #expect(laci.adaBerkasRusak && !laci.gagalMenyimpan)
+        #expect(
+            try String(contentsOf: folder.appending(path: "pesan.rusak.json"), encoding: .utf8)
+                == "bukan json")
+        #expect(laci.simpan([PesanDiri](), ke: "pesan"))
+        #expect(try berkas.baca([PesanDiri].self, dari: "pesan") == [])
+    }
+
+    /// Misalnya perangkat belum dibuka sejak dinyalakan.
+    @MainActor
+    @Test func berkasYangTidakTerbacaTidakDitimpa() throws {
+        let (_, folder) = try berkas()
+        let alamat = folder.appending(path: "pesan.json")
+        try Data("[]".utf8).write(to: alamat)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: alamat.path)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let laci = Laci(folder: folder)
+        #expect(laci.baca([PesanDiri].self, dari: "pesan") == nil)
+        #expect(!laci.simpan([1, 2], ke: "pesan") && laci.gagalMenyimpan)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: alamat.path)
+        #expect(try String(contentsOf: alamat, encoding: .utf8) == "[]")
+    }
+
     @Test func pesanKosongDitolak() {
         #expect(PesanDiri(teks: " \n ", dibuat: .now) == nil)
     }

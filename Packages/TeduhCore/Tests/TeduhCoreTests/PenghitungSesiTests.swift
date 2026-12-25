@@ -64,4 +64,14 @@ struct PenghitungSesiTests {
         jam.jeda(pada: detik(7))
         #expect(jam.pengembangan(pada: detik(100)) == 0.5)
     }
+
+    @Test func mengubahSisaTidakMenghapusWaktuYangSudahDijalani() {
+        let mulai = Date(timeIntervalSince1970: 0)
+        var sesi = PenghitungSesi(durasi: 900, mulai: mulai)
+        let kini = mulai.addingTimeInterval(100)
+        sesi.ubah(sisa: 300, pada: kini)
+        #expect(sesi.terpakai(pada: kini) == 100)
+        #expect(sesi.sisa(pada: kini) == 300)
+        #expect(sesi.habis(pada: kini.addingTimeInterval(300)))
+    }
 }

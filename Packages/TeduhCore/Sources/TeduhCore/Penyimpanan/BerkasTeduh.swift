@@ -37,5 +37,11 @@ public struct BerkasTeduh: Sendable {
         try FileManager.default.removeItem(at: berkas)
     }
 
+    /// Memindahkan berkas rusak ke samping, supaya isinya masih bisa diselamatkan.
+    public func sisihkan(_ nama: String) throws {
+        try hapus(nama + ".rusak")
+        try FileManager.default.moveItem(at: alamat(nama), to: alamat(nama + ".rusak"))
+    }
+
     private func alamat(_ nama: String) -> URL { folder.appending(path: nama + ".json") }
 }

@@ -33,7 +33,7 @@ public enum RitmeNapas: String, Codable, CaseIterable, Identifiable, Sendable {
 public struct PenghitungSesi: Hashable, Sendable {
     public static let durasiBawaan: TimeInterval = 180
 
-    public let durasi: TimeInterval
+    public private(set) var durasi: TimeInterval
     public let ritme: RitmeNapas
     private var terkumpul: TimeInterval = 0
     private var berjalanSejak: Date?
@@ -47,6 +47,11 @@ public struct PenghitungSesi: Hashable, Sendable {
     }
 
     public var dijeda: Bool { berjalanSejak == nil }
+
+    /// Sesi berakhir setelah `sisa` lagi. Waktu yang sudah dijalani tetap tercatat.
+    public mutating func ubah(sisa: TimeInterval, pada waktu: Date) {
+        durasi = terpakai(pada: waktu) + max(0, sisa)
+    }
 
     public mutating func jeda(pada waktu: Date) {
         terkumpul = terpakai(pada: waktu)
