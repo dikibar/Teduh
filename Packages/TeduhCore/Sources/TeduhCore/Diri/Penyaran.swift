@@ -1,0 +1,47 @@
+import Foundation
+
+/// Memilih latihan dari jawaban dan tanggapan eksplisit, seluruhnya di perangkat. Angka tubuh tidak pernah dipakai.
+public struct Penyaran: Sendable {
+    /// Pesan dan orang tepercaya butuh isi dari pengguna, jadi tidak disarankan sendiri.
+    private static let kandidat: [Aktivitas] = [
+        .amatiSekitar, .aturNapas, .getaranTenang, .relaksasiOtot, .suaraTenang, .jurnal,
+    ]
+
+    private let jawaban: Jawaban
+    private let nilai: [Aktivitas: Int]
+
+    /// - Parameter lebihSering: latihan yang diminta pengguna untuk lebih sering disarankan.
+    public init(jawaban: Jawaban, momen: [Momen], lebihSering: Set<Aktivitas> = []) {
+        self.jawaban = jawaban
+        var nilai = Dictionary(uniqueKeysWithValues: Self.kandidat.map { ($0, 0) })
+
+        for satu in jawaban.bantuan { nilai[satu.aktivitas, default: 0] += 4 }
+        for satu in jawaban.pengalaman {
+            switch satu {
+            case .berdebar, .napasPendek: nilai[.amatiSekitar, default: 0] += 1
+            case .pikiranBerputar: nilai[.jurnal, default: 0] += 1
+            case .badanTegang: nilai[.relaksasiOtot, default: 0] += 2
+            case .susahDijelaskan: nilai[.suaraTenang, default: 0] += 1
+            }
+        }
+        if jawaban.napas == .nyaman { nilai[.aturNapas, default: 0] += 3 }
+
+        for (aktivitas, sesi) in Dictionary(grouping: momen.compactMap(\.sesi), by: \.aktivitas) {
+            let membantu = sesi.count { $0.respons == .membantu }
+            let kurang = sesi.count { $0.respons == .kurangCocok }
+            nilai[aktivitas]? += min(3, max(-3, membantu - kurang))
+        }
+        for satu in lebihSering { nilai[satu]? += 3 }
+        if jawaban.napas == .kurang { nilai[.aturNapas] = nil }
+        self.nilai = nilai
+    }
+
+    /// Kosong sampai semua pertanyaan dijawab: jawaban sebagian tidak dipakai untuk menyarankan.
+    public func urutan(di pilihan: [Aktivitas] = Aktivitas.allCases) -> [Aktivitas] {
+        guard jawaban.lengkap else { return [] }
+        return Self.kandidat.enumerated()
+            .filter { nilai[$0.element] != nil && pilihan.contains($0.element) }
+            .sorted { (nilai[$0.element] ?? 0, -$0.offset) > (nilai[$1.element] ?? 0, -$1.offset) }
+            .map(\.element)
+    }
+}
