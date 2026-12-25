@@ -33,29 +33,35 @@ struct LayarUtama: View {
     }
 
     var body: some View {
-        TabView(selection: $tab) {
-            Tab(value: TabUtama.beranda) {
-                BerandaView(
-                    sekarang: sekarang, mulai: latih, pilihLain: { tab = .latihan },
-                    lanjutkanPertanyaan: lanjutkanPertanyaan
-                )
-                .denganBilahTab($tab)
+        // Bilah menempati ruangnya sendiri. Di iOS 18, safeAreaInset tidak sampai ke isi NavigationStack,
+        // jadi tombol di bawah halaman tertutup bilah.
+        VStack(spacing: 0) {
+            TabView(selection: $tab) {
+                Tab(value: TabUtama.beranda) {
+                    BerandaView(
+                        sekarang: sekarang, mulai: latih, pilihLain: { tab = .latihan },
+                        lanjutkanPertanyaan: lanjutkanPertanyaan
+                    )
+                    .toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab(value: TabUtama.latihan) {
+                    LatihanView(mulai: latih)
+                        .toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab(value: TabUtama.tinjauan) {
+                    TinjauanView(sekarang: sekarang)
+                        .toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab(value: TabUtama.profil) {
+                    ProfilView(
+                        lanjutkanPertanyaan: lanjutkanPertanyaan, bukaJurnal: { penutup = .jurnalTersimpan }
+                    )
+                    .toolbarVisibility(.hidden, for: .tabBar)
+                }
             }
-            Tab(value: TabUtama.latihan) {
-                LatihanView(mulai: latih)
-                    .denganBilahTab($tab)
-            }
-            Tab(value: TabUtama.tinjauan) {
-                TinjauanView(sekarang: sekarang)
-                    .denganBilahTab($tab)
-            }
-            Tab(value: TabUtama.profil) {
-                ProfilView(
-                    lanjutkanPertanyaan: lanjutkanPertanyaan, bukaJurnal: { penutup = .jurnalTersimpan }
-                )
-                .denganBilahTab($tab)
-            }
+            BilahTab(terpilih: $tab)
         }
+        .background(Color(.latarTeduh))
         .onChange(of: keadaanAplikasi) { _, baru in
             if baru == .active { sekarang = .now }
         }
@@ -106,12 +112,5 @@ struct LayarUtama: View {
         if case .latihan = penutup { return }
         ruang.tutupAjakan()
         penutup = .ajakan(ajakan)
-    }
-}
-
-extension View {
-    fileprivate func denganBilahTab(_ tab: Binding<TabUtama>) -> some View {
-        toolbarVisibility(.hidden, for: .tabBar)
-            .safeAreaInset(edge: .bottom, spacing: 0) { BilahTab(terpilih: tab) }
     }
 }

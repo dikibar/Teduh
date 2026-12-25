@@ -45,10 +45,6 @@ struct BilahTab: View {
             .ignoresSafeArea(edges: .bottom)
         }
         .padding(.horizontal, 8)
-        .background {
-            // Isi yang digulir tidak mengintip di bawah sudut bilah.
-            Color(.latarTeduh).padding(.top, 40).ignoresSafeArea(edges: .bottom)
-        }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
     }
