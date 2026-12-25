@@ -98,6 +98,7 @@ Berkas tidak memakai protokol. `Laci` dan `BerkasTeduh` diuji dengan folder seme
 - Properti pemilik `private(set)`. Tampilan mengubahnya lewat method yang bernama sesuai niatnya, misalnya `jedaAjakan(_:)`.
 - Method pemilik memanggil aturan Domain, menyimpan, lalu mengabari perangkat lain. Syarat dan perhitungannya berada di Domain.
 - `@State` di tampilan hanya untuk keadaan layar: langkah alur, teks yang belum disimpan, jam sesi, dan hasil `TinjauanDetak`.
+- Pilihan yang hanya mengubah satu tampilan, yaitu sisa waktu dan panduan suara, boleh memakai `@AppStorage`. Pilihan yang ikut menentukan isi atau hitungan disimpan pemilik.
 - `RuangTeduh` sengaja tidak dipecah. Kiriman ke Watch, hapus riwayat, dan saran memerlukan beberapa jenis data sekaligus.
 
 ## 6. Aliran data
@@ -157,6 +158,7 @@ Data tubuh, isi jurnal, nama, dan nomor tidak pernah masuk log.
 | Teks untuk nilai Domain | `Tipe+Tampilan.swift`, `switch` tanpa `default` |
 | Angka di dalam teks | Diambil dari nilai Domain, bukan diketik ulang |
 | Tampilan yang dipakai dua flow | `Komponen` |
+| Gaya judul, keterangan, dan tanggal | `Komponen/Teks.swift` |
 | Dipakai iPhone dan Watch | `Bersama` |
 
 **Berkas dan nama**
@@ -174,6 +176,8 @@ Data tubuh, isi jurnal, nama, dan nomor tidak pernah masuk log.
 - Nama closure: `tutup`, `kembali`, `mulai`, `selesai`, `pilihLain`.
 - `LayarUtama` memiliki satu enum `Penutup` untuk layar penuh. `NavigationLink` memakai nilai bertipe.
 - Data yang dimuat memakai `KeadaanDetak<Isi>`: `mati`, `memuat`, `kosong`, `ada`, `gagal`.
+- `BilahTab` menempati ruangnya sendiri di bawah `TabView`. `safeAreaInset` di luar `NavigationStack` tidak sampai ke isinya di iOS 18.
+- `LayarSesi` memakai `bawahTergulir` bila isi layar harus terbaca sebelum pengguna memilih.
 - Latihan dicatat bila berlangsung sedikitnya `Sesi.durasiMinimal`. Statusnya `selesai` bila waktunya habis atau pengguna menyelesaikannya, dan `terputus` bila ditinggalkan. Suara tenang di Watch tidak punya akhir dan tidak punya tombol Selesai, jadi keluar darinya berarti selesai.
 - Izin yang ditolak selalu dijelaskan, dengan jalan ke Pengaturan.
 

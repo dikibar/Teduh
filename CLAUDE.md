@@ -4,6 +4,17 @@ Aplikasi iPhone dan Apple Watch untuk menandai momen dan memulai jeda singkat. K
 
 **Status:** Ke-10 flow Figma sudah dibuat di iPhone dan Watch, dengan penyimpanan, sinkronisasi, HealthKit, dan notifikasi. Belum diuji di perangkat asli: getaran, suara, pengiriman antarperangkat, detak di latar, dan penerusan notifikasi ke Watch. Ambang ajakan belum ditinjau klinisi.
 
+## Cara menulis kode
+
+Setiap perubahan mengikuti `Dokumen/Rancangan-Sistem.md` (clean architecture dan clean code). Baca sebelum menulis kode. Bila perlu menyimpang, ubah dokumen itu di commit yang sama dan tulis alasannya. Ringkasnya:
+
+- Ketergantungan selalu menuju Domain: tampilan → `TeduhAplikasi` → `TeduhCore`. HealthKit, notifikasi, dan WatchConnectivity hanya ada di adaptor, dan adaptor hanya dibuat di `Inti` dan `IntiJam`.
+- Syarat, ambang, dan perhitungan ditulis di `TeduhCore` beserta ujinya. Tampilan hanya membaca keadaan dan memanggil method.
+- Satu layar untuk satu berkas. Pakai komponen dan gaya yang ada sebelum membuat yang baru.
+- `try?` dan `catch` selalu punya alasan: ditampilkan, dicoba lagi, atau diabaikan dengan komentar.
+- Perbaikan bug dimulai dari uji yang gagal.
+- iPhone hanya punya mode terang. Jangan menambah varian warna gelap.
+
 ## Aturan yang tidak boleh dilanggar
 
 - Aktivitas di Watch tidak pernah menunggu iPhone, akun, internet, atau izin HealthKit.
@@ -36,12 +47,13 @@ Aplikasi iPhone dan Apple Watch untuk menandai momen dan memulai jeda singkat. K
 
 ## Struktur
 
-- `Packages/TeduhCore`: model dan logika tanpa UI. Akses HealthKit dan WatchConnectivity berada di balik protokol, dengan implementasi di target aplikasi.
-- `Teduh`, `Teduh Watch App`, `Teduh Watch Widget`: tampilan dan integrasi sistem.
-- `Teduh/Komponen`: kartu, tombol, pilihan, rangka layar sesi, bilah tab, dan grafik mingguan.
-- `Teduh/Data`: `RuangTeduh` (semua data di iPhone), `LayananAjakan`, `PembacaHealthKit`, `Koneksi`. Di Watch, padanannya `RuangJam`.
+- `Packages/TeduhCore/Sources/TeduhCore`: Domain. Model dan aturan murni.
+- `Packages/TeduhCore/Sources/TeduhAplikasi`: `RuangTeduh` (semua data di iPhone), `RuangJam` (data di Watch), `LayananAjakan`, `TinjauanDetak`, `Laci` (penyimpanan), dan `Protokol.swift`.
+- `Teduh/Data`: adaptor `PembacaHealthKit` dan `PenyampaiNotifikasi`, serta `Koneksi`. `Bersama/PenghubungWatch` adaptor WatchConnectivity untuk kedua aplikasi.
+- `Teduh/Inti.swift` dan `Teduh Watch App/IntiJam.swift`: perakit, satu-satunya tempat adaptor dibuat.
+- `Teduh/Komponen`: kartu, tombol, pilihan, gaya teks, ukuran, rangka layar sesi, bilah tab, dan grafik mingguan.
 - `Teduh/Layar`: satu folder per flow Figma.
-- `Bersama`: nama, karakter, suara, dan penghubung, dipakai aplikasi iPhone dan Watch.
+- `Bersama`: nama, karakter, suara, jam sesi, dan penghubung, dipakai aplikasi iPhone dan Watch.
 - `Teduh/Galeri`: data contoh dan daftar semua layar, hanya di build Debug. Buka satu layar dengan argumen `-layar <nama>`, atau `-layar galeri` untuk daftarnya. Argumen uji lain: `-dataBaru 1` (penyimpanan kosong), `-lewatiSambutan 1`, `-durasiSesi <detik>`, `-kirimAjakan 1`.
 - Folder target tersinkron otomatis dengan Xcode. File baru cukup diletakkan di foldernya.
 
@@ -52,6 +64,7 @@ swift test --package-path Packages/TeduhCore
 xcodebuild test -project Teduh.xcodeproj -scheme "Teduh" -destination "platform=iOS Simulator,name=iPhone Air"
 xcodebuild test -project Teduh.xcodeproj -scheme "Teduh Watch App" -destination "platform=watchOS Simulator,name=Apple Watch Series 12 (42mm)" -only-testing:"Teduh Watch AppTests" -only-testing:"Teduh Watch AppUITests"
 xcrun swift-format lint --recursive .
+Alat/periksa-lapisan.sh
 ```
 
 Scheme Watch juga memuat uji iPhone. Tanpa `-only-testing`, menjalankan kedua scheme bersamaan membuat keduanya berebut Simulator iPhone.

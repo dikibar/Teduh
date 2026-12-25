@@ -2,6 +2,8 @@
 
 **v0.1 · 25 Desember 2026 · Turunan dari PRD v0.1, Konsep, dan Sintesis Riset**
 
+> Susunan kode dan penyimpanan di dokumen ini, termasuk usulan SwiftData, sudah digantikan oleh [Rancangan-Sistem.md](Rancangan-Sistem.md). Syarat Xcode, izin, dan urutan langkahnya masih berlaku.
+
 Dokumen ini menjawab apa saja yang harus ada, dikonfigurasi, dan diputuskan sebelum serta selama Teduh dibangun. Kebutuhan produknya tetap mengacu ke PRD (R1–R10). Butir bertanda **[usulan]** adalah pilihan teknis saya yang masih bisa diganti.
 
 ## 1. Yang dibangun
