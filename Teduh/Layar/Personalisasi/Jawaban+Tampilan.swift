@@ -123,7 +123,7 @@ extension Jawaban.Pertanyaan {
         case .situasi: "Dari sini, Teduh bisa menyiapkan contoh yang dekat dengan keseharianmu."
         case .pengalaman: "Teduh memakai ini untuk memilih latihan. Ini bukan diagnosis, ya."
         case .napas: "Kalau kurang nyaman, kita mulai dari latihan lain, misalnya Amati sekitar."
-        case .bantuan: "Yang kamu pilih muncul duluan. Latihan lain tetap ada, kok."
+        case .bantuan: "Pilihan pertamamu jadi suasana beranda. Latihan lain tetap ada."
         case .waktuTenang: "Kamu tetap bisa berlatih kapan saja, termasuk di waktu tenang."
         case .ajakan:
             if ajakan == .jangan {

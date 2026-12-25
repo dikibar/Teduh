@@ -12,7 +12,7 @@ struct BarisPilihan: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(judul)
-                        .font(.callout.weight(.medium))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(Color(.teksUtama))
                     if let keterangan {
                         Text(keterangan)

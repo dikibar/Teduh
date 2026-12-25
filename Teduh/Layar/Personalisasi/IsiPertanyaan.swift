@@ -35,7 +35,7 @@ struct IsiPertanyaan: View {
                 }
             }
         case .bantuan:
-            PetakBantuan(pilihan: $jawaban.bantuan)
+            PetakBantuan(pilihan: jawaban.bantuan) { jawaban.pilih($0) }
         case .waktuTenang:
             VStack(spacing: 10) {
                 ForEach(WaktuTenang.allCases) { satu in
@@ -58,7 +58,8 @@ struct IsiPertanyaan: View {
 
 private struct PetakBantuan: View {
     @Environment(\.dynamicTypeSize) private var ukuranTeks
-    @Binding var pilihan: Set<Bantuan>
+    let pilihan: Set<Bantuan>
+    let pilih: (Bantuan) -> Void
 
     var body: some View {
         LazyVGrid(
@@ -69,11 +70,11 @@ private struct PetakBantuan: View {
             ForEach(Bantuan.allCases) { satu in
                 let terpilih = pilihan.contains(satu)
                 Button {
-                    pilihan.formSymmetricDifference([satu])
+                    withAnimation(.pilih) { pilih(satu) }
                 } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         GambarAktivitas(aktivitas: satu.aktivitas, langitPenuh: true)
-                            .aspectRatio(142 / 86, contentMode: .fit)
+                            .aspectRatio(171 / 103.6, contentMode: .fit)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(satu.nama)
                                 .font(.subheadline.weight(.medium))
@@ -92,14 +93,14 @@ private struct PetakBantuan: View {
                     .overlay {
                         if terpilih {
                             RoundedRectangle(cornerRadius: Ukuran.radiusBaris).strokeBorder(
-                                Color(.violet), lineWidth: 1.5)
+                                Color(.violet), lineWidth: 2)
                         }
                     }
                     .overlay(alignment: .topTrailing) {
                         if terpilih { TandaPilih(terpilih: true).padding(9) }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tekan)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(terpilih ? [.isButton, .isSelected] : .isButton)
             }

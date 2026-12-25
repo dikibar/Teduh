@@ -26,7 +26,7 @@ final class AlurJawabanUITests: XCTestCase {
         app.tunggu("Kita mulai dari")
         app.ketukYangTerlihat("Pilih yang lain")
         app.buttons["Beranda"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Mulai Amati sekitar"].waitForExistence(timeout: 5))
+        app.tunggu("Amati sekitar, 3 menit")
     }
 
     /// Jawaban sebagian tersimpan, tetapi belum menghasilkan saran.
@@ -70,7 +70,7 @@ final class AlurJawabanUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Jeda selama 3 hari"].waitForExistence(timeout: 5))
         app.buttons["Selama 1 minggu"].tap()
         app.buttons["Jeda selama 1 minggu"].tap()
-        XCTAssertTrue(app.buttons["Mulai Amati sekitar"].waitForExistence(timeout: 5))
+        app.tunggu("Amati sekitar, 3 menit")
     }
 
     @MainActor

@@ -5,7 +5,7 @@ import TeduhCore
 /// Sambutan, enam pertanyaan, izin, lalu saran pertama. Setiap jawaban langsung tersimpan, jadi alur ini bisa dilanjutkan kapan saja.
 struct AlurPersonalisasi: View {
     @Environment(RuangTeduh.self) private var ruang
-    @State private var langkah: Langkah
+    @State private var rute: Rute<Langkah>
     let tutup: () -> Void
     let mulai: (Aktivitas) -> Void
     let pilihLain: () -> Void
@@ -21,47 +21,48 @@ struct AlurPersonalisasi: View {
         awal: Langkah, tutup: @escaping () -> Void, mulai: @escaping (Aktivitas) -> Void,
         pilihLain: @escaping () -> Void
     ) {
-        _langkah = State(initialValue: awal)
+        _rute = State(initialValue: Rute(awal))
         self.tutup = tutup
         self.mulai = mulai
         self.pilihLain = pilihLain
     }
 
     var body: some View {
-        switch langkah {
-        case .sambutan:
-            SambutanView {
-                ruang.tandaiDisambut()
-                langkah = .tanya(ruang.jawaban.pertanyaanBerikutnya ?? .situasi)
-            } langsung: {
-                ruang.tandaiDisambut()
-                pilihLain()
-            }
-        case .tanya(let pertanyaan):
-            VStack(spacing: 0) {
-                KepalaPertanyaan(nomor: pertanyaan.nomor) {
-                    if let sebelumnya = pertanyaan.sebelumnya {
-                        langkah = .tanya(sebelumnya)
-                    } else {
-                        tutup()
+        PanggungAlur(rute: rute) { langkah in
+            switch langkah {
+            case .sambutan:
+                SambutanView {
+                    ruang.tandaiDisambut()
+                    rute.maju(.tanya(ruang.jawaban.pertanyaanBerikutnya ?? .situasi))
+                } langsung: {
+                    ruang.tandaiDisambut()
+                    pilihLain()
+                }
+            case .tanya(let pertanyaan):
+                VStack(spacing: 0) {
+                    KepalaPertanyaan(nomor: pertanyaan.nomor) {
+                        if let sebelumnya = pertanyaan.sebelumnya {
+                            rute.mundur(.tanya(sebelumnya))
+                        } else {
+                            tutup()
+                        }
+                    }
+                    LembarPertanyaan(pertanyaan: pertanyaan, jawaban: jawaban) {
+                        Button("Lanjut") { lanjut(dari: pertanyaan) }
+                            .buttonStyle(.pilTinta)
+                            .disabled(!ruang.jawaban.terjawab(pertanyaan))
                     }
                 }
-                LembarPertanyaan(pertanyaan: pertanyaan, jawaban: jawaban) {
-                    Button("Lanjut") { lanjut(dari: pertanyaan) }
-                        .buttonStyle(.pilTinta)
-                        .disabled(!ruang.jawaban.terjawab(pertanyaan))
+                .background(Color(.latarTeduh))
+            case .izin:
+                IzinView(kembali: { rute.mundur(.tanya(.ajakan)) }, lanjut: { rute.maju(.saran) })
+            case .saran:
+                if let saran = ruang.saran.first {
+                    SaranPertamaView(
+                        aktivitas: saran, napasKurangNyaman: ruang.jawaban.napas == .kurang,
+                        mulai: { mulai(saran) },
+                        pilihLain: pilihLain)
                 }
-            }
-            .background(Color(.latarTeduh))
-            .id(pertanyaan)
-        case .izin:
-            IzinView(kembali: { langkah = .tanya(.ajakan) }, lanjut: { langkah = .saran })
-        case .saran:
-            if let saran = ruang.saran.first {
-                SaranPertamaView(
-                    aktivitas: saran, napasKurangNyaman: ruang.jawaban.napas == .kurang,
-                    mulai: { mulai(saran) },
-                    pilihLain: pilihLain)
             }
         }
     }
@@ -76,12 +77,12 @@ struct AlurPersonalisasi: View {
 
     private func lanjut(dari pertanyaan: Jawaban.Pertanyaan) {
         if let berikutnya = pertanyaan.berikutnya {
-            langkah = .tanya(berikutnya)
+            rute.maju(.tanya(berikutnya))
         } else if let tertinggal = ruang.jawaban.pertanyaanBerikutnya {
-            langkah = .tanya(tertinggal)
+            rute.maju(.tanya(tertinggal))
         } else {
             // Yang memilih "Jangan dulu" tidak ditanya izin notifikasi.
-            langkah = ruang.jawaban.ajakan == .jangan ? .saran : .izin
+            rute.maju(ruang.jawaban.ajakan == .jangan ? .saran : .izin)
         }
     }
 }
