@@ -80,4 +80,32 @@ final class TeduhWatchUITests: XCTestCase {
         XCTAssertTrue(tombol(app, "Pin sekali kirim").waitForExistence(timeout: 10))
         XCTAssertTrue(tombol(app, "Pin sekali kirim").isSelected)
     }
+
+    /// Ketepatan waktu ditanyakan terpisah sesudah tanggapan latihan.
+    @MainActor
+    func testLatihanDariAjakanMenanyakanWaktunya() {
+        let app = buka("kenapa")
+        XCTAssertTrue(app.buttons["Mulai Amati sekitar"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Biasanya saat diam 68–80 bpm"].exists)
+        ketuk(app.buttons["Mulai Amati sekitar"], di: app)
+        for _ in 0..<4 {
+            XCTAssertTrue(app.buttons["Berikutnya"].waitForExistence(timeout: 10))
+            ketuk(app.buttons["Berikutnya"], di: app)
+        }
+        Thread.sleep(forTimeInterval: 2)
+        ketuk(app.buttons["Selesai"], di: app)
+        XCTAssertTrue(app.staticTexts["Latihannya membantu?"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Membantu"], di: app)
+        XCTAssertTrue(app.staticTexts["Ajakannya tadi pas?"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testAjakanBisaDijedaDariWatch() {
+        let app = buka("kenapa")
+        XCTAssertTrue(app.buttons["Pilih yang lain"].waitForExistence(timeout: 20))
+        ketuk(app.buttons["Jeda ajakan"], di: app)
+        XCTAssertTrue(app.staticTexts["Mau jeda berapa lama?"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["3 hari"], di: app)
+        XCTAssertTrue(app.buttons["Jeda ajakan"].waitForExistence(timeout: 10))
+    }
 }

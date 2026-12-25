@@ -6,6 +6,7 @@ struct MenuView: View {
     @Environment(RuangJam.self) private var ruang
 
     var body: some View {
+        @Bindable var ruang = ruang
         NavigationStack {
             Group {
                 if let saran = ruang.saran {
@@ -25,6 +26,9 @@ struct MenuView: View {
             }
             .tujuanJam()
         }
+        .fullScreenCover(item: $ruang.ajakanTerbuka) { ajakan in
+            NavigationStack { KenapaView(ajakan: ajakan).tujuanJam() }.environment(ruang)
+        }
     }
 }
 
@@ -33,6 +37,8 @@ extension View {
         navigationDestination(for: Tujuan.self) { tujuan in
             switch tujuan {
             case .latihan(let aktivitas): AlurJam(aktivitas: aktivitas)
+            case .dariAjakan(let ajakan): AlurJam(aktivitas: ajakan.aktivitas, ajakan: ajakan.id)
+            case .jeda: JedaJam()
             case .daftar: DaftarJam()
             case .penanda: PenandaView()
             case .hubungi(let orang): CaraMenghubungiView(orang: orang)
@@ -46,6 +52,8 @@ extension View {
 
 enum Tujuan: Hashable {
     case latihan(Aktivitas)
+    case dariAjakan(Ajakan)
+    case jeda
     case daftar
     case penanda
     case hubungi(OrangTepercaya)
@@ -70,7 +78,15 @@ struct DaftarJam: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                if awal {
+                if !ruang.ponselTerjangkau {
+                    HStack(spacing: 8) {
+                        Image(.ikonOffline).resizable().frame(width: 16, height: 16).accessibilityHidden(true)
+                        Text("Bisa tanpa iPhone").font(.footnote)
+                    }
+                    .foregroundStyle(Color(.teksLembut))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 6)
+                } else if awal {
                     Text("Pilih sendiri, atau jawab dulu di iPhone.")
                         .font(.footnote)
                         .foregroundStyle(Color(.teksLembut))
@@ -79,7 +95,9 @@ struct DaftarJam: View {
                 }
                 ForEach(pilihan) { satu in
                     NavigationLink(value: Tujuan.latihan(satu)) {
-                        BarisJam(aktivitas: satu, pesan: ruang.kiriman.pesan.count, orang: ruang.orang.count)
+                        BarisJam(
+                            aktivitas: satu, pesan: ruang.kiriman.pesan.count, orang: ruang.orang.count,
+                            tanpaPonsel: !ruang.ponselTerjangkau)
                     }
                     .buttonStyle(.plain)
                 }
@@ -95,6 +113,7 @@ private struct BarisJam: View {
     let aktivitas: Aktivitas
     let pesan: Int
     let orang: Int
+    let tanpaPonsel: Bool
 
     var body: some View {
         HStack(spacing: 8) {
@@ -118,13 +137,23 @@ private struct BarisJam: View {
 
     private var keterangan: Text {
         switch aktivitas {
-        case .amatiSekitar: Text("3 menit")
-        case .aturNapas: Text("Ikuti ritmemu")
-        case .getaranTenang: Text("Tanpa ritme")
-        case .suaraTenang: Text("\(Suara.tersedia.count) suara di jam")
+        case .amatiSekitar, .aturNapas, .getaranTenang:
+            tanpaPonsel ? Text("Siap dipakai") : ciri
+        case .suaraTenang:
+            tanpaPonsel
+                ? Text("\(Suara.tersedia.count) suara siap diputar")
+                : Text("\(Suara.tersedia.count) suara di jam")
         case .pesanDiri: pesan == 0 ? Text("Tulis di iPhone") : Text("\(pesan) pesan")
         case .orangTepercaya: orang == 0 ? Text("Tambah di iPhone") : Text("\(orang) orang")
         case .relaksasiOtot, .jurnal: Text(verbatim: "")
+        }
+    }
+
+    private var ciri: Text {
+        switch aktivitas {
+        case .amatiSekitar: Text("3 menit")
+        case .aturNapas: Text("Ikuti ritmemu")
+        default: Text("Tanpa ritme")
         }
     }
 }

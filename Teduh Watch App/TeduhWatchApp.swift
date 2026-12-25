@@ -1,8 +1,12 @@
 import SwiftUI
 import TeduhCore
+import UserNotifications
+import WatchKit
 
 @main
 struct TeduhWatchApp: App {
+    @WKApplicationDelegateAdaptor(PeluncurJam.self) private var peluncur
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG
@@ -15,14 +19,32 @@ struct TeduhWatchApp: App {
                 AkarJam()
             #endif
         }
+        WKNotificationScene(controller: PengendaliAjakan.self, category: "ajakan")
     }
 }
 
-private struct AkarJam: View {
-    @State private var ruang = RuangJam()
+/// Satu untuk seluruh umur aplikasi, supaya ajakan yang dibuka saat peluncuran tidak hilang.
+@MainActor
+enum IntiJam {
+    static let ruang = RuangJam()
+}
 
+private struct AkarJam: View {
     var body: some View {
-        MenuView().environment(ruang)
+        MenuView().environment(IntiJam.ruang)
+    }
+}
+
+final class PeluncurJam: NSObject, WKApplicationDelegate, UNUserNotificationCenterDelegate {
+    /// Penerima notifikasi harus terpasang sebelum peluncuran selesai.
+    func applicationDidFinishLaunching() { UNUserNotificationCenter.current().delegate = self }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async {
+        let id = (response.notification.request.content.userInfo["ajakan"] as? String).flatMap(UUID.init)
+        guard let id, response.actionIdentifier != UNNotificationDismissActionIdentifier else { return }
+        await MainActor.run { IntiJam.ruang.bukaAjakan(id) }
     }
 }
 
@@ -30,14 +52,32 @@ private struct AkarJam: View {
     /// Membuka satu layar langsung dengan data contoh: `-layar aturNapas`.
     struct LayarContoh: View {
         let layar: String
-        @State private var ruang = RuangJam(
-            contoh: KirimanKeJam(
+        @State private var ruang: RuangJam
+
+        init(layar: String) {
+            self.layar = layar
+            _ruang = State(
+                initialValue: RuangJam(contoh: Self.kiriman(layar), ponselTerjangkau: layar != "tanpaPonsel"))
+        }
+
+        private static func kiriman(_ layar: String) -> KirimanKeJam {
+            KirimanKeJam(
                 pesan: [
                     "Kamu pernah melewati ini. Pelan-pelan saja, satu hal dulu.",
                     "Minum air, lalu duduk sebentar.",
                 ]
                 .compactMap { PesanDiri(teks: $0, dibuat: .now) },
-                saran: [.amatiSekitar, .getaranTenang], orang: Self.orang))
+                saran: layar == "tanpaPonsel" ? [] : [.amatiSekitar, .getaranTenang], ajakan: ajakan(),
+                orang: orang)
+        }
+
+        private static func ajakan(
+            umur: TimeInterval = 120, pola: PolaPribadi? = PolaPribadi(bawah: 68, atas: 80)
+        ) -> Ajakan {
+            let ukur = Date.now.addingTimeInterval(-umur)
+            return Ajakan(waktu: ukur, waktuUkur: ukur, bpm: 92, pola: pola, aktivitas: .amatiSekitar)
+        }
+
         /// Nomor fiktif.
         static let orang = [
             OrangTepercaya(nama: "Rani", hubungan: "Kakak", nomor: "+62 555 0101"),
@@ -53,6 +93,12 @@ private struct AkarJam: View {
                     switch layar {
                     case "tanggapan": NavigationStack { TanggapanJam { _ in } }
                     case "penanda": NavigationStack { PenandaView() }
+                    case "ajakan": NotifikasiAjakan()
+                    case "kenapa": kenapa(Self.ajakan())
+                    case "kenapaTerdahulu": kenapa(Self.ajakan(umur: 9000))
+                    case "kenapaTanpaPola": kenapa(Self.ajakan(pola: nil))
+                    case "waktuAjakan": NavigationStack { WaktuAjakanView { _ in } }
+                    case "jeda": NavigationStack { JedaJam() }
                     case "hubungi": NavigationStack { CaraMenghubungiView(orang: Self.orang[0]).tujuanJam() }
                     case "telepon": NavigationStack { TeleponView(orang: Self.orang[0]) }
                     case "lokasi": NavigationStack { LokasiJam(orang: Self.orang[0]) }
@@ -64,6 +110,10 @@ private struct AkarJam: View {
                 }
             }
             .environment(ruang)
+        }
+
+        private func kenapa(_ ajakan: Ajakan) -> some View {
+            NavigationStack { KenapaView(ajakan: ajakan).tujuanJam() }
         }
     }
 #endif

@@ -7,6 +7,9 @@ struct AlurJam: View {
     @Environment(RuangJam.self) private var ruang
     @Environment(\.dismiss) private var tutup
     let aktivitas: Aktivitas
+    /// Terisi bila latihan dimulai dari ajakan.
+    var ajakan: Ajakan.ID?
+    @State private var sudahDitanggapi = false
     @State private var mulai = Date.now
     @State private var jam = PenghitungSesi(durasi: 3600, mulai: .now)
     @State private var tercatat: Momen.ID?
@@ -14,10 +17,15 @@ struct AlurJam: View {
 
     var body: some View {
         Group {
-            if let tercatat {
+            if sudahDitanggapi, let ajakan {
+                WaktuAjakanView { ketepatan in
+                    if let ketepatan { ruang.nilaiWaktu(ajakan, ketepatan) }
+                    ruang.ajakanTerbuka = nil
+                }
+            } else if let tercatat {
                 TanggapanJam { respons in
                     ruang.tanggapi(tercatat, respons)
-                    tutup()
+                    if ajakan == nil { tutup() } else { sudahDitanggapi = true }
                 }
             } else {
                 switch aktivitas {
