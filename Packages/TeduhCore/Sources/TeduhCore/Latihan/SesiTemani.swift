@@ -16,6 +16,12 @@ public struct SesiTemani: Hashable, Sendable {
         urutan = [.lihat, .lantai] + bekal.filter(\.saatPanik).prefix(1).map(Cara.bekal)
     }
 
+    /// Langsung ke bekal yang dipilih pengguna.
+    public init(mulaiDari bekal: Bekal) {
+        urutan = [.lihat, .lantai, .bekal(bekal)]
+        nomor = urutan.count - 1
+    }
+
     /// `nil` berarti waktunya menanyakan rasanya sekarang.
     public var kini: Cara? { urutan.indices.contains(nomor) ? urutan[nomor] : nil }
 

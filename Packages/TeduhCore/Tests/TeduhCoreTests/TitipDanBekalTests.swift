@@ -128,6 +128,22 @@ struct SesiTemaniTests {
         #expect(sesi.jadiBekal?.aku == .lihatBenda)
     }
 
+    @Test func bekalPilihanLangsungDibukaLaluBisaMengulang() {
+        let bekal = Bekal(kalau: .susahTidur, aku: .sendiri("taruh HP"), saatPanik: false)
+        var sesi = SesiTemani(mulaiDari: bekal)
+        #expect(sesi.kini == .bekal(bekal))
+        sesi.lanjut()
+        #expect(sesi.kini == nil)
+        #expect(sesi.jadiBekal == nil)
+        sesi.ulangi()
+        #expect(sesi.kini == .lihat)
+    }
+
+    @Test func nomorBantuanSelaluPunyaAlamat() {
+        #expect(NomorBantuan.darurat.alamat?.absoluteString == "tel:119")
+        #expect(NomorBantuan.healing119.alamat?.absoluteString == "tel:119,8")
+    }
+
     @Test func masihSamaMengulangDariAwal() {
         var sesi = SesiTemani(bekal: [])
         sesi.cukup()
