@@ -55,8 +55,9 @@ Simulator tidak mendukung `transferUserInfo`, background delivery, atau getaran 
 
 ## Git
 
-- Setelah satu perubahan selesai dan ujinya lulus, commit lalu push ke `main`. Pemilik produk meminta ini untuk setiap perubahan.
-- Satu commit untuk satu perubahan, dengan pesan berbahasa Indonesia yang menjelaskan alasannya.
+- Commit setiap perubahan atau pembuatan, satu commit untuk satu perubahan, dengan pesan berbahasa Indonesia yang menjelaskan alasannya.
+- Push ke `main` satu kali per flow Figma, setelah flow itu selesai dan ujinya lulus.
+- Jangan menambahkan Claude sebagai kontributor: tanpa baris `Co-Authored-By` dan tanpa atribusi AI di pesan commit atau PR.
 - Repo `dikibar/Teduh` publik, sesuai keputusan pemilik produk. Semua yang di-push bisa dibaca siapa saja.
 - Jangan commit kunci rahasia, data tubuh asli, atau file `xcuserdata`. Jangan force push.
 
