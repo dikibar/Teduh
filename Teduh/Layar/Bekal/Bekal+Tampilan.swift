@@ -19,12 +19,10 @@ extension Bekal.Pemicu {
 }
 
 extension Bekal.Tindakan {
-    static let pilihanTetap: [Bekal.Tindakan] = [.sebutLima, .minumAir]
-
     var nama: String {
         switch self {
         case .sebutLima: String(localized: "Sebut lima benda di sekitar")
-        case .minumAir: String(localized: "Minum air, lalu duduk sebentar")
+        case .minumAir: String(localized: "Minum air, lalu duduk")
         case .lihatBenda: String(localized: "Lihat satu benda di dekatku")
         case .rasakanLantai: String(localized: "Tempelkan telapak kaki ke lantai")
         case .kirimPesan(let nama): String(localized: "Kirim pesan ke \(nama)")
@@ -40,8 +38,8 @@ extension Bekal.Pengingat.Mendahului {
     var nama: LocalizedStringResource {
         switch self {
         case .pasJamnya: "Pas jamnya"
-        case .limaBelasMenit: "\(rawValue) menit"
-        case .satuJam: "1 jam"
+        case .limaBelasMenit: "\(rawValue) menit sebelum"
+        case .satuJam: "1 jam sebelum"
         }
     }
 }
@@ -88,13 +86,15 @@ struct SusunBekal: View {
         }
     }
 
-    let bekal: Bekal
+    /// `nil` berarti belum diisi.
+    let kalau: String?
+    let aku: String?
     var warna = Warna.krem
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            baris("Kalau", bekal.kalau.sambungan)
-            baris("aku", bekal.aku.sambungan)
+            baris("Kalau", kalau)
+            baris("aku", aku)
         }
         .padding(.horizontal, 22)
         .padding(.vertical, 18)
@@ -109,18 +109,26 @@ struct SusunBekal: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func baris(_ label: LocalizedStringKey, _ isi: String) -> some View {
+    private func baris(_ label: LocalizedStringKey, _ isi: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(label)
                 .font(.body.weight(.medium))
                 .foregroundStyle(warna.label)
                 .fixedSize()
                 .frame(minWidth: 44, alignment: .leading)
-            Text(isi)
+            Text(isi ?? "…")
+                .contentTransition(.opacity)
+                .animation(.pilih, value: isi)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color(.teksUtama))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .multilineTextAlignment(.leading)
+    }
+}
+
+extension SusunBekal {
+    init(bekal: Bekal, warna: Warna = .krem) {
+        self.init(kalau: bekal.kalau.sambungan, aku: bekal.aku.sambungan, warna: warna)
     }
 }
