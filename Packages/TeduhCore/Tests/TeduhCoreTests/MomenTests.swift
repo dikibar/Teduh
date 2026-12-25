@@ -28,6 +28,10 @@ import Testing
 
     /// Nilai ini tersimpan di perangkat dan dikirim antarperangkat. Mengubahnya merusak data lama.
     @Test func nilaiTersimpanTidakBerubah() {
-        #expect(Aktivitas.allCases.map(\.rawValue) == ["aturNapas", "amatiSekitar"])
+        #expect(
+            Aktivitas.allCases.map(\.rawValue) == [
+                "amatiSekitar", "aturNapas", "getaranTenang", "relaksasiOtot", "suaraTenang", "pesanDiri",
+                "orangTepercaya", "jurnal",
+            ])
     }
 }

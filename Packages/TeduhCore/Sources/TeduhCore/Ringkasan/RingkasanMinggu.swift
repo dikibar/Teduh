@@ -54,7 +54,7 @@ public struct RingkasanMinggu: Hashable, Sendable {
             }
             switch sesi.aktivitas {
             case .aturNapas: hari[indeks].aturNapas += 1
-            case .amatiSekitar: hari[indeks].amatiSekitar += 1
+            default: hari[indeks].amatiSekitar += 1
             }
             jumlahSesi += 1
             totalDurasi += sesi.durasi
@@ -69,7 +69,7 @@ public struct RingkasanMinggu: Hashable, Sendable {
         case .membantu:
             aktivitas[indeks].tanggapan += 1
             aktivitas[indeks].membantu += 1
-        case .kurangCocok:
+        case .biasa, .kurangCocok:
             aktivitas[indeks].tanggapan += 1
         case .dilewati:
             aktivitas[indeks].dilewati += 1

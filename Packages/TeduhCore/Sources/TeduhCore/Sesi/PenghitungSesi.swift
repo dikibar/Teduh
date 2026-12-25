@@ -5,18 +5,44 @@ public enum FaseNapas: Sendable {
     case buang
 }
 
+/// Ritme sementara dari Figma, menunggu tinjauan klinisi. Tidak ada tahap menahan napas.
+public enum RitmeNapas: String, Codable, CaseIterable, Identifiable, Sendable {
+    case lembut
+    case pelan
+    /// Tanpa hitungan: pengguna mengikuti napasnya sendiri.
+    case sendiri
+
+    public var id: Self { self }
+
+    public var tarik: TimeInterval {
+        switch self {
+        case .lembut: 3
+        case .pelan, .sendiri: 4
+        }
+    }
+
+    public var hembus: TimeInterval {
+        switch self {
+        case .lembut: 4
+        case .pelan, .sendiri: 6
+        }
+    }
+}
+
 /// Jam satu sesi latihan. Waktu saat dijeda tidak dihitung.
 public struct PenghitungSesi: Hashable, Sendable {
-    public static let durasiBawaan: TimeInterval = 60
-    /// Irama sementara, menunggu tinjauan klinisi.
-    public static let lamaSatuArah: TimeInterval = 4
+    public static let durasiBawaan: TimeInterval = 180
 
     public let durasi: TimeInterval
+    public let ritme: RitmeNapas
     private var terkumpul: TimeInterval = 0
     private var berjalanSejak: Date?
 
-    public init(durasi: TimeInterval = durasiBawaan, mulai: Date) {
-        self.durasi = durasi
+    /// Dengan hitungan, durasi dibulatkan ke putaran utuh supaya sesi selalu berakhir setelah hembusan.
+    public init(durasi: TimeInterval = durasiBawaan, ritme: RitmeNapas = .sendiri, mulai: Date) {
+        let putaran = ritme.tarik + ritme.hembus
+        self.durasi = ritme == .sendiri ? durasi : max(1, (durasi / putaran).rounded()) * putaran
+        self.ritme = ritme
         berjalanSejak = mulai
     }
 
@@ -47,20 +73,21 @@ public struct PenghitungSesi: Hashable, Sendable {
     }
 
     public func fase(pada waktu: Date) -> FaseNapas {
-        urutanFase(pada: waktu).isMultiple(of: 2) ? .tarik : .buang
+        posisi(pada: waktu).fase
     }
 
     /// 0 saat napas habis dibuang, 1 saat penuh ditarik. Diam selama dijeda.
     public func pengembangan(pada waktu: Date) -> Double {
-        let urutan = urutanFase(pada: waktu)
-        let maju = min(1, terpakai(pada: waktu) / Self.lamaSatuArah - Double(urutan))
+        let (fase, maju) = posisi(pada: waktu)
         let halus = maju * maju * (3 - 2 * maju)
-        return urutan.isMultiple(of: 2) ? halus : 1 - halus
+        return fase == .tarik ? halus : 1 - halus
     }
 
-    /// Fase terakhir ditahan sampai sesi ditutup, supaya tidak muncul arahan baru di detik ke-60.
-    private func urutanFase(pada waktu: Date) -> Int {
-        let terakhir = max(0, Int((durasi / Self.lamaSatuArah).rounded(.up)) - 1)
-        return min(terakhir, Int(terpakai(pada: waktu) / Self.lamaSatuArah))
+    private func posisi(pada waktu: Date) -> (fase: FaseNapas, maju: Double) {
+        // Di detik terakhir hembusan ditahan, supaya tidak muncul arahan tarik napas yang baru.
+        if habis(pada: waktu) { return (.buang, 1) }
+        let letak = terpakai(pada: waktu).truncatingRemainder(dividingBy: ritme.tarik + ritme.hembus)
+        return letak < ritme.tarik
+            ? (.tarik, letak / ritme.tarik) : (.buang, (letak - ritme.tarik) / ritme.hembus)
     }
 }

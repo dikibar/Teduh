@@ -1,10 +1,22 @@
 import Foundation
 
+/// Urutan mengikuti layar "Semua latihan".
 public enum Aktivitas: String, Codable, CaseIterable, Identifiable, Sendable {
-    case aturNapas
     case amatiSekitar
+    case aturNapas
+    case getaranTenang
+    case relaksasiOtot
+    case suaraTenang
+    case pesanDiri
+    case orangTepercaya
+    case jurnal
 
     public var id: Self { self }
+
+    /// Relaksasi otot dan jurnal dipandu di iPhone saja.
+    public static let diWatch: [Aktivitas] = [
+        .amatiSekitar, .aturNapas, .getaranTenang, .suaraTenang, .pesanDiri, .orangTepercaya,
+    ]
 }
 
 public enum StatusSesi: String, Codable, Sendable {
@@ -16,6 +28,7 @@ public enum StatusSesi: String, Codable, Sendable {
 
 public enum Respons: String, Codable, Sendable {
     case membantu
+    case biasa
     case kurangCocok
     case dilewati
 }
