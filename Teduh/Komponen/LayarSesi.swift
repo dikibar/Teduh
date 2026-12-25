@@ -1,5 +1,4 @@
 import SwiftUI
-import TeduhAplikasi
 
 /// Rangka layar sesi: kepala tetap, isi bisa digulir pada teks besar, dan tombol selalu terjangkau.
 struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
@@ -9,6 +8,9 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
     var warna: Color?
     /// Latar awan, untuk sesi napas.
     var awan = false
+    /// Pada teks sangat besar, bagian bawah ikut tergulir. Dipakai bila isinya harus terbaca sebelum memilih.
+    var bawahTergulir = false
+    @Environment(\.dynamicTypeSize) private var ukuranTeks
     @State private var terpotong = false
     let tutup: () -> Void
     @ViewBuilder let kanan: Kanan
@@ -33,8 +35,11 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
             .padding(.horizontal, 20)
             GeometryReader { ruang in
                 ScrollView {
-                    VStack(spacing: 0) { isi }
-                        .frame(maxWidth: .infinity, minHeight: ruang.size.height)
+                    VStack(spacing: 0) {
+                        isi
+                        if menyatu { bagianBawah }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: ruang.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 // Riak karakter boleh melewati tepi, tetapi teks yang digulir tidak boleh menembus kepala.
@@ -47,12 +52,10 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
                 }
             }
             .zIndex(-1)
-            VStack(spacing: 10) { bawah }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+            if !menyatu {
                 // Isi yang panjang tergulir di balik tombol, bukan menembusnya.
-                .background { if !awan { Color(.latarTeduh).ignoresSafeArea() } }
+                bagianBawah.background { if !awan { Color(.latarTeduh).ignoresSafeArea() } }
+            }
         }
         .background(alignment: .top) {
             if let warna {
@@ -64,6 +67,15 @@ struct LayarSesi<Kanan: View, Isi: View, Bawah: View>: View {
         .background {
             if awan { LatarAwan() } else { Color(.latarTeduh).ignoresSafeArea() }
         }
+    }
+
+    private var menyatu: Bool { bawahTergulir && ukuranTeks.isAccessibilitySize }
+
+    private var bagianBawah: some View {
+        VStack(spacing: 10) { bawah }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
     }
 }
 

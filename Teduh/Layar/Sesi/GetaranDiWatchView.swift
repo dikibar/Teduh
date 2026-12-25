@@ -12,12 +12,9 @@ struct GetaranDiWatchView: View {
             Spacer(minLength: 24)
             VStack(spacing: 8) {
                 Text("Rasakan di pergelangan tangan")
-                    .font(.title.bold())
-                    .foregroundStyle(Color(.teksUtama))
-                    .accessibilityAddTraits(.isHeader)
+                    .gayaJudul()
                 Text("Buka Teduh di Apple Watch, lalu pilih Getaran tenang. Nggak perlu ikut ritme napas.")
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.teksKedua))
+                    .gayaKeterangan()
                 HStack(spacing: 16) {
                     Image(.ikonWatch)
                         .resizable()
@@ -25,8 +22,7 @@ struct GetaranDiWatchView: View {
                         .foregroundStyle(Color(.diAtasLavender))
                         .accessibilityHidden(true)
                     Text("Getarannya senyap, jadi cuma kamu yang merasakannya.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
+                        .gayaKeterangan()
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

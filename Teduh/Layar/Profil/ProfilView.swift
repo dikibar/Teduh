@@ -50,8 +50,7 @@ struct ProfilView: View {
                     Text(
                         "Riwayat disimpan 30 hari di iPhone dan Apple Watch, tidak di iCloud. Data di Apple Health tidak ikut terhapus."
                     )
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.teksKedua))
+                    .gayaKeterangan()
                     .padding(.horizontal, 8)
                     .padding(.top, 6)
                     Button("Hapus semua riwayat", role: .destructive) { konfirmasiHapus = true }
@@ -163,68 +162,6 @@ struct ProfilView: View {
     }
 }
 
-private struct JawabanmuView: View {
-    @Environment(RuangTeduh.self) private var ruang
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Saran Teduh mengikuti jawabanmu")
-                        .font(.title.bold())
-                        .foregroundStyle(Color(.teksUtama))
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Ketuk untuk mengubah, sarannya akan ikut.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
-                }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 6)
-                ForEach(Jawaban.Pertanyaan.allCases) { satu in
-                    NavigationLink(value: TujuanProfil.pertanyaan(satu)) {
-                        BarisLencana(
-                            gambar: satu.ikon, judul: Text(satu.namaPendek),
-                            keterangan: ruang.jawaban.ringkas(satu).map { Text(verbatim: $0) }
-                                ?? Text("Belum dijawab")
-                        ) { Panah() }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-        }
-        .background(Color(.latarTeduh))
-        .navigationTitle("Jawabanmu")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(.visible, for: .navigationBar)
-    }
-}
-
-private struct UbahJawabanView: View {
-    @Environment(RuangTeduh.self) private var ruang
-    @Environment(\.dismiss) private var tutup
-    let pertanyaan: Jawaban.Pertanyaan
-    /// Baru berlaku setelah disimpan, jadi jawaban lama tidak hilang di tengah jalan.
-    @State private var jawaban = Jawaban()
-
-    var body: some View {
-        LembarPertanyaan(pertanyaan: pertanyaan, jawaban: $jawaban, diProfil: true) {
-            Button("Simpan") {
-                ruang.simpan(jawaban)
-                tutup()
-            }
-            .buttonStyle(.pilTinta)
-            .disabled(!jawaban.terjawab(pertanyaan))
-            .opacity(jawaban.terjawab(pertanyaan) ? 1 : 0.4)
-        }
-        .onAppear { jawaban = ruang.jawaban }
-        .navigationTitle(Text(pertanyaan.namaPendek))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(.visible, for: .navigationBar)
-    }
-}
-
 /// Teks usulan PRD bagian 9. Wajib ditinjau klinisi sebelum rilis.
 private struct KartuBantuanMedis: View {
     var body: some View {
@@ -233,8 +170,7 @@ private struct KartuBantuanMedis: View {
             Text(
                 "Teduh tidak dapat menilai keadaan darurat. Jika kamu mengalami nyeri dada mendadak yang menetap atau sangat sulit bernapas, segera cari bantuan medis darurat setempat."
             )
-            .font(.subheadline)
-            .foregroundStyle(Color(.teksKedua))
+            .gayaKeterangan()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)

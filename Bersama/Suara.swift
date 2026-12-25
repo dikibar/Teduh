@@ -91,6 +91,7 @@ final class PemutarSuara {
     func berhenti() {
         jeda()
         pemutar = nil
+        // Bila gagal, hanya audio aplikasi lain yang tidak langsung lanjut.
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

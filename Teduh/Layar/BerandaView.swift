@@ -16,7 +16,7 @@ struct BerandaView: View {
             VStack(alignment: .leading, spacing: 14) {
                 JudulLayar(
                     judul: sekarang.salam,
-                    keterangan: Text(sekarang, format: .dateTime.weekday(.wide).day().month(.wide))
+                    keterangan: Text(sekarang, format: .hariTanggal)
                 )
                 .padding(.leading, 8)
                 .padding(.bottom, 4)
@@ -64,24 +64,6 @@ extension Date {
     }
 }
 
-extension Aktivitas {
-    @MainActor
-    func keterangan(_ ruang: RuangTeduh) -> Text {
-        switch self {
-        case .amatiSekitar: Text("3 menit")
-        case .aturNapas: Text("\(ruang.pengaturanNapas.menit) menit")
-        case .getaranTenang: Text("Di Apple Watch")
-        case .relaksasiOtot: Text("\(Int(SesiOtot.durasi / 60)) menit")
-        case .suaraTenang: Text("Selama yang kamu mau")
-        case .pesanDiri:
-            ruang.pesan.isEmpty ? Text("Tulis pesan pertamamu") : Text("\(ruang.pesan.count) pesan")
-        case .orangTepercaya:
-            ruang.orang.isEmpty ? Text("Hubungi saat perlu") : Text("\(ruang.orang.count) orang")
-        case .jurnal: Text("Ditemani pertanyaan")
-        }
-    }
-}
-
 private struct SaranUtama: View {
     @Environment(RuangTeduh.self) private var ruang
     @Environment(\.dynamicTypeSize) private var ukuranTeks
@@ -102,8 +84,7 @@ private struct SaranUtama: View {
                         .foregroundStyle(Color(.teksUtama))
                         .accessibilityAddTraits(.isHeader)
                     Text("\(aktivitas.keterangan(ruang)). Dipilih dari jawaban dan tanggapanmu.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
+                        .gayaKeterangan()
                 }
                 Button(action: mulai) {
                     LabelPil(judul: "Mulai \(String(localized: aktivitas.nama))", gambar: .ikonPlay)
@@ -115,8 +96,8 @@ private struct SaranUtama: View {
             .padding(.top, 16)
             .padding(.bottom, 18)
         }
-        .clipShape(.rect(cornerRadius: 28))
-        .kartu(radius: 28)
+        .clipShape(.rect(cornerRadius: Ukuran.radiusBesar))
+        .kartu(radius: Ukuran.radiusBesar)
     }
 }
 
@@ -151,8 +132,7 @@ private struct LanjutkanPertanyaan: View {
             Button(terjawab == 0 ? "Mulai" : "Lanjutkan", action: lanjut).buttonStyle(.pilTinta)
         }
         .padding(20)
-        .background(Color(.lavender), in: .rect(cornerRadius: 26))
-        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color(.garisKartu)) }
+        .kartu(radius: Ukuran.radiusSorotan, warna: Color(.lavender))
     }
 }
 
@@ -174,7 +154,7 @@ private struct BerandaLuring: View {
         .foregroundStyle(Color(.diAtasMentega))
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
-        .background(Color(.mentega), in: .rect(cornerRadius: 22))
+        .background(Color(.mentega), in: .rect(cornerRadius: Ukuran.radiusBaris))
         ForEach(siap) { satu in
             Button {
                 mulai(satu)

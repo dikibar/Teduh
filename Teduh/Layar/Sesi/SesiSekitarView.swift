@@ -20,9 +20,7 @@ struct SesiSekitarView: View {
             Spacer(minLength: 24)
             VStack(spacing: 8) {
                 Text(sesi.indra.arahan)
-                    .font(.title.bold())
-                    .foregroundStyle(Color(.teksUtama))
-                    .accessibilityAddTraits(.isHeader)
+                    .gayaJudul()
                 Text(sesi.indra.rincian)
                     .font(.callout)
                     .foregroundStyle(Color(.teksKedua))

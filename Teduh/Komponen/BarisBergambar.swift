@@ -27,7 +27,7 @@ struct BarisBergambar: View {
                 .frame(minHeight: 86)
             }
         }
-        .clipShape(.rect(cornerRadius: 22))
+        .clipShape(.rect(cornerRadius: Ukuran.radiusBaris))
         .kartu()
         .accessibilityElement(children: .combine)
     }
@@ -38,8 +38,7 @@ struct BarisBergambar: View {
                 .font(.headline)
                 .foregroundStyle(Color(.teksUtama))
             keterangan
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+                .gayaKeterangan()
         }
         .multilineTextAlignment(.leading)
     }
@@ -78,7 +77,7 @@ struct KartuLatihan: View {
         }
         // Kartu sebaris sama tinggi walau keterangannya berbeda panjang.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .clipShape(.rect(cornerRadius: 22))
+        .clipShape(.rect(cornerRadius: Ukuran.radiusBaris))
         .kartu()
         .accessibilityElement(children: .combine)
     }

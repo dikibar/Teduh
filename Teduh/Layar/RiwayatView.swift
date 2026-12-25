@@ -36,7 +36,7 @@ struct RiwayatView: View {
     }
 
     private func format(_ zona: TimeZone) -> Date.FormatStyle {
-        var gaya = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+        var gaya = Date.FormatStyle.hariTanggal
         gaya.timeZone = zona
         return gaya
     }

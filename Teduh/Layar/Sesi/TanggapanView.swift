@@ -20,12 +20,9 @@ struct TanggapanView: View {
                         .accessibilityHidden(true)
                     VStack(spacing: 4) {
                         Text("Sudah selesai")
-                            .font(.title.bold())
-                            .foregroundStyle(Color(.teksUtama))
-                            .accessibilityAddTraits(.isHeader)
+                            .gayaJudul()
                         Text("Boleh cerita sedikit? Nggak wajib, kok.")
-                            .font(.subheadline)
-                            .foregroundStyle(Color(.teksKedua))
+                            .gayaKeterangan()
                     }
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 8)
@@ -47,8 +44,7 @@ struct TanggapanView: View {
                             ? "Jawaban pertama untuk memilih latihan, yang kedua untuk memilih waktu ajakan."
                             : "Jawabanmu dipakai untuk memilih latihan berikutnya."
                     )
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.teksKedua))
+                    .gayaKeterangan()
                     .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 20)
@@ -58,7 +54,6 @@ struct TanggapanView: View {
                 Button("Simpan tanggapan") { kirim(respons ?? .dilewati, ketepatan) }
                     .buttonStyle(.pilTinta)
                     .disabled(respons == nil && ketepatan == nil)
-                    .opacity(respons == nil && ketepatan == nil ? 0.4 : 1)
                 Button("Lewati") { kirim(.dilewati, nil) }.buttonStyle(.pilTenang)
             }
             .padding(.horizontal, 20)
@@ -83,6 +78,6 @@ struct KartuPertanyaan<Isi: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .kartu(radius: 24)
+        .kartu(radius: Ukuran.radiusKartu)
     }
 }

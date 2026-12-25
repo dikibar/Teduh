@@ -28,8 +28,7 @@ struct KenapaDiajakView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     KartuPengukuran(ajakan: ajakan, terdahulu: terdahulu)
                     penjelasan
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
+                        .gayaKeterangan()
                     Button {
                         mulai(ajakan.aktivitas)
                     } label: {
@@ -101,12 +100,11 @@ private struct KartuPengukuran: View {
                     Text("Pola pribadi belum tersedia.")
                 }
             }
-            .font(.subheadline)
-            .foregroundStyle(Color(.teksKedua))
+            .gayaKeterangan()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .kartu(radius: 26)
+        .kartu(radius: Ukuran.radiusSorotan)
     }
 
     private var jam: String { ajakan.waktuUkur.jam(di: .current) }

@@ -15,8 +15,7 @@ struct BarisSakelar: View {
                         .font(.callout.weight(.semibold))
                         .foregroundStyle(Color(.teksUtama))
                     keterangan
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.teksKedua))
+                        .gayaKeterangan()
                 }
             }
         }

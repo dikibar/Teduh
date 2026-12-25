@@ -23,8 +23,7 @@ struct GrafikDetak: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Detak jantung, bpm")
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+                .gayaKeterangan()
                 .padding(.bottom, 8)
             Chart {
                 RuleMark(x: .value("Penanda", penanda))
@@ -73,8 +72,7 @@ struct GrafikDetak: View {
             }
             if !adaSampelDiPenanda {
                 Text("Tidak ada sampel tepat pada waktu yang kamu tandai.")
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.teksKedua))
+                    .gayaKeterangan()
             }
         }
         .padding(.vertical, 4)

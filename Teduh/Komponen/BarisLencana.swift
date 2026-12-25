@@ -16,8 +16,7 @@ struct BarisLencana<Kanan: View>: View {
                     .font(.callout.weight(.semibold))
                     .foregroundStyle(Color(.teksUtama))
                 keterangan?
-                    .font(.subheadline)
-                    .foregroundStyle(Color(.teksKedua))
+                    .gayaKeterangan()
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -27,7 +26,7 @@ struct BarisLencana<Kanan: View>: View {
         .padding(.trailing, 16)
         .padding(.vertical, 12)
         .kartu()
-        .contentShape(.rect(cornerRadius: 22))
+        .contentShape(.rect(cornerRadius: Ukuran.radiusBaris))
     }
 }
 
@@ -49,11 +48,10 @@ struct KartuCatatan: View {
                 Image(tokoh).resizable().scaledToFit().frame(width: 66, height: 60).accessibilityHidden(true)
             }
             teks
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+                .gayaKeterangan()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
-        .kartu(radius: 24)
+        .kartu(radius: Ukuran.radiusKartu)
     }
 }

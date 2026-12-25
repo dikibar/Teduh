@@ -30,11 +30,10 @@ struct JurnalTersimpanView: View {
                     .foregroundStyle(Color(.diAtasLangit))
                     .padding(.horizontal, 20)
                     .padding(.vertical, 16)
-                    .background(Color(.langitJurnal), in: .rect(cornerRadius: 22))
+                    .background(Color(.langitJurnal), in: .rect(cornerRadius: Ukuran.radiusBaris))
                     if ruang.jurnal.isEmpty {
                         Text("Belum ada jurnal yang kamu simpan.")
-                            .font(.subheadline)
-                            .foregroundStyle(Color(.teksKedua))
+                            .gayaKeterangan()
                             .frame(maxWidth: .infinity)
                             .padding(.top, 24)
                     }
@@ -83,9 +82,8 @@ private struct BarisJurnal: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(jurnal.dibuat, format: .dateTime.weekday(.wide).day().month(.wide))
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+            Text(jurnal.dibuat, format: .hariTanggal)
+                .gayaKeterangan()
             Text(jurnal.bagian.first?.jawaban ?? "")
                 .font(.callout)
                 .foregroundStyle(Color(.teksUtama))
@@ -96,78 +94,7 @@ private struct BarisJurnal: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
         .kartu()
-        .contentShape(.rect(cornerRadius: 22))
+        .contentShape(.rect(cornerRadius: Ukuran.radiusBaris))
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct BacaJurnalView: View {
-    let jurnal: Jurnal
-    let kembali: () -> Void
-    let hapus: () -> Void
-    @State private var menghapus = false
-
-    private var tanggal: String { jurnal.dibuat.formatted(.dateTime.day().month(.wide)) }
-
-    var body: some View {
-        LayarSesi(judul: "\(tanggal)", tutup: kembali) {
-            TombolBulat(judul: "Hapus jurnal", gambar: Image(.ikonTrash)) { menghapus = true }
-        } isi: {
-            VStack(alignment: .leading, spacing: 20) {
-                ForEach(Array(jurnal.bagian.enumerated()), id: \.offset) { _, satu in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(satu.pertanyaan).font(.subheadline).foregroundStyle(Color(.teksKedua))
-                        Text(satu.jawaban).font(.callout).foregroundStyle(Color(.teksUtama)).textSelection(
-                            .enabled)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            Spacer(minLength: 0)
-        } bawah: {
-        }
-        .sheet(isPresented: $menghapus) { HapusJurnalView(tanggal: tanggal, hapus: hapus) }
-    }
-}
-
-struct HapusJurnalView: View {
-    @Environment(\.dismiss) private var tutup
-    @Environment(\.dynamicTypeSize) private var ukuranTeks
-    let tanggal: String
-    let hapus: () -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: 18) {
-                    if !ukuranTeks.isAccessibilitySize {
-                        Image(.tokohJurnal).resizable().scaledToFit().frame(height: 88).accessibilityHidden(
-                            true)
-                    }
-                    JudulTengah(
-                        judul: Text("Hapus jurnal \(tanggal)?"),
-                        keterangan: Text("Jurnal ini hilang dari iPhone dan tidak bisa dikembalikan."))
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 36)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 10) {
-                Button("Hapus jurnal") {
-                    tutup()
-                    hapus()
-                }
-                .buttonStyle(.pilTinta)
-                Button("Batal") { tutup() }.buttonStyle(.pilGaris)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-        }
-        .background(Color(.latarTeduh))
-        .presentationDetents([.height(430), .large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(36)
     }
 }

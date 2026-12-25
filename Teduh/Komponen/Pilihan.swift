@@ -29,7 +29,8 @@ struct BarisPilihan: View {
             .padding(.vertical, 12)
             .frame(minHeight: 62)
             .permukaanPilihan(
-                terpilih: terpilih, dasar: Color(.kartuTeduh), garis: Color(.garisKartu), radius: 22)
+                terpilih: terpilih, dasar: Color(.kartuTeduh), garis: Color(.garisKartu),
+                radius: Ukuran.radiusBaris)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(terpilih ? .isSelected : [])

@@ -2,8 +2,8 @@ import SwiftUI
 
 extension View {
     /// Kartu persik pucat dengan garis tepi tipis, dari komponen "Cards" di Figma.
-    func kartu(radius: CGFloat = 22) -> some View {
-        background(Color(.kartuTeduh), in: .rect(cornerRadius: radius))
+    func kartu(radius: CGFloat = Ukuran.radiusBaris, warna: Color = Color(.kartuTeduh)) -> some View {
+        background(warna, in: .rect(cornerRadius: radius))
             .overlay {
                 RoundedRectangle(cornerRadius: radius).strokeBorder(Color(.garisKartu))
             }
@@ -14,7 +14,7 @@ extension View {
     }
 }
 
-/// Latar awan dari Figma, untuk sesi dan persiapan.
+/// Latar awan dari Figma, untuk sesi napas.
 struct LatarAwan: View {
     var body: some View {
         Image(.latarAwan)
@@ -75,12 +75,9 @@ struct JudulLayar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(judul)
-                .font(.title.bold())
-                .foregroundStyle(Color(.teksUtama))
-                .accessibilityAddTraits(.isHeader)
+                .gayaJudul()
             keterangan
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+                .gayaKeterangan()
         }
     }
 }
@@ -110,8 +107,7 @@ struct BarisInfo: View {
                 .foregroundStyle(Color(.diAtasLavender))
                 .accessibilityHidden(true)
             teks
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+                .gayaKeterangan()
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)

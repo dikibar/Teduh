@@ -100,6 +100,7 @@ public final class LayananAjakan {
         {
             return ruang.catatLewat(alasan, pada: kini)
         }
+        // Tanpa pola, penimbang memutuskan untuk tidak mengajak.
         let pola = try? await tinjauan.pola(pada: kini)
         // Penimbang disusun ulang, karena jeda atau sakelar bisa berubah selama riwayat dibaca.
         switch ruang.penimbang(pola: pola).timbang(sampel, pada: kini) {

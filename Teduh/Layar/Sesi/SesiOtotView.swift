@@ -22,8 +22,7 @@ struct SesiOtotView: View {
             }
         } bawah: {
             Text("Ada yang sakit atau cedera? Lewati saja.")
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+                .gayaKeterangan()
                 .multilineTextAlignment(.center)
             KendaliJeda(dijeda: sesi.dijeda, judulLain: "Lewati", ubah: ubahJeda) {
                 sesi.lewatiBagian(pada: .now)
@@ -44,12 +43,9 @@ struct SesiOtotView: View {
     }
 
     private func tungguHabis() async {
-        guard !sesi.dijeda, sesi.sisa(pada: .now) > 0 else { return }
-        while sesi.sisa(pada: .now) > 0 {
-            do {
-                try await Task.sleep(for: .seconds(sesi.sisa(pada: .now)), tolerance: .milliseconds(100))
-            } catch { return }
-        }
+        guard !sesi.dijeda, sesi.sisa(pada: .now) > 0,
+            await WaktuSesi.sampaiHabis({ sesi.sisa(pada: .now) })
+        else { return }
         selesai(hasil(.selesai))
     }
 }

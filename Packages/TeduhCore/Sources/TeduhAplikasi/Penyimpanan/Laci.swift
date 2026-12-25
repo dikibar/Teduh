@@ -18,6 +18,7 @@ public final class Laci {
     @ObservationIgnored private let berkas: BerkasTeduh?
 
     public init(folder: URL) {
+        // Tanpa folder, latihan tetap jalan dan `gagalMenyimpan` memberi tahu pengguna.
         berkas = try? BerkasTeduh(folder: folder)
     }
 

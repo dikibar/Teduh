@@ -10,7 +10,7 @@ extension Calendar {
         return kalender
     }
 
-    /// Bukan kelipatan 86400 detik, karena satu hari bisa 23 atau 25 jam.
+    /// Bukan kelipatan jumlah detik yang tetap, karena satu hari bisa 23 atau 25 jam.
     public func hari(_ selisih: Int, dari waktu: Date) -> Date {
         date(byAdding: .day, value: selisih, to: waktu) ?? waktu
     }

@@ -12,7 +12,7 @@
         case diajak, diajakTerdahulu, diajakTanpaPola, jeda, dataDetak, tanggapanAjakan
         case orang, orangKosong, orangAtur, orangHubungi, lokasi, lokasiLangsung, lokasiLuring, setelahPesan
         case jurnalAwal, jurnalTulis, jurnalSimpan, jurnalTersimpan, jurnalBaca, jurnalHapus
-        case riwayat, detailTertutup, detailTerbuka, detailKosong, detailGagal, persiapan, tidur, tidurKosong
+        case riwayat, detailTertutup, detailTerbuka, detailKosong, detailGagal, tidur, tidurKosong
 
         var id: Self { self }
 
@@ -66,20 +66,20 @@
                 pola: PolaPribadi(bawah: 68, atas: 80), aktivitas: .amatiSekitar, dibuka: true,
                 ketepatan: .kurangPas),
             Ajakan(
-                waktu: penanda.addingTimeInterval(-3 * 86400),
-                waktuUkur: penanda.addingTimeInterval(-3 * 86400), bpm: 90,
+                waktu: Calendar.teduh.hari(-3, dari: penanda),
+                waktuUkur: Calendar.teduh.hari(-3, dari: penanda), bpm: 90,
                 pola: PolaPribadi(bawah: 68, atas: 80), aktivitas: .amatiSekitar),
         ]
         static let ajakanTanpaPola = Ajakan(
             waktu: penanda, waktuUkur: penanda, bpm: 92, pola: nil, aktivitas: .amatiSekitar)
         static let hariTanpa = [
-            HariTanpaAjakan(waktu: penanda.addingTimeInterval(-86400), alasan: .sedangBergerak)
+            HariTanpaAjakan(waktu: Calendar.teduh.hari(-1, dari: penanda), alasan: .sedangBergerak)
         ]
         static let rentang: [RentangHari] = [(72, 90), (70, 80), (71, 83), (70, 91), (69, 79), (68, 78)]
             .enumerated().map { hari, nilai in
                 RentangHari(
                     tanggal: Calendar.teduh.startOfDay(
-                        for: penanda.addingTimeInterval(Double(hari - 6) * 86400)),
+                        for: Calendar.teduh.hari(hari - 6, dari: penanda)),
                     bawah: nilai.0, atas: nilai.1)
             }
         /// Nomor fiktif.
@@ -101,16 +101,16 @@
             return sesi
         }()
         static let jurnal: [Jurnal] = [
-            Jurnal(dibuat: penanda.addingTimeInterval(-86400), bagian: sesiJurnal.bagian),
+            Jurnal(dibuat: Calendar.teduh.hari(-1, dari: penanda), bagian: sesiJurnal.bagian),
             Jurnal(
-                dibuat: penanda.addingTimeInterval(-4 * 86400),
+                dibuat: Calendar.teduh.hari(-4, dari: penanda),
                 bagian: [
                     .init(
                         pertanyaan: "Apa yang lagi kamu pikirkan?",
                         jawaban: "Rapat tadi lebih lancar dari yang kubayangkan.")
                 ]),
             Jurnal(
-                dibuat: penanda.addingTimeInterval(-32 * 86400),
+                dibuat: Calendar.teduh.hari(-32, dari: penanda),
                 bagian: [
                     .init(
                         pertanyaan: "Apa yang lagi kamu pikirkan?",
@@ -219,7 +219,6 @@
             case .dataDetak:
                 NavigationStack { DataDetakView() }
             case .riwayat: NavigationStack { RiwayatView(momen: Contoh.momen) }
-            case .persiapan: PersiapanView(izinkan: {}, lanjutTanpaData: {})
             case .detailTertutup: detail(.ada(Contoh.detak), terbuka: false)
             case .detailTerbuka: detail(.ada(Contoh.detak), terbuka: true)
             case .detailKosong: detail(.kosong, terbuka: true)

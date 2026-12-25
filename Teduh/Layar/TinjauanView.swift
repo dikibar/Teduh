@@ -101,16 +101,14 @@ private struct KepalaMinggu: View {
                     pemilih
                 }
             }
-            Text("Dari iPhone dan Apple Watch").font(.subheadline).foregroundStyle(Color(.teksKedua))
+            Text("Dari iPhone dan Apple Watch").gayaKeterangan()
         }
         .padding(.leading, 8)
     }
 
     private var judul: some View {
         Text(mundur == 0 ? "Minggu ini" : mundur == 1 ? "Minggu lalu" : "\(mundur) minggu lalu")
-            .font(.title.bold())
-            .foregroundStyle(Color(.teksUtama))
-            .accessibilityAddTraits(.isHeader)
+            .gayaJudul()
     }
 
     private var pemilih: some View {
@@ -133,7 +131,7 @@ private struct PemilihMinggu: View {
                 .foregroundStyle(Color(.teksUtama))
             panah(.ikonChevronRight, "Minggu berikutnya", aktif: bisaMaju) { geser(1) }
         }
-        .background(Color(.lembut), in: .rect(cornerRadius: 22))
+        .background(Color(.lembut), in: .rect(cornerRadius: Ukuran.radiusBaris))
     }
 
     private func panah(
@@ -197,8 +195,7 @@ private struct KartuAngka: View {
                 Lencana(gambar: gambar, gaya: gaya)
             }
             Text(keterangan)
-                .font(.subheadline)
-                .foregroundStyle(Color(.teksKedua))
+                .gayaKeterangan()
         }
         .padding(.leading, 18)
         .padding(.trailing, 16)
@@ -242,8 +239,7 @@ private struct KartuTawaran: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(Color(.mintLembut), in: .rect(cornerRadius: 26))
-        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color(.garisKartu)) }
+        .kartu(radius: Ukuran.radiusSorotan, warna: Color(.mintLembut))
     }
 
     @ViewBuilder private var tombol: some View {

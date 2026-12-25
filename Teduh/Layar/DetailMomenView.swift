@@ -35,7 +35,7 @@ struct DetailMomenView: View {
                 .listRowBackground(Color(.kartuTeduh))
             BagianAktivitas(aktivitas: momen.sesi?.aktivitas, status: momen.sesi?.status)
                 .listRowBackground(Color(.kartuTeduh))
-            BagianTubuh(
+            BagianDetak(
                 penanda: momen.waktu, zona: momen.zonaWaktu, detak: detak,
                 terbuka: $angkaTerbuka, cobaLagi: cobaLagi
             )
@@ -100,7 +100,7 @@ private struct BagianAktivitas: View {
 }
 
 /// Saat tertutup, angka tidak ada di layar maupun di pohon aksesibilitas (R6).
-private struct BagianTubuh: View {
+private struct BagianDetak: View {
     let penanda: Date
     let zona: TimeZone
     let detak: KeadaanDetak<[SampelDetak]>

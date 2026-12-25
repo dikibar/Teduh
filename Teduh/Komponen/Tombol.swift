@@ -7,6 +7,7 @@ struct GayaPil: ButtonStyle {
     }
 
     let jenis: Jenis
+    @Environment(\.isEnabled) private var aktif
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -17,16 +18,16 @@ struct GayaPil: ButtonStyle {
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: jenis == .tenang ? 44 : 56)
             .background {
-                RoundedRectangle(cornerRadius: 28)
+                RoundedRectangle(cornerRadius: Ukuran.radiusBesar)
                     .fill(jenis == .tinta ? Color(.tinta) : .clear)
             }
             .overlay {
                 if jenis == .garis {
-                    RoundedRectangle(cornerRadius: 28).strokeBorder(Color(.garisTombol))
+                    RoundedRectangle(cornerRadius: Ukuran.radiusBesar).strokeBorder(Color(.garisTombol))
                 }
             }
-            .contentShape(.rect(cornerRadius: 28))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(.rect(cornerRadius: Ukuran.radiusBesar))
+            .opacity(aktif ? (configuration.isPressed ? 0.7 : 1) : 0.4)
     }
 
     private var warnaTeks: Color {

@@ -12,9 +12,7 @@ struct SuaraView: View {
             PanggungTokoh(tokoh: .tokohSuara, lebar: 200).padding(.vertical, 16)
             VStack(spacing: 4) {
                 Text(pemutar.suara.nama)
-                    .font(.title.bold())
-                    .foregroundStyle(Color(.teksUtama))
-                    .accessibilityAddTraits(.isHeader)
+                    .gayaJudul()
                 KeteranganSuara(pemutar: pemutar)
             }
             .multilineTextAlignment(.center)
@@ -77,8 +75,7 @@ private struct KeteranganSuara: View {
                 }
             }
         }
-        .font(.subheadline)
-        .foregroundStyle(Color(.teksKedua))
+        .gayaKeterangan()
     }
 
     private func menit(pada waktu: Date) -> Int {

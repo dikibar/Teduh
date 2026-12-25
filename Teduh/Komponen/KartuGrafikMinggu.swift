@@ -19,7 +19,7 @@ struct KartuGrafikMinggu: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
-        .kartu(radius: 24)
+        .kartu(radius: Ukuran.radiusKartu)
     }
 }
 
@@ -137,7 +137,7 @@ private struct GrafikMinggu: View {
     }
 
     private func namaHari(_ satu: RingkasanMinggu.Hari) -> Text {
-        Text(satu.tanggal, format: .dateTime.weekday(.wide).day().month(.wide))
+        Text(satu.tanggal, format: .hariTanggal)
     }
 
     /// Bagian satu batang untuk satu tanggapan, dihitung dari bawah, dalam detik.
