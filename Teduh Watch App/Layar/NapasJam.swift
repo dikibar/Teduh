@@ -12,7 +12,10 @@ struct NapasJam: View {
             let fase = jam.fase(pada: konteks.date)
             LayarJam(judul: "Napas") {
                 TokohBernapas(jam: jam)
-                Text(fase.arahanPendek).font(.headline)
+                Text(fase.arahanPendek)
+                    .font(.headline)
+                    .contentTransition(.opacity)
+                    .animation(.geser, value: fase)
             } bawah: {
                 Text(
                     "Sisa \(Duration.seconds(jam.sisa(pada: konteks.date).rounded(.up)), format: .time(pattern: .minuteSecond(padMinuteToLength: 2)))"
@@ -30,6 +33,8 @@ struct NapasJam: View {
 }
 
 private struct TokohBernapas: View {
+    private static let skala = min(1, WKInterfaceDevice.current().screenBounds.height / 248)
+
     @Environment(\.accessibilityReduceMotion) private var kurangiGerak
     @Environment(\.isLuminanceReduced) private var redup
     @Environment(\.dynamicTypeSize) private var ukuranTeks
@@ -39,16 +44,14 @@ private struct TokohBernapas: View {
         if !ukuranTeks.isAccessibilitySize {
             TimelineView(.animation(minimumInterval: 1.0 / 20, paused: kurangiGerak || redup)) { konteks in
                 let isi = kurangiGerak ? 0.7 : jam.pengembangan(pada: konteks.date)
-                Image(.tokohNapas)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 70, height: 54)
-                    .scaleEffect(0.88 + 0.2 * isi)
-                    .frame(width: 92, height: 92)
+                TokohHidup(tokoh: .napas, cara: .diam, lebar: 98 * Self.skala)
+                    .scaleEffect(0.88 + 0.12 * isi)
+                    .frame(width: 107 * Self.skala, height: 107 * Self.skala)
                     .background {
-                        Circle().strokeBorder(Color(.lila).opacity(0.3), lineWidth: 1.5)
-                        Circle().stroke(Color(.lila).opacity(0.18), lineWidth: 1.5).padding(-12)
+                        Circle().strokeBorder(Color(.lila).opacity(0.5), lineWidth: 1.5)
+                        Circle().stroke(Color(.lila).opacity(0.25), lineWidth: 1.5).padding(-16 * Self.skala)
                     }
+                    .padding(.bottom, 16 * Self.skala)
             }
             .accessibilityHidden(true)
         }

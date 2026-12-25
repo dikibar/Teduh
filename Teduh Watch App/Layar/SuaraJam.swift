@@ -8,8 +8,11 @@ struct SuaraJam: View {
 
     var body: some View {
         LayarJam(judul: "Suara") {
-            Tokoh(gambar: .tokohSuara, tinggi: 42)
-            Text(pemutar.suara.nama).font(.body.weight(.medium))
+            Tokoh(karakter: .suara, lebar: 62)
+            Text(pemutar.suara.nama)
+                .font(.headline)
+                .contentTransition(.opacity)
+                .animation(.geser, value: pemutar.suara)
             Text(pemutar.gagal ? "Belum bisa diputar" : "Tersimpan di jam")
                 .font(.footnote)
                 .foregroundStyle(Color(.teksLembut))

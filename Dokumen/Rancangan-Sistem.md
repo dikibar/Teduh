@@ -137,6 +137,8 @@ keluarkan tanda dari antrean ◀────────── pengakuan
 
 **Titipan.** Titipan yang sudah dibahas langsung dihapus dari berkas. Tidak ada notifikasi untuk stoples yang siap dibuka; Beranda yang mengingatkan saat aplikasi dibuka.
 
+**Titipan dari Watch.** Titipan baru, yang dipindah, dan yang selesai dibahas langsung berlaku di Watch, lalu mengantre seperti catatan lain. Hanya kabar terakhir untuk satu titipan yang disimpan. Selama belum diakui, kabar itu diterapkan lagi di atas setiap keadaan yang tiba dari iPhone.
+
 **Nilai dari dua perangkat.** Jeda dan ketepatan ajakan bisa diubah dari iPhone dan Watch. Keduanya membawa waktu perubahan, dan yang terbaru menang.
 
 ## 7. Penyimpanan dan galat
@@ -183,6 +185,7 @@ Data tubuh, isi jurnal, nama, dan nomor tidak pernah masuk log.
 
 - `Alur…` memiliki enum `Langkah` dan berpindah di antaranya. Layar anak menerima nilai dan closure, dan tidak berpindah sendiri.
 - Langkahnya disimpan di `Rute` dan ditampilkan `PanggungAlur`: `maju` menggeser ke kiri, `mundur` ke kanan, dan `larut` memudar. Layar tidak membuat transisi antarlangkah sendiri. Isi langkah dibuat di `body` alurnya, supaya selalu membaca keadaan terbaru.
+- Di Watch, `PanggungJam` memiliki tumpukan navigasinya dan `Tujuan` menyebut semua layarnya. Alur yang selesai memanggil `JalurJam.pulang()` untuk kembali ke layar pertama, atau menutup layar yang dibuka dari notifikasi.
 - Nama closure: `tutup`, `kembali`, `mulai`, `selesai`, `pilihLain`.
 - `LayarUtama` memiliki satu enum `Penutup` untuk layar penuh. Penutup ditumpuk di `ZStack`, bukan `fullScreenCover`, karena di Figma ia memudar. Setiap pembukaan mendapat tanda baru, dan layar yang sedang memudar tidak menerima sentuhan. `NavigationLink` memakai nilai bertipe.
 - Layar dengan adegan memakai `LayarAdegan` dan `KartuAdegan`. Adegan yang gelap di atas melapor lewat `AtasGelap`, supaya jam dan baterai tetap terbaca.

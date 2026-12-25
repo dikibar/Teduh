@@ -2,7 +2,7 @@
 
 Aplikasi iPhone dan Apple Watch untuk menandai momen dan memulai jeda singkat. Kebutuhan produk (R1–R10) ada di `Dokumen/PRD.md`, rencana teknis dan urutan langkah di `Dokumen/Requirement-Xcode.md`.
 
-**Status:** Ke-10 flow Figma sudah dibuat di iPhone dan Watch, dengan penyimpanan, sinkronisasi, HealthKit, dan notifikasi. Belum diuji di perangkat asli: getaran, suara, pengiriman antarperangkat, detak di latar, dan penerusan notifikasi ke Watch. Ambang ajakan belum ditinjau klinisi.
+**Status:** Semua layar di halaman Hifid Figma sudah dibuat di iPhone (flow 1–15) dan Watch (W1–W5) beserta geraknya, kecuali persetujuan AI cloud, dengan penyimpanan, sinkronisasi, HealthKit, dan notifikasi. Belum diuji di perangkat asli: getaran, suara, Apple Music, dikte di Watch, pengiriman antarperangkat, detak di latar, dan penerusan notifikasi ke Watch. Ambang ajakan belum ditinjau klinisi.
 
 ## Cara menulis kode
 
@@ -42,7 +42,9 @@ Setiap perubahan mengikuti `Dokumen/Rancangan-Sistem.md` (clean architecture dan
 | Sinkronisasi | WatchConnectivity: keadaan terakhir ke Watch lewat `updateApplicationContext`, catatan ke iPhone lewat `transferUserInfo` |
 | Data tubuh | HealthKit, dibaca di iPhone saja, dengan background delivery untuk ajakan |
 | Ajakan | UserNotifications, notifikasi lokal |
-| Suara | AVFoundation, berkas `Bersama/Suara` hasil sintesis sendiri |
+| Suara | AVFoundation, berkas `Bersama/Suara` hasil sintesis sendiri; daftar putar pengguna lewat MediaPlayer (`Teduh/Data/MusikPengguna.swift`) |
+| Karakter dan suasana | Bentuk vektor dari Figma dalam JSON, dilukis `Canvas` |
+| Ucapan di Watch | `TextFieldLink` bawaan sistem, tanpa izin mikrofon |
 | Menghubungi orang | MessageUI, pemilih kontak ContactsUI, tautan `sms:` dan `tel:` |
 | Grafik | Swift Charts; detak berupa titik tanpa garis |
 | Uji | Swift Testing; XCTest untuk uji UI |
@@ -56,8 +58,8 @@ Setiap perubahan mengikuti `Dokumen/Rancangan-Sistem.md` (clean architecture dan
 - `Teduh/Inti.swift` dan `Teduh Watch App/IntiJam.swift`: perakit, satu-satunya tempat adaptor dibuat.
 - `Teduh/Komponen`: kartu, tombol, pilihan, gaya teks, ukuran, rangka layar sesi, bilah tab, dan grafik mingguan.
 - `Teduh/Layar`: satu folder per flow Figma.
-- `Bersama`: nama, karakter, suara, jam sesi, dan penghubung, dipakai aplikasi iPhone dan Watch.
-- `Teduh/Galeri`: data contoh dan daftar semua layar, hanya di build Debug. Buka satu layar dengan argumen `-layar <nama>`, atau `-layar galeri` untuk daftarnya. Argumen uji lain: `-dataBaru 1` (penyimpanan kosong), `-lewatiSambutan 1`, `-durasiSesi <detik>`, `-kirimAjakan 1`.
+- `Bersama`: nama, karakter, perpindahan layar (`Rute`), suara, jam sesi, dan penghubung, dipakai aplikasi iPhone dan Watch.
+- `Teduh/Galeri`: data contoh dan daftar semua layar, hanya di build Debug. Buka satu layar dengan argumen `-layar <nama>`, atau `-layar galeri` untuk daftarnya. Tema Beranda dipilih dengan `-tema pagi|siang|malam|ikutJam`. Watch punya argumen `-layar` yang sama, daftarnya di `LayarContoh`. Argumen uji lain: `-dataBaru 1` (penyimpanan kosong), `-lewatiSambutan 1`, `-durasiSesi <detik>`, `-kirimAjakan 1`.
 - Folder target tersinkron otomatis dengan Xcode. File baru cukup diletakkan di foldernya.
 
 ## Perintah

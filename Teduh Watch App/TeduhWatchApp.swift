@@ -20,6 +20,8 @@ struct TeduhWatchApp: App {
             #endif
         }
         WKNotificationScene(controller: PengendaliAjakan.self, category: TandaNotifikasi.kategoriAjakan)
+        WKNotificationScene(controller: PengendaliJam.self, category: TandaNotifikasi.kategoriJam)
+        WKNotificationScene(controller: PengendaliBekal.self, category: TandaNotifikasi.kategoriBekal)
     }
 }
 
@@ -46,7 +48,11 @@ final class PeluncurJam: NSObject, WKApplicationDelegate, UNUserNotificationCent
         let tanda = TandaNotifikasi.dibuka(response)
         nonisolated(unsafe) let selesai = selesai
         Task { @MainActor in
-            if case .ajakan(let id) = tanda { IntiJam.ruang.bukaAjakan(id) }
+            switch tanda {
+            case .ajakan(let id): IntiJam.ruang.bukaAjakan(id)
+            case .pengingat(let asal): IntiJam.ruang.buka(asal)
+            case nil: break
+            }
             selesai()
         }
     }

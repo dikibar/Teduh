@@ -4,7 +4,7 @@ import TeduhCore
 
 struct JedaJam: View {
     @Environment(RuangJam.self) private var ruang
-    @Environment(\.dismiss) private var tutup
+    @Environment(JalurJam.self) private var jalur
 
     var body: some View {
         ScrollView {
@@ -24,7 +24,7 @@ struct JedaJam: View {
     private func pilihan(_ judul: LocalizedStringKey, _ lama: LamaJeda) -> some View {
         Button(judul) {
             ruang.jedaAjakan(lama)
-            tutup()
+            jalur.pulang()
         }
         .buttonStyle(.gelap)
     }

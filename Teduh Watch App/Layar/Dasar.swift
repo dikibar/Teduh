@@ -1,10 +1,12 @@
 import SwiftUI
-import TeduhAplikasi
+import WatchKit
 
 /// Isi di tengah dan tombol di dasar. Bisa digulir bila teks membesar.
 struct LayarJam<Isi: View, Bawah: View>: View {
     let judul: LocalizedStringResource
     var bisaKembali = true
+    /// Bila kosong, tombol kembali menutup layarnya.
+    var kembali: (() -> Void)?
     @ViewBuilder let isi: Isi
     @ViewBuilder let bawah: Bawah
 
@@ -23,14 +25,20 @@ struct LayarJam<Isi: View, Bawah: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .judulJam(judul, bisaKembali: bisaKembali)
+        .judulJam(judul, bisaKembali: bisaKembali, kembali: kembali)
     }
 }
 
 extension View {
     /// Judul sebaris dengan jam seperti di Figma, supaya tombol di dasar tidak terdesak keluar layar.
-    func judulJam(_ judul: LocalizedStringResource, bisaKembali: Bool = true) -> some View {
-        modifier(JudulJam(judul: judul, bisaKembali: bisaKembali))
+    func judulJam(
+        _ judul: LocalizedStringResource, bisaKembali: Bool = true, kembali: (() -> Void)? = nil
+    ) -> some View {
+        modifier(JudulJam(judul: judul, bisaKembali: bisaKembali, kembali: kembali))
+    }
+
+    func keteranganJam() -> some View {
+        font(.footnote).foregroundStyle(Color(.teksLembut))
     }
 }
 
@@ -38,6 +46,7 @@ private struct JudulJam: ViewModifier {
     @Environment(\.dismiss) private var tutup
     let judul: LocalizedStringResource
     let bisaKembali: Bool
+    let kembali: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
@@ -47,7 +56,7 @@ private struct JudulJam: ViewModifier {
                     Group {
                         if bisaKembali {
                             Button {
-                                tutup()
+                                if let kembali { kembali() } else { tutup() }
                             } label: {
                                 HStack(spacing: 4) {
                                     Image(systemName: "chevron.left").fontWeight(.semibold)
@@ -76,14 +85,15 @@ struct GayaPilJam: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
+            .font(.body.weight(.semibold))
             .foregroundStyle(warnaTeks)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .frame(maxWidth: .infinity, minHeight: 42)
+            .frame(maxWidth: .infinity, minHeight: UkuranJam.tombol)
             .background(latar, in: .rect(cornerRadius: 22))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .animation(.tekan, value: configuration.isPressed)
     }
 
     private var latar: Color {
@@ -101,6 +111,19 @@ struct GayaPilJam: ButtonStyle {
         case .gelap: Color(.krem)
         }
     }
+}
+
+/// Baris yang meredup saat ditekan, seperti tombol lain.
+struct GayaBarisJam: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .animation(.tekan, value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == GayaBarisJam {
+    static var barisJam: GayaBarisJam { GayaBarisJam() }
 }
 
 extension ButtonStyle where Self == GayaPilJam {
@@ -121,14 +144,26 @@ struct LabelIkon: View {
     }
 }
 
+/// Ukuran di Figma dibuat untuk layar 46 mm.
+enum UkuranJam {
+    static let kecil = WKInterfaceDevice.current().screenBounds.height < 240
+    /// Bilah jam tidak ikut mengecil di layar kecil, jadi karakternya mengecil lebih banyak supaya tombolnya terlihat.
+    static let karakter: CGFloat = kecil ? 0.68 : 1
+    static let tombol: CGFloat = kecil ? 40 : 44
+}
+
+/// Karakter di layar Watch, dengan lebar dari Figma.
 struct Tokoh: View {
     @Environment(\.dynamicTypeSize) private var ukuranTeks
-    let gambar: ImageResource
-    let tinggi: CGFloat
+    @Environment(\.isLuminanceReduced) private var redup
+    let karakter: Karakter
+    let lebar: CGFloat
+    var hidup = false
 
     var body: some View {
         if !ukuranTeks.isAccessibilitySize {
-            Image(gambar).resizable().scaledToFit().frame(height: tinggi).accessibilityHidden(true)
+            TokohHidup(
+                tokoh: karakter, cara: hidup && !redup ? .hidup : .diam, lebar: lebar * UkuranJam.karakter)
         }
     }
 }

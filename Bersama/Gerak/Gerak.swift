@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if os(watchOS)
+    import WatchKit
+#endif
+
 /// Lama dan kurva gerak antarmuka, dari "Panduan gerak" di Figma.
 extension Animation {
     static let tekan = Animation.easeOut(duration: 0.12)
@@ -28,9 +32,20 @@ final class Rute<Langkah: Equatable> {
     func larut(_ tujuan: Langkah) { pindah(tujuan, .larut) }
 
     private func pindah(_ tujuan: Langkah, _ baru: CaraPindah) {
-        let tenang = UIAccessibility.isReduceMotionEnabled
+        let tenang = KurangiGerak.aktif
         cara = tenang ? .larut : baru
         withAnimation(tenang ? .larutSingkat : cara == .larut ? .larut : .geser) { kini = tujuan }
+    }
+}
+
+/// Pilihan Kurangi Gerakan, dibaca di luar tampilan.
+private enum KurangiGerak {
+    @MainActor static var aktif: Bool {
+        #if os(watchOS)
+            WKAccessibilityIsReduceMotionEnabled()
+        #else
+            UIAccessibility.isReduceMotionEnabled
+        #endif
     }
 }
 

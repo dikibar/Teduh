@@ -22,8 +22,17 @@
                 ]
                 .compactMap { PesanDiri(teks: $0, dibuat: .now) },
                 saran: layar == "tanpaPonsel" ? [] : [.amatiSekitar, .getaranTenang], ajakan: ajakan(),
-                orang: orang)
+                orang: orang, bekal: bekal,
+                titipan: ["titipSiap", "titipWaktunya"].contains(layar) ? [titipan] : [])
         }
+
+        private static let bekal = [
+            Bekal(kalau: .berdebar, aku: .sebutLima), Bekal(kalau: .presentasi, aku: .minumAir),
+            Bekal(kalau: .susahTidur, aku: .rasakanLantai),
+        ]
+        // Isinya tidak kosong, jadi selalu terbentuk.
+        private static let titipan = Titipan(
+            isi: "Takut lupa bahan presentasi", dibuat: .now, buka: .now.addingTimeInterval(-60))!
 
         private static func ajakan(
             umur: TimeInterval = 120, pola: PolaPribadi? = PolaPribadi(bawah: 68, atas: 80),
@@ -43,26 +52,40 @@
         var body: some View {
             Group {
                 if let aktivitas = Aktivitas(rawValue: layar) {
-                    NavigationStack { AlurJam(aktivitas: aktivitas).tujuanJam() }
+                    PanggungJam { AlurJam(aktivitas: aktivitas) }
                 } else {
                     switch layar {
-                    case "tanggapan": NavigationStack { TanggapanJam { _ in } }
-                    case "penanda": NavigationStack { PenandaView() }
-                    case "ajakan": NotifikasiAjakan()
+                    case "tanggapan": PanggungJam { TanggapanJam { _ in } }
+                    case "penanda": PanggungJam { PenandaView() }
+                    case "ajakan": NotifikasiAjakan(jenis: .detak)
+                    case "ajakanJam": NotifikasiAjakan(jenis: .jamPilihan)
+                    case "ajakanBekal": NotifikasiAjakan(jenis: .bekal)
+                    case "panik": PanggungJam { AlurPanikJam() }
+                    case "panikLihat": PanggungJam { AlurPanikJam(.lihat) }
+                    case "panikGetaran": PanggungJam { AlurPanikJam(.getaran) }
+                    case "panikRasanya": PanggungJam { AlurPanikJam(.rasanya) }
+                    case "bantuan": PanggungJam { AlurPanikJam(.bantuan) }
+                    case "cekBadan": PanggungJam { AlurPanikJam(.cekBadan) }
+                    case "titip", "titipWaktunya": PanggungJam { AlurTitipJam() }
+                    case "titipHasil": PanggungJam { AlurTitipJam(.hasil(Self.titipan.isi)) }
+                    case "titipSudah": PanggungJam { AlurTitipJam(.dititip(Self.titipan)) }
+                    case "bekal": PanggungJam { DaftarBekalJam() }
+                    case "pakaiBekal": PanggungJam { PakaiBekalView(bekal: Self.bekal[0]) }
                     case "kenapa": kenapa(Self.ajakan())
                     case "kenapaMenunggu":
-                        NavigationStack { MenungguPenjelasanView(ajakan: UUID()).tujuanJam() }
+                        PanggungJam { MenungguPenjelasanView(ajakan: UUID()) }
                     case "kenapaJurnal": kenapa(Self.ajakan(aktivitas: .jurnal))
                     case "kenapaTerdahulu": kenapa(Self.ajakan(umur: 9000))
                     case "kenapaTanpaPola": kenapa(Self.ajakan(pola: nil))
-                    case "waktuAjakan": NavigationStack { WaktuAjakanView { _ in } }
-                    case "jeda": NavigationStack { JedaJam() }
-                    case "hubungi": NavigationStack { CaraMenghubungiView(orang: Self.orang[0]).tujuanJam() }
-                    case "telepon": NavigationStack { TeleponView(orang: Self.orang[0]) }
-                    case "lokasi": NavigationStack { LokasiJam(orang: Self.orang[0]) }
-                    case "cekPesan": NavigationStack { CekPesanView(orang: Self.orang[0]) }
-                    case "belumTerhubung": NavigationStack { BelumTerhubungView() }
-                    case "pilih": NavigationStack { DaftarJam() }
+                    case "waktuAjakan": PanggungJam { WaktuAjakanView { _ in } }
+                    case "jeda": PanggungJam { JedaJam() }
+                    case "hubungi": PanggungJam { CaraMenghubungiView(orang: Self.orang[0]) }
+                    case "telepon":
+                        PanggungJam { TeleponView(nama: "Rani", alamat: Self.orang[0].alamatTelepon) }
+                    case "lokasi": PanggungJam { LokasiJam(orang: Self.orang[0]) }
+                    case "cekPesan": PanggungJam { CekPesanView(orang: Self.orang[0]) }
+                    case "belumTerhubung": PanggungJam { BelumTerhubungView() }
+                    case "pilih", "titipSiap": PanggungJam { DaftarJam() }
                     default: MenuView()
                     }
                 }
@@ -71,7 +94,7 @@
         }
 
         private func kenapa(_ ajakan: Ajakan) -> some View {
-            NavigationStack { KenapaView(ajakan: ajakan).tujuanJam() }
+            PanggungJam { KenapaView(ajakan: ajakan) }
         }
     }
 #endif

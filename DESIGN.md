@@ -43,7 +43,7 @@ SF Pro lewat gaya teks bawaan supaya mengikuti Dynamic Type: judul layar `.title
 - `BarisLencana`, `BarisSakelar`, `BarisInfo`, `KartuCatatan`: baris dengan ikon atau karakter kecil.
 - `BarisPilihan`, `Kepingan`, `SusunanAlir`, `BilahKemajuan`: jawaban dan pilihan. Yang terpilih selalu punya tanda centang, bukan warna saja.
 - `LayarSesi` + `PanggungTokoh`: kepala tetap, isi bisa digulir, tombol di dasar. `silang` untuk layar yang ditutup, bukan dikembalikan.
-- Watch: `LayarJam`, `judulJam`, `.krem` (utama), `.lavender`, `.gelap`.
+- Watch: `LayarJam`, `judulJam`, `BarisJam`, `LencanaJam`, `Tokoh`, `.krem` (utama), `.lavender`, `.gelap`, `.barisJam`. Ukurannya dari Figma untuk layar 46 mm; `UkuranJam` mengecilkan karakter dan tombol di jam yang lebih kecil supaya tombolnya tetap terlihat.
 - `LatarAwan` dan `LatarToska`: latar sesi, dan latar bekal.
 - `LayarAdegan` + `KartuAdegan`: adegan memenuhi layar, isinya di kartu bawah. Pada ukuran teks aksesibilitas menjadi layar gulir biasa.
 - `KolomTulis`: tulisan pendek dengan batas panjang. `KertasTitipan` dan `SusunBekal`: satu khawatir dan satu rencana.

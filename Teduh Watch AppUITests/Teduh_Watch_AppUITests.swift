@@ -126,4 +126,55 @@ final class TeduhWatchUITests: XCTestCase {
         ketuk(app.buttons["Mulai Amati sekitar"], di: app)
         XCTAssertTrue(app.buttons["Berikutnya"].waitForExistence(timeout: 10))
     }
+
+    /// Bantuan terjangkau dari layar pertama, dan gejala tubuh diperiksa sebelum 119 dihubungi.
+    @MainActor
+    func testPanikMenemaniDanMembukaBantuan() {
+        let app = buka("pilih")
+        ketuk(tombol(app, "Aku lagi panik"), di: app)
+        XCTAssertTrue(app.staticTexts["Aku temani, ya"].waitForExistence(timeout: 20))
+        ketuk(app.buttons["Cari bantuan"], di: app)
+        XCTAssertTrue(tombol(app, "Healing119").waitForExistence(timeout: 10))
+        ketuk(tombol(app, "Darurat, 119"), di: app)
+        XCTAssertTrue(app.buttons["Telepon 119"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Nggak ada"], di: app)
+        XCTAssertTrue(app.staticTexts["Lihat satu benda di dekatmu"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Lanjut"], di: app)
+        XCTAssertTrue(app.buttons["Berhenti"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Berhenti"], di: app)
+        XCTAssertTrue(app.staticTexts["Gimana rasanya?"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testUcapanDititipLaluPulang() {
+        let app = buka("titipHasil")
+        XCTAssertTrue(app.staticTexts["Takut lupa bahan presentasi"].waitForExistence(timeout: 20))
+        ketuk(tombol(app, "Titip ke"), di: app)
+        XCTAssertTrue(app.staticTexts["Sudah dititip"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Selesai"].exists)
+    }
+
+    /// Titipan yang waktunya tiba dibaca satu-satu dan hilang sesudah dibahas.
+    @MainActor
+    func testTitipanDibukaDanDiselesaikanDiJam() {
+        let app = buka("titipSiap")
+        XCTAssertTrue(tombol(app, "Aku lagi panik").waitForExistence(timeout: 20))
+        ketuk(tombol(app, "Titip khawatir"), di: app)
+        XCTAssertTrue(app.staticTexts["Waktunya buka titipan"].waitForExistence(timeout: 20))
+        ketuk(app.buttons["Buka"], di: app)
+        XCTAssertTrue(app.staticTexts["Takut lupa bahan presentasi"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Sudah nggak kepikiran"], di: app)
+        XCTAssertTrue(
+            app.staticTexts["Takut lupa bahan presentasi"].waitForNonExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testBekalMembukaLatihannya() {
+        let app = buka("bekal")
+        XCTAssertTrue(tombol(app, "Kalau jantung mulai berdebar").waitForExistence(timeout: 20))
+        tombol(app, "Kalau jantung mulai berdebar").tap()
+        XCTAssertTrue(app.staticTexts["sebut lima benda di sekitar"].waitForExistence(timeout: 10))
+        ketuk(app.buttons["Coba sekarang"], di: app)
+        XCTAssertTrue(app.buttons["Berikutnya"].waitForExistence(timeout: 10))
+    }
 }

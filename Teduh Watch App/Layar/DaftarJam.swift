@@ -6,13 +6,24 @@ struct DaftarJam: View {
     @Environment(RuangJam.self) private var ruang
     var awal = false
 
+    private enum Isi: Hashable {
+        case latihan(Aktivitas)
+        case panik, titip, bekal
+    }
+
     /// Yang sudah disarankan di layar pertama tidak diulang.
-    private var pilihan: [Aktivitas] {
-        let urutan: [Aktivitas] =
+    private var pilihan: [Isi] {
+        let urutan: [Isi] =
             awal
-            ? Aktivitas.diWatch
-            : [.getaranTenang, .suaraTenang, .aturNapas, .amatiSekitar, .pesanDiri, .orangTepercaya]
-        return urutan.filter { Aktivitas.diWatch.contains($0) && (awal || $0 != ruang.saran) }
+            ? [
+                .latihan(.amatiSekitar), .latihan(.aturNapas), .latihan(.getaranTenang), .panik,
+                .latihan(.suaraTenang), .latihan(.pesanDiri), .titip, .bekal, .latihan(.orangTepercaya),
+            ]
+            : [
+                .panik, .latihan(.getaranTenang), .latihan(.suaraTenang), .latihan(.aturNapas),
+                .latihan(.amatiSekitar), .latihan(.pesanDiri), .titip, .bekal, .latihan(.orangTepercaya),
+            ]
+        return urutan.filter { awal || $0 != ruang.saran.map(Isi.latihan) }
     }
 
     var body: some View {
@@ -33,66 +44,60 @@ struct DaftarJam: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 6)
                 }
-                ForEach(pilihan) { satu in
-                    NavigationLink(value: Tujuan.latihan(satu)) {
-                        BarisJam(
-                            aktivitas: satu, pesan: ruang.pesan.count, orang: ruang.orang.count,
-                            tanpaPonsel: !ruang.ponselTerjangkau)
-                    }
-                    .buttonStyle(.plain)
-                }
+                ForEach(pilihan, id: \.self, content: baris)
                 NavigationLink("Tandai momen", value: Tujuan.penanda).buttonStyle(.gelap)
             }
         }
         .judulJam(awal ? "Teduh" : "Pilih yang lain", bisaKembali: !awal)
     }
-}
 
-private struct BarisJam: View {
-    @Environment(\.dynamicTypeSize) private var ukuranTeks
-    let aktivitas: Aktivitas
-    let pesan: Int
-    let orang: Int
-    let tanpaPonsel: Bool
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if !ukuranTeks.isAccessibilitySize {
-                Image(aktivitas.tokoh).resizable().scaledToFit().frame(width: 40, height: 36)
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(aktivitas.nama).font(.body.weight(.medium)).foregroundStyle(Color(.krem))
-                keterangan.font(.footnote).foregroundStyle(Color(.teksLembut))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+    @ViewBuilder private func baris(_ isi: Isi) -> some View {
+        switch isi {
+        case .latihan(let satu):
+            baris(Text(satu.nama), keterangan(satu), satu.karakter, ke: .latihan(satu))
+        case .panik: baris(Text("Aku lagi panik"), nil, .sekitar, ke: .panik)
+        case .titip:
+            baris(
+                Text("Titip khawatir"),
+                ruang.titipan.bisaDibuka(pada: .now).isEmpty ? nil : Text("Waktunya buka titipan"),
+                .titip, ke: .titip)
+        case .bekal: baris(Text("Bekal"), nil, .bekal, ke: .daftarBekal)
         }
-        .padding(.leading, 8)
-        .padding(.trailing, 6)
-        .padding(.vertical, 6)
-        .frame(minHeight: 52)
-        .background(Color(.timbul), in: .rect(cornerRadius: 20))
-        .accessibilityElement(children: .combine)
     }
 
-    private var keterangan: Text {
-        switch aktivitas {
-        case .amatiSekitar, .aturNapas, .getaranTenang:
-            tanpaPonsel ? Text("Siap dipakai") : ciri
+    private func baris(_ judul: Text, _ keterangan: Text?, _ karakter: Karakter, ke tujuan: Tujuan)
+        -> some View
+    {
+        NavigationLink(value: tujuan) {
+            BarisJam(judul: judul, keterangan: keterangan) {
+                TokohHidup(tokoh: karakter, cara: .diam, lebar: karakter.lebarDiBaris)
+                    .frame(width: 40)
+            }
+        }
+        .buttonStyle(.barisJam)
+    }
+
+    private func keterangan(_ aktivitas: Aktivitas) -> Text? {
+        let tanpaPonsel = !ruang.ponselTerjangkau
+        return switch aktivitas {
+        case .amatiSekitar: tanpaPonsel ? Text("Siap dipakai") : Text("3 menit")
+        case .aturNapas: tanpaPonsel ? Text("Siap dipakai") : Text("Ikuti ritmemu")
+        case .getaranTenang: tanpaPonsel ? Text("Siap dipakai") : Text("Tanpa ritme")
         case .suaraTenang:
             tanpaPonsel
                 ? Text("\(Suara.tersedia.count) suara siap diputar")
                 : Text("\(Suara.tersedia.count) suara di jam")
-        case .pesanDiri: pesan == 0 ? Text("Tulis di iPhone") : Text("\(pesan) pesan")
-        case .orangTepercaya: orang == 0 ? Text("Tambah di iPhone") : Text("\(orang) orang")
-        case .relaksasiOtot, .jurnal: Text(verbatim: "")
+        case .pesanDiri: ruang.pesan.isEmpty ? Text("Tulis di iPhone") : Text("\(ruang.pesan.count) pesan")
+        case .orangTepercaya:
+            ruang.orang.isEmpty ? Text("Tambah di iPhone") : Text("\(ruang.orang.count) orang")
+        case .relaksasiOtot, .jurnal: nil
         }
     }
+}
 
-    private var ciri: Text {
-        switch aktivitas {
-        case .amatiSekitar, .aturNapas: Text("3 menit")
-        default: Text("Tanpa ritme")
-        }
+extension Karakter {
+    /// Gambarnya paling lebar 40 dan paling tinggi 36, sesuai barisnya.
+    fileprivate var lebarDiBaris: CGFloat {
+        min(40, 36 * lukisan.ukuran.width / lukisan.ukuran.height)
     }
 }

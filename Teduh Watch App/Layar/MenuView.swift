@@ -7,11 +7,11 @@ struct MenuView: View {
     @Environment(RuangJam.self) private var ruang
 
     var body: some View {
-        NavigationStack {
+        PanggungJam {
             Group {
                 if let saran = ruang.saran {
                     LayarJam(judul: "Teduh", bisaKembali: false) {
-                        Tokoh(gambar: saran.tokoh, tinggi: 38)
+                        Tokoh(karakter: saran.karakter, lebar: 60)
                         Text(saran.nama).font(.headline)
                     } bawah: {
                         NavigationLink(value: Tujuan.latihan(saran)) {
@@ -24,18 +24,19 @@ struct MenuView: View {
                     DaftarJam(awal: true)
                 }
             }
-            .tujuanJam()
         }
         .fullScreenCover(item: ajakanDibuka) { satu in
-            NavigationStack {
+            PanggungJam(keluar: ruang.tutupAjakan) {
                 Group {
                     // Isinya berganti sendiri saat penjelasan tiba, tanpa menyela latihan yang sudah dimulai.
                     switch satu {
                     case .ada(let ajakan): KenapaView(ajakan: ajakan)
                     case .menunggu(let id): MenungguPenjelasanView(ajakan: id)
+                    // Pertanyaannya sudah dijawab di notifikasi, jadi latihannya langsung terbuka.
+                    case .jamPilihan: AlurJam(aktivitas: ruang.saran ?? .amatiSekitar)
+                    case .bekal(let bekal): PakaiBekalView(bekal: bekal)
                     }
                 }
-                .tujuanJam()
             }
             .environment(ruang)
         }

@@ -10,16 +10,18 @@ struct PesanJam: View {
     var body: some View {
         let pesan = ruang.pesan
         LayarJam(judul: "Pesan") {
-            Tokoh(gambar: .tokohPesan, tinggi: 32)
+            Tokoh(karakter: .pesan, lebar: 40)
             if pesan.isEmpty {
                 Text("Tulis pesan untuk dirimu di iPhone. Setelah itu, pesannya muncul di sini.")
                     .font(.body.weight(.medium))
             } else {
-                Text(pesan[nomor % pesan.count].teks).font(.body.weight(.medium))
+                Text(pesan[nomor % pesan.count].teks)
+                    .font(.headline)
+                    .contentTransition(.opacity)
             }
         } bawah: {
             if pesan.count > 1 {
-                Button("Pesan lain") { nomor += 1 }.buttonStyle(.gelap)
+                Button("Pesan lain") { withAnimation(.geser) { nomor += 1 } }.buttonStyle(.gelap)
             }
         }
     }

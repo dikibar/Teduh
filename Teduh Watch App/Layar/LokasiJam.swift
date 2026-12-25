@@ -16,9 +16,11 @@ struct LokasiJam: View {
                 VStack(spacing: 6) {
                     Text("Kirim ke \(orang.nama)").font(.footnote).foregroundStyle(Color(.teksLembut))
                     pilihan("Pin sekali kirim", "Titik tidak bergerak", terpilih: !satuJam) {
-                        satuJam = false
+                        withAnimation(.pilih) { satuJam = false }
                     }
-                    pilihan("Langsung 1 jam", "Hanya untuk kali ini", terpilih: satuJam) { satuJam = true }
+                    pilihan("Langsung 1 jam", "Hanya untuk kali ini", terpilih: satuJam) {
+                        withAnimation(.pilih) { satuJam = true }
+                    }
                     Button("Lanjut ke Pesan") {
                         if let alamat = orang.alamatPesan() {
                             WKApplication.shared().openSystemURL(alamat)
@@ -48,7 +50,7 @@ struct LokasiJam: View {
         Button(action: aksi) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(judul)
-                    .font(.body.weight(.medium))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(terpilih ? Color(.diAtasLavender) : Color(.krem))
                 Text(keterangan)
                     .font(.footnote)
@@ -58,9 +60,9 @@ struct LokasiJam: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
             .frame(minHeight: 52)
-            .background(terpilih ? Color(.lavender) : Color(.timbul), in: .rect(cornerRadius: 20))
+            .background(terpilih ? Color(.lavender) : Color(.timbul), in: .rect(cornerRadius: 18))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.barisJam)
         .accessibilityAddTraits(terpilih ? .isSelected : [])
     }
 }

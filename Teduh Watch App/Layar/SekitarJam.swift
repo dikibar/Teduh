@@ -8,21 +8,21 @@ struct SekitarJam: View {
 
     var body: some View {
         LayarJam(judul: "Amati") {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 ForEach(Indra.allCases) { satu in
                     Capsule()
                         .fill(satu.jumlah >= sesi.indra.jumlah ? Color(.lila) : Color(.timbul))
-                        .frame(width: satu == sesi.indra ? 24 : 10, height: 6)
+                        .frame(width: satu == sesi.indra ? 26 : 12, height: 6)
                 }
             }
             .accessibilityElement()
             .accessibilityLabel("Langkah \(6 - sesi.indra.jumlah) dari 5")
-            Tokoh(gambar: .tokohSekitar, tinggi: 38)
-            Text(sesi.indra.arahan).font(.body.weight(.medium))
+            Tokoh(karakter: .sekitar, lebar: 60)
+            Text(sesi.indra.arahan).font(.headline).contentTransition(.opacity)
         } bawah: {
             Button(sesi.indra == .kecap ? "Selesai" : "Berikutnya") {
                 WKInterfaceDevice.current().play(.click)
-                sesi.lanjut()
+                withAnimation(.geser) { sesi.lanjut() }
                 if sesi.selesai { selesai(.selesai) }
             }
             .buttonStyle(.krem)

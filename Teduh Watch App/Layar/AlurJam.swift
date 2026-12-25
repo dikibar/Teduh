@@ -7,6 +7,7 @@ import WatchKit
 struct AlurJam: View {
     @Environment(RuangJam.self) private var ruang
     @Environment(\.dismiss) private var tutup
+    @Environment(JalurJam.self) private var jalur
     let aktivitas: Aktivitas
     /// Terisi bila latihan dimulai dari ajakan.
     var ajakan: Ajakan.ID?
@@ -22,12 +23,16 @@ struct AlurJam: View {
             if sudahDitanggapi, let ajakan {
                 WaktuAjakanView { ketepatan in
                     if let ketepatan { ruang.nilaiWaktu(ajakan, ketepatan) }
-                    ruang.tutupAjakan()
+                    jalur.pulang()
                 }
             } else if let tercatat {
                 TanggapanJam { respons in
                     ruang.tanggapi(tercatat, respons)
-                    if ajakan == nil { tutup() } else { sudahDitanggapi = true }
+                    if ajakan == nil {
+                        jalur.pulang()
+                    } else {
+                        withAnimation(.geser) { sudahDitanggapi = true }
+                    }
                 }
             } else {
                 switch aktivitas {
@@ -67,6 +72,8 @@ struct AlurJam: View {
         guard tercatat == nil else { return }
         sesiPanjang.berhenti()
         guard Sesi.layakDicatat(terpakai) else { return tutup() }
-        tercatat = ruang.catat(aktivitas, mulai: mulai, durasi: terpakai, status: status)
+        withAnimation(.geser) {
+            tercatat = ruang.catat(aktivitas, mulai: mulai, durasi: terpakai, status: status)
+        }
     }
 }
