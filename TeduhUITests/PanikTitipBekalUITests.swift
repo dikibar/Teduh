@@ -50,7 +50,7 @@ final class PanikTitipBekalUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Lanjut pilih jam"].isEnabled)
         app.typeText("Takut telat")
         app.buttons["Lanjut pilih jam"].tap()
-        app.buttons["20 menit"].tap()
+        app.ketukYangTerlihat("20 menit")
         app.ketukYangTerlihat("Lanjut")
         app.buttons["Masukkan ke stoples"].tap()
         app.tunggu("selama 20 menit")
