@@ -4,33 +4,11 @@
 
     /// Daftar semua layar rancangan dengan data contoh. Tidak ikut dalam versi rilis.
     enum LayarContoh: String, CaseIterable, Identifiable {
-        case persiapan, hariIni, hariIniKosong, latihan, sesiNapas, sesiSekitar, mingguan, mingguanKosong,
-            riwayat
-        case detailTertutup, detailTerbuka, detailKosong, detailGagal
-        case tidur, tidurKosong, pengaturan
+        case beranda, berandaPertanyaan, berandaLuring, latihan, tinjauan, tinjauanKosong, profil
+        case pilihRitme, sesiNapas, sesiSekitar, sesiOtot, suara, pesan, pesanKosong, getaran, tanggapan
+        case riwayat, detailTertutup, detailTerbuka, detailKosong, detailGagal, persiapan, tidur, tidurKosong
 
         var id: Self { self }
-
-        var judul: String {
-            switch self {
-            case .persiapan: "Persiapan"
-            case .hariIni: "Hari ini"
-            case .hariIniKosong: "Hari ini, kosong"
-            case .latihan: "Latihan"
-            case .sesiNapas: "Sesi atur napas"
-            case .sesiSekitar: "Sesi amati sekitar"
-            case .mingguan: "Mingguan"
-            case .mingguanKosong: "Mingguan, kosong"
-            case .riwayat: "Riwayat"
-            case .detailTertutup: "Detail, angka tertutup"
-            case .detailTerbuka: "Detail, angka terbuka"
-            case .detailKosong: "Detail, tanpa sampel"
-            case .detailGagal: "Detail, gagal dibaca"
-            case .tidur: "Tidur"
-            case .tidurKosong: "Tidur, kosong"
-            case .pengaturan: "Pengaturan"
-            }
-        }
 
         /// Dipakai untuk membuka satu layar langsung: `-layar detailTerbuka`.
         static var dariArgumen: LayarContoh? {
@@ -76,28 +54,68 @@
             SampelDetak(waktu: penanda.addingTimeInterval(-300), bpm: 84),
             SampelDetak(waktu: penanda.addingTimeInterval(360), bpm: 76),
         ]
+        static let pesan = [
+            "Perasaan ini boleh ada. Aku tetap bisa memilih langkah kecil.",
+            "Kamu sudah pernah melewati hari seperti ini.", "Pelan-pelan saja, satu hal dulu.",
+            "Minum air, lalu duduk sebentar.",
+        ].compactMap { PesanDiri(teks: $0, dibuat: penanda) }
+        static let jawabanSebagian: Jawaban = {
+            var hasil = Jawaban()
+            hasil.situasi = [.presentasi, .sebelumTidur]
+            hasil.pengalaman = [.berdebar, .pikiranBerputar]
+            hasil.napas = .kurang
+            return hasil
+        }()
+        static let jawaban: Jawaban = {
+            var hasil = jawabanSebagian
+            hasil.bantuan = [.amati, .getaran]
+            hasil.waktuTenang = .malam
+            hasil.ajakan = .boleh
+            return hasil
+        }()
         static let tidur = RingkasanNapasTidur(tanggal: .now, terendah: 13, tertinggi: 16.5, jumlahSampel: 21)
     }
 
     struct LayarContohView: View {
         let layar: LayarContoh
+        @State private var ruang: RuangTeduh
+
+        init(layar: LayarContoh) {
+            self.layar = layar
+            _ruang = State(initialValue: Self.ruang(layar))
+        }
 
         var body: some View {
+            isi.environment(ruang).environment(Koneksi(tersambung: layar != .berandaLuring))
+        }
+
+        private static func ruang(_ layar: LayarContoh) -> RuangTeduh {
             switch layar {
-            case .persiapan: PersiapanView(izinkan: {}, lanjutTanpaData: {})
-            case .hariIni: utama(.hariIni)
-            case .latihan: utama(.latihan)
-            case .mingguan: utama(.mingguan)
-            case .pengaturan: utama(.pengaturan)
-            case .hariIniKosong: LayarUtama(momen: [], sinkronTerakhir: nil, tidur: nil)
-            case .mingguanKosong: LayarUtama(momen: [], sinkronTerakhir: nil, tidur: nil, tabAwal: .mingguan)
+            case .tinjauanKosong, .pesanKosong: RuangTeduh(contoh: [])
+            case .berandaPertanyaan: RuangTeduh(contoh: [], jawaban: Contoh.jawabanSebagian)
+            default: RuangTeduh(contoh: Contoh.momen, pesan: Contoh.pesan, jawaban: Contoh.jawaban)
+            }
+        }
+
+        @ViewBuilder private var isi: some View {
+            switch layar {
+            case .beranda, .berandaPertanyaan, .berandaLuring: LayarUtama()
+            case .latihan: LayarUtama(tabAwal: .latihan)
+            case .tinjauan, .tinjauanKosong: LayarUtama(tabAwal: .tinjauan)
+            case .profil: LayarUtama(tabAwal: .profil)
+            case .pilihRitme: sesi(.aturNapas)
             case .sesiNapas:
-                SesiLatihanView(
-                    aktivitasAwal: .aturNapas,
-                    durasi: UserDefaults.standard.object(forKey: "durasiSesi") == nil
-                        ? PenghitungSesi.durasiBawaan : UserDefaults.standard.double(forKey: "durasiSesi"))
+                SesiNapasView(
+                    jam: PenghitungSesi(durasi: 154, ritme: .lembut, mulai: .now), tutup: { _ in },
+                    selesai: { _ in })
+            case .sesiSekitar: sesi(.amatiSekitar)
+            case .sesiOtot: sesi(.relaksasiOtot)
+            case .suara: sesi(.suaraTenang)
+            case .pesan, .pesanKosong: sesi(.pesanDiri)
+            case .getaran: sesi(.getaranTenang)
+            case .tanggapan: TanggapanView(aktivitas: .amatiSekitar) { _ in }
             case .riwayat: NavigationStack { RiwayatView(momen: Contoh.momen) }
-            case .sesiSekitar: SesiLatihanView(aktivitasAwal: .amatiSekitar)
+            case .persiapan: PersiapanView(izinkan: {}, lanjutTanpaData: {})
             case .detailTertutup: detail(.ada(Contoh.detak), terbuka: false)
             case .detailTerbuka: detail(.ada(Contoh.detak), terbuka: true)
             case .detailKosong: detail(.kosong, terbuka: true)
@@ -107,10 +125,8 @@
             }
         }
 
-        private func utama(_ tab: TabUtama) -> some View {
-            LayarUtama(
-                momen: Contoh.momen, sinkronTerakhir: Contoh.penanda, tidur: Contoh.tidur, asal: .simulasi,
-                tabAwal: tab)
+        private func sesi(_ aktivitas: Aktivitas) -> some View {
+            AlurLatihan(aktivitas: aktivitas, tutup: {}, pilihLain: {})
         }
 
         private func detail(_ detak: KeadaanDetak, terbuka: Bool) -> some View {
@@ -126,7 +142,7 @@
         var body: some View {
             NavigationStack {
                 List(LayarContoh.allCases) { layar in
-                    Button(layar.judul) { terpilih = layar }
+                    Button(layar.rawValue) { terpilih = layar }
                 }
                 .navigationTitle(Text(verbatim: "Galeri desain"))
             }
@@ -135,12 +151,7 @@
     }
 
     #Preview("Galeri") { GaleriDesain() }
-    #Preview("Mingguan") { LayarContohView(layar: .mingguan) }
-    #Preview("Hari ini") { LayarContohView(layar: .hariIni) }
-    #Preview("Detail tertutup") { LayarContohView(layar: .detailTertutup) }
-    #Preview("Detail terbuka") { LayarContohView(layar: .detailTerbuka) }
-    #Preview("Detail gagal") { LayarContohView(layar: .detailGagal) }
-    #Preview("Tidur") { LayarContohView(layar: .tidur) }
-    #Preview("Pengaturan") { LayarContohView(layar: .pengaturan) }
-    #Preview("Persiapan") { LayarContohView(layar: .persiapan) }
+    #Preview("Beranda") { LayarContohView(layar: .beranda) }
+    #Preview("Latihan") { LayarContohView(layar: .latihan) }
+    #Preview("Sesi napas") { LayarContohView(layar: .sesiNapas) }
 #endif

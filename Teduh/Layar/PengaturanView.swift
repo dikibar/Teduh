@@ -11,7 +11,7 @@ struct PengaturanView: View {
             Form {
                 Section {
                 } header: {
-                    JudulLayar(judul: "Pengaturan", keterangan: Text("Riwayat dan data tubuhmu."))
+                    JudulLayar(judul: "Profil", keterangan: Text("Riwayat dan data tubuhmu."))
                         .textCase(nil)
                         .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 0, trailing: 8))
                 }

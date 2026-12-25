@@ -72,7 +72,7 @@ private struct BagianAktivitas: View {
                 Label {
                     Text(aktivitas.nama)
                 } icon: {
-                    Image(systemName: aktivitas.ikon)
+                    Image(aktivitas.ikon).resizable().frame(width: 22, height: 22)
                 }
                 if status == .terputus {
                     Text("Berhenti lebih awal")

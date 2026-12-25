@@ -10,11 +10,22 @@ struct TeduhApp: App {
                 } else if let layar = LayarContoh.dariArgumen {
                     LayarContohView(layar: layar)
                 } else {
-                    LayarUtama(momen: [], sinkronTerakhir: nil, tidur: nil)
+                    AkarTeduh()
                 }
             #else
-                LayarUtama(momen: [], sinkronTerakhir: nil, tidur: nil)
+                AkarTeduh()
             #endif
         }
+    }
+}
+
+private struct AkarTeduh: View {
+    @State private var ruang = RuangTeduh.utama()
+    @State private var koneksi = Koneksi()
+
+    var body: some View {
+        LayarUtama()
+            .environment(ruang)
+            .environment(koneksi)
     }
 }

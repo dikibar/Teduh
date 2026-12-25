@@ -31,7 +31,6 @@ struct MingguView: View {
                 JudulBagian(judul: "Tanggapanmu")
                     .padding(.top, 6)
                 TanggapanMinggu(aktivitas: ringkasan.aktivitas, mulai: mulai)
-                CatatanJedaKecil()
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
@@ -63,7 +62,7 @@ private struct KepalaMinggu: View {
     }
 
     private var judul: some View {
-        JudulLayar(judul: "Minggumu", keterangan: Text("Sedikit ruang untukmu."))
+        JudulLayar(judul: "Tinjauan", keterangan: Text("Sedikit ruang untukmu."))
     }
 
     private var pemilih: some View {
@@ -180,16 +179,12 @@ private struct TanggapanMinggu: View {
         }
     }
 
-    private func keterangan(_ satu: RingkasanMinggu.PerAktivitas) -> [Text] {
-        guard satu.sesi > 0 else { return [Text("Belum ada sesi")] }
+    private func keterangan(_ satu: RingkasanMinggu.PerAktivitas) -> Text {
+        guard satu.sesi > 0 else { return Text("Belum ada sesi") }
         let jumlah =
             satu.dilewati > 0
             ? Text("\(satu.sesi) sesi, \(satu.dilewati) dilewati") : Text("\(satu.sesi) sesi")
-        return [
-            jumlah,
-            satu.tanggapan > 0
-                ? Text("\(satu.membantu) dari \(satu.tanggapan) tanggapan membantu")
-                : Text("Belum ada tanggapan"),
-        ]
+        return satu.tanggapan > 0
+            ? Text("\(jumlah), \(satu.membantu) membantu") : jumlah
     }
 }
