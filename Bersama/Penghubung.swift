@@ -12,6 +12,8 @@ final class Penghubung: NSObject {
     /// Catatan sudah diterima sistem di perangkat lain.
     var saatTerkirim: (String) -> Void = { _ in }
     var saatAktif: () -> Void = {}
+    /// Berubah saat perangkat lain mulai atau berhenti terjangkau.
+    var saatTerjangkau: (Bool) -> Void = { _ in }
 
     private var sesi: WCSession? { WCSession.isSupported() ? .default : nil }
 
@@ -39,10 +41,19 @@ extension Penghubung: WCSessionDelegate {
         error: Error?
     ) {
         let konteks = session.receivedApplicationContext["isi"] as? Data
+        let terjangkau = session.isReachable
         Task { @MainActor in
             if let konteks { saatKonteks(konteks) }
-            if activationState == .activated { saatAktif() }
+            if activationState == .activated {
+                saatAktif()
+                saatTerjangkau(terjangkau)
+            }
         }
+    }
+
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        let terjangkau = session.isReachable
+        Task { @MainActor in saatTerjangkau(terjangkau) }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext konteks: [String: Any]) {
