@@ -4,10 +4,7 @@ import XCTest
 final class AngkaTertutupUITests: XCTestCase {
     @MainActor
     func testAngkaDetakHanyaAdaSetelahDibuka() {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments = ["-layar", "detailTertutup"]
-        app.launch()
+        let app = buka("detailTertutup")
 
         let buka = app.buttons["Lihat data tubuh"]
         XCTAssertTrue(buka.waitForExistence(timeout: 10))
