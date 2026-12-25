@@ -168,13 +168,14 @@ private struct MenulisView: View {
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: sesi) { withAnimation { gulir.scrollTo(Self.akhir, anchor: .bottom) } }
+                .onAppear { gulir.scrollTo(Self.akhir, anchor: .bottom) }
                 .onChange(of: fokus) { gulir.scrollTo(Self.akhir, anchor: .bottom) }
             }
             VStack(spacing: 8) {
                 TextField("Tulis di sini", text: $teks, prompt: contoh, axis: .vertical)
                     .font(.callout)
                     .foregroundStyle(Color(.teksUtama))
-                    .lineLimit(fokus ? 3...5 : 4...6)
+                    .lineLimit(ukuranTeks.isAccessibilitySize ? 2...3 : fokus ? 3...5 : 4...6)
                     .focused($fokus)
                     .accessibilityLabel(sesi.kini ?? "")
                     .padding(20)
@@ -187,17 +188,9 @@ private struct MenulisView: View {
                 .buttonStyle(.pilTinta)
                 .disabled(!adaTulisan)
                 .opacity(adaTulisan ? 1 : 0.4)
-                HStack {
-                    Button("Lewati pertanyaan") {
-                        sesi.lewati()
-                        maju()
-                    }
-                    Button("Selesai dulu") {
-                        // Yang sudah diketik ikut dibawa, supaya tidak hilang diam-diam.
-                        sesi.jawab(teks)
-                        teks = ""
-                        selesai()
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack { tombolTenang.fixedSize().frame(maxWidth: .infinity) }
+                    VStack(spacing: 0) { tombolTenang }
                 }
                 .buttonStyle(.pilTenang)
             }
@@ -211,6 +204,19 @@ private struct MenulisView: View {
             Button("Lanjut menulis", role: .cancel) {}
         } message: {
             Text("Tulisan di sesi ini akan hilang.")
+        }
+    }
+
+    @ViewBuilder private var tombolTenang: some View {
+        Button("Lewati pertanyaan") {
+            sesi.lewati()
+            maju()
+        }
+        Button("Selesai dulu") {
+            // Yang sudah diketik ikut dibawa, supaya tidak hilang diam-diam.
+            sesi.jawab(teks)
+            teks = ""
+            selesai()
         }
     }
 

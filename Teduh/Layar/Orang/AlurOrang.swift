@@ -430,7 +430,8 @@ private struct GambarPeta: View {
     var body: some View {
         if !ukuranTeks.isAccessibilitySize {
             // Hanya ilustrasi, bukan lokasi pengguna.
-            Image(gambar).resizable().scaledToFit().accessibilityHidden(true)
+            Image(gambar).resizable().scaledToFit().clipShape(.rect(cornerRadius: 28)).accessibilityHidden(
+                true)
         }
     }
 }
