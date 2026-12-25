@@ -7,9 +7,25 @@ struct LayarUtama: View {
     /// Diperbarui saat hari berganti atau aplikasi dibuka lagi, supaya "hari ini" tidak tertinggal.
     @State private var sekarang = Date.now
     @State private var tab: TabUtama
-    @State private var sesi: Aktivitas?
+    @State private var penutup: Penutup?
 
-    init(tabAwal: TabUtama = .beranda) {
+    /// Hanya satu layar penuh yang terbuka pada satu waktu.
+    enum Penutup: Identifiable, Equatable {
+        case latihan(Aktivitas, ajakan: Ajakan.ID?)
+        case personalisasi(AlurPersonalisasi.Langkah)
+        case ajakan(Ajakan)
+
+        var id: String {
+            switch self {
+            case .latihan(let satu, _): satu.rawValue
+            case .personalisasi: "personalisasi"
+            case .ajakan(let satu): satu.id.uuidString
+            }
+        }
+    }
+
+    init(tabAwal: TabUtama = .beranda, penutup: Penutup? = nil) {
+        _penutup = State(initialValue: penutup)
         _tab = State(initialValue: tabAwal)
     }
 
@@ -17,21 +33,21 @@ struct LayarUtama: View {
         TabView(selection: $tab) {
             Tab(value: TabUtama.beranda) {
                 BerandaView(
-                    sekarang: sekarang, mulai: { sesi = $0 }, pilihLain: { tab = .latihan },
-                    lanjutkanPertanyaan: {}
+                    sekarang: sekarang, mulai: latih, pilihLain: { tab = .latihan },
+                    lanjutkanPertanyaan: lanjutkanPertanyaan
                 )
                 .denganBilahTab($tab)
             }
             Tab(value: TabUtama.latihan) {
-                LatihanView { sesi = $0 }
+                LatihanView(mulai: latih)
                     .denganBilahTab($tab)
             }
             Tab(value: TabUtama.tinjauan) {
-                MingguView(momen: ruang.momen, sekarang: sekarang, asal: ruang.asal) { sesi = $0 }
+                TinjauanView(sekarang: sekarang)
                     .denganBilahTab($tab)
             }
             Tab(value: TabUtama.profil) {
-                PengaturanView()
+                ProfilView(lanjutkanPertanyaan: lanjutkanPertanyaan)
                     .denganBilahTab($tab)
             }
         }
@@ -45,14 +61,44 @@ struct LayarUtama: View {
                 sekarang = .now
             }
         }
-        .fullScreenCover(item: $sesi) { satu in
-            AlurLatihan(aktivitas: satu) {
-                sesi = nil
-            } pilihLain: {
-                sesi = nil
-                tab = .latihan
+        .fullScreenCover(item: $penutup) { satu in
+            switch satu {
+            case .latihan(let aktivitas, let ajakan):
+                AlurLatihan(
+                    aktivitas: aktivitas, ajakan: ajakan, tutup: { penutup = nil }, pilihLain: pilihLain)
+            case .personalisasi(let awal):
+                AlurPersonalisasi(awal: awal, tutup: { penutup = nil }, mulai: latih, pilihLain: pilihLain)
+                    .interactiveDismissDisabled()
+            case .ajakan(let ajakan):
+                KenapaDiajakView(
+                    ajakan: ajakan, tutup: { penutup = nil },
+                    mulai: { penutup = .latihan($0, ajakan: ajakan.id) }, pilihLain: pilihLain)
             }
         }
+        .onAppear {
+            if !ruang.sudahDisambut, penutup == nil { penutup = .personalisasi(.sambutan) }
+            bukaAjakan()
+        }
+        .onChange(of: ruang.ajakanTerbuka) { bukaAjakan() }
+    }
+
+    private func latih(_ aktivitas: Aktivitas) { penutup = .latihan(aktivitas, ajakan: nil) }
+
+    private func pilihLain() {
+        penutup = nil
+        tab = .latihan
+    }
+
+    private func lanjutkanPertanyaan() {
+        penutup = .personalisasi(.tanya(ruang.jawaban.pertanyaanBerikutnya ?? .situasi))
+    }
+
+    /// Latihan yang sedang berjalan tidak disela.
+    private func bukaAjakan() {
+        guard let ajakan = ruang.ajakanTerbuka else { return }
+        ruang.ajakanTerbuka = nil
+        if case .latihan = penutup { return }
+        penutup = .ajakan(ajakan)
     }
 }
 

@@ -6,6 +6,9 @@
     enum LayarContoh: String, CaseIterable, Identifiable {
         case beranda, berandaPertanyaan, berandaLuring, latihan, tinjauan, tinjauanKosong, profil
         case pilihRitme, sesiNapas, sesiSekitar, sesiOtot, suara, pesan, pesanKosong, getaran, tanggapan
+        case sambutan, tanyaSituasi, tanyaPengalaman, tanyaNapas, tanyaBantuan, tanyaTenang, tanyaAjakan,
+            izin, saranPertama
+        case diajak, diajakTerdahulu, diajakTanpaPola, jeda, dataDetak, tanggapanAjakan
         case riwayat, detailTertutup, detailTerbuka, detailKosong, detailGagal, persiapan, tidur, tidurKosong
 
         var id: Self { self }
@@ -54,6 +57,28 @@
             SampelDetak(waktu: penanda.addingTimeInterval(-300), bpm: 84),
             SampelDetak(waktu: penanda.addingTimeInterval(360), bpm: 76),
         ]
+        static let ajakan = [
+            Ajakan(
+                waktu: penanda.addingTimeInterval(120), waktuUkur: penanda, bpm: 92,
+                pola: PolaPribadi(bawah: 68, atas: 80), aktivitas: .amatiSekitar, dibuka: true,
+                ketepatan: .kurangPas),
+            Ajakan(
+                waktu: penanda.addingTimeInterval(-3 * 86400),
+                waktuUkur: penanda.addingTimeInterval(-3 * 86400), bpm: 90,
+                pola: PolaPribadi(bawah: 68, atas: 80), aktivitas: .amatiSekitar),
+        ]
+        static let ajakanTanpaPola = Ajakan(
+            waktu: penanda, waktuUkur: penanda, bpm: 92, pola: nil, aktivitas: .amatiSekitar)
+        static let hariTanpa = [
+            HariTanpaAjakan(waktu: penanda.addingTimeInterval(-86400), alasan: .sedangBergerak)
+        ]
+        static let rentang: [RentangHari] = [(72, 90), (70, 80), (71, 83), (70, 91), (69, 79), (68, 78)]
+            .enumerated().map { hari, nilai in
+                RentangHari(
+                    tanggal: Calendar.teduh.startOfDay(
+                        for: penanda.addingTimeInterval(Double(hari - 6) * 86400)),
+                    bawah: nilai.0, atas: nilai.1)
+            }
         static let pesan = [
             "Perasaan ini boleh ada. Aku tetap bisa memilih langkah kecil.",
             "Kamu sudah pernah melewati hari seperti ini.", "Pelan-pelan saja, satu hal dulu.",
@@ -87,13 +112,17 @@
 
         var body: some View {
             isi.environment(ruang).environment(Koneksi(tersambung: layar != .berandaLuring))
+                .environment(LayananAjakan(ruang: ruang))
         }
 
         private static func ruang(_ layar: LayarContoh) -> RuangTeduh {
             switch layar {
             case .tinjauanKosong, .pesanKosong: RuangTeduh(contoh: [])
             case .berandaPertanyaan: RuangTeduh(contoh: [], jawaban: Contoh.jawabanSebagian)
-            default: RuangTeduh(contoh: Contoh.momen, pesan: Contoh.pesan, jawaban: Contoh.jawaban)
+            default:
+                RuangTeduh(
+                    contoh: Contoh.momen, pesan: Contoh.pesan, jawaban: Contoh.jawaban, ajakan: Contoh.ajakan,
+                    hariTanpaAjakan: Contoh.hariTanpa)
             }
         }
 
@@ -113,7 +142,23 @@
             case .suara: sesi(.suaraTenang)
             case .pesan, .pesanKosong: sesi(.pesanDiri)
             case .getaran: sesi(.getaranTenang)
-            case .tanggapan: TanggapanView(aktivitas: .amatiSekitar) { _ in }
+            case .tanggapan: TanggapanView(aktivitas: .amatiSekitar) { _, _ in }
+            case .tanggapanAjakan: TanggapanView(aktivitas: .amatiSekitar, dariAjakan: true) { _, _ in }
+            case .sambutan: personalisasi(.sambutan)
+            case .tanyaSituasi: personalisasi(.tanya(.situasi))
+            case .tanyaPengalaman: personalisasi(.tanya(.pengalaman))
+            case .tanyaNapas: personalisasi(.tanya(.napas))
+            case .tanyaBantuan: personalisasi(.tanya(.bantuan))
+            case .tanyaTenang: personalisasi(.tanya(.waktuTenang))
+            case .tanyaAjakan: personalisasi(.tanya(.ajakan))
+            case .izin: personalisasi(.izin)
+            case .saranPertama: personalisasi(.saran)
+            case .diajak: diajak(Contoh.ajakan[0], 120)
+            case .diajakTerdahulu: diajak(Contoh.ajakan[0], 9240)
+            case .diajakTanpaPola: diajak(Contoh.ajakanTanpaPola, 120)
+            case .jeda: Color.gray.sheet(isPresented: .constant(true)) { JedaAjakanView() }
+            case .dataDetak:
+                NavigationStack { DataDetakView(contoh: (Contoh.rentang, Contoh.ajakan[0].pola)) }
             case .riwayat: NavigationStack { RiwayatView(momen: Contoh.momen) }
             case .persiapan: PersiapanView(izinkan: {}, lanjutTanpaData: {})
             case .detailTertutup: detail(.ada(Contoh.detak), terbuka: false)
@@ -123,6 +168,17 @@
             case .tidur: NavigationStack { TidurView(ringkasan: Contoh.tidur) }
             case .tidurKosong: NavigationStack { TidurView(ringkasan: nil) }
             }
+        }
+
+        private func personalisasi(_ awal: AlurPersonalisasi.Langkah) -> some View {
+            AlurPersonalisasi(awal: awal, tutup: {}, mulai: { _ in }, pilihLain: {})
+        }
+
+        private func diajak(_ ajakan: Ajakan, _ sesudah: TimeInterval) -> some View {
+            KenapaDiajakView(
+                ajakan: ajakan, sekarang: ajakan.waktuUkur.addingTimeInterval(sesudah), tutup: {},
+                mulai: { _ in },
+                pilihLain: {})
         }
 
         private func sesi(_ aktivitas: Aktivitas) -> some View {
